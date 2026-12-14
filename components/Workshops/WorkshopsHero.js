@@ -5,7 +5,8 @@ import { Skeleton } from '../Fest/festive'
 import { cx } from '../Fest/ui'
 import { BODY_FONT, EDUVITAE_NAME, EDUVITAE_URL, SUBTITLE_FONT, ornateButtonClass } from './theme'
 
-const LOGO_SRC = '/workshops/eduvitae-logo.png'
+// Lives in public/assets, the same folder as the starry background, which already loads fine in production.
+const LOGO_SRC = '/assets/eduvitae-logo.png'
 
 export function EduVitaeLogoLink({ className, size = 'md' }) {
     const large = size === 'lg'
@@ -27,6 +28,8 @@ export function EduVitaeLogoLink({ className, size = 'md' }) {
                 alt={`${EDUVITAE_NAME} logo`}
                 width={978}
                 height={409}
+                // Serve the PNG as-is instead of through Next's /_next/image optimizer
+                unoptimized
                 className={cx('h-auto', large ? 'w-56 sm:w-64' : 'w-40 sm:w-48')}
             />
         </a>
