@@ -5,6 +5,7 @@ import { MEETING_PENDING_NOTE, YEAR_OPTIONS, modeLabel, workshopDates } from '..
 import OrderBreakdown from '../Fest/OrderBreakdown'
 import { GlassCard, SectionIntro } from '../Fest/festive'
 import { Alert, Button, ButtonLink, Checkbox, Field, Input, Select } from '../Fest/ui'
+import { ReviewLink } from '../ExternalPayment/ReviewNotice'
 import ModePicker from './ModePicker'
 
 const submitLabel = ({ isAuth, total }) => {
@@ -164,6 +165,13 @@ function FeedbackAlert({ registration }) {
     const { serverError, selectionError, email, liveOpenOrder } = registration
     if (!serverError && !selectionError) return null
     if (selectionError) return <Alert tone="warning">{selectionError}</Alert>
+    if (serverError.reviewPaymentId) {
+        return (
+            <Alert tone="info" title="Your payment is being verified" action={<ReviewLink paymentId={serverError.reviewPaymentId} />}>
+                {serverError.message}
+            </Alert>
+        )
+    }
     const action =
         serverError.code === 'EMAIL_NOT_VERIFIED' ? (
             <ButtonLink href={`/send-verification${email ? `?email=${encodeURIComponent(email)}` : ''}`} variant="secondary" size="sm">

@@ -64,6 +64,7 @@ const PrivateRoute = ({ children }) => {
             '/submit-id',
             '/accommodation',
             '/portal',
+            '/pay/',
             '/set-password',
         ]
         const isProtectedRoute = protectedPrefixes.some((route) =>
