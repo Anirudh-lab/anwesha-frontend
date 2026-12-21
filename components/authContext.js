@@ -104,6 +104,8 @@ const PrivateRoute = ({ children }) => {
             '/userRegister',
             '/ca-login',
             '/ca-register',
+            '/social-icon/register',
+            '/social-icon/dashboard',
             '/forgot-password',
             '/password-reset',
             '/reset-password',

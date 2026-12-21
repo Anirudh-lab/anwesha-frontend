@@ -5,6 +5,7 @@ import GreetingLottie from '../components/displaylottie'
 import styles from '../styles/campusamb.module.css'
 import Image from 'next/image'
 import { useEffect } from 'react'
+import { CA_JUDGING, CA_REWARD_TIERS } from '../lib/campusAmbassador'
 // import Anwesha_text from "../images/Anwesha_text.png";
 
 export default function CampusAmbassador() {
@@ -19,8 +20,11 @@ export default function CampusAmbassador() {
     return (
         <div className={styles.campusamb_body}>
             <Head>
-                <title>Anwesha 2024 - Campus Ambassador</title>
-                <meta name="description" content="Anwesha 2024" />
+                <title>Anwesha 2027 - Campus Ambassador</title>
+                <meta
+                    name="description"
+                    content="Represent Anwesha 2027, IIT Patna at your college. Refer friends, promote the fest, bring in sponsors and climb the leaderboard."
+                />
                 <link rel="icon" href="./logo_no_bg.svg" />
             </Head>
             {/* <div style={{ height: '100px' }}></div> */}
@@ -50,8 +54,7 @@ export default function CampusAmbassador() {
                     <span className={styles.bgText_small}>PROGRAM</span>
 
                     <div style={{ display: 'flex', height: '100px' }}>
-                        {/* TODO: Add the register link of the campus ambassador button */}
-                        <motion.div
+                                                <motion.div
                             className={styles.btn_register}
                             whileHover={{ scale: 1.1 }}
                             whileTap={{ scale: 0.8 }}
@@ -82,6 +85,15 @@ export default function CampusAmbassador() {
                             </Link>
                         </motion.div>
                         {/* </div> */}
+                        <motion.div
+                            className={styles.btn_register}
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.8 }}
+                        >
+                            <Link href="/ca-login" className={styles.btn_text}>
+                                Dashboard
+                            </Link>
+                        </motion.div>
                     </div>
                 </motion.div>
             </div>
@@ -331,66 +343,16 @@ export default function CampusAmbassador() {
                                         Points
                                     </th>
                                 </tr>
-                                <tr>
-                                    <td className={styles.tablecol1}>
-                                        Online Registration
-                                    </td>
-                                    <td className={styles.tablecol2}>15xp</td>
-                                </tr>
-
-                                <tr>
-                                    <td className={styles.tablecol1}>
-                                        Offline Registration
-                                    </td>
-                                    <td className={styles.tablecol2}>30xp</td>
-                                </tr>
-                                <tr>
-                                    <td className={styles.tablecol1}>
-                                        Instagram Story
-                                    </td>
-                                    <td className={styles.tablecol2}>5xp</td>
-                                </tr>
-                                <tr>
-                                    <td className={styles.tablecol1}>
-                                        Instagram Post
-                                    </td>
-                                    <td className={styles.tablecol2}>10xp</td>
-                                </tr>
-                                <tr>
-                                    <td className={styles.tablecol1}>
-                                        Putting poster/banner
-                                    </td>
-                                    <td className={styles.tablecol2}>15xp</td>
-                                </tr>
-                                <tr>
-                                    <td className={styles.tablecol1}>
-                                        Share messages on WA groups<sup>*</sup>
-                                    </td>
-                                    <td className={styles.tablecol2}>5xp</td>
-                                </tr>
-                                <tr>
-                                    <td className={styles.tablecol1}>
-                                        Putting a WA status
-                                    </td>
-                                    <td className={styles.tablecol2}>5xp</td>
-                                </tr>
-                                <tr>
-                                    <td className={styles.tablecol1}>
-                                        Creative way of incorporating glimpses
-                                        of Anwesha
-                                    </td>
-                                    <td className={styles.tablecol2}>
-                                        10-30xp
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td className={styles.tablecol1}>
-                                        Hospitality
-                                    </td>
-                                    <td className={styles.tablecol2}>
-                                        10-30xp
-                                    </td>
-                                </tr>
+                                {CA_JUDGING.map((row) => (
+                                    <tr key={row.condition}>
+                                        <td className={styles.tablecol1}>
+                                            {row.condition}
+                                        </td>
+                                        <td className={styles.tablecol2}>
+                                            {row.points}
+                                        </td>
+                                    </tr>
+                                ))}
                             </tbody>
                         </motion.table>
                     </div>
@@ -449,6 +411,21 @@ export default function CampusAmbassador() {
                             >
                                 Suitable prizes
                             </motion.h4>
+                            {CA_REWARD_TIERS.map((t) => (
+                                <motion.div
+                                    key={t.tier}
+                                    initial={{ opacity: 0, x: '-100%' }}
+                                    whileInView={{ opacity: 1, x: '0%' }}
+                                    transition={{ duration: 0.3 }}
+                                >
+                                    <h3 className={styles.reward_heading}>
+                                        {t.tier} ({t.threshold}xp)
+                                    </h3>
+                                    <h4 className={styles.reward_desc}>
+                                        {t.perks.join(' + ')}
+                                    </h4>
+                                </motion.div>
+                            ))}
                         </div>
                         <motion.div
                             initial={{ opacity: 0, x: '-100%' }}

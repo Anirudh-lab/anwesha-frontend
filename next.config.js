@@ -45,10 +45,8 @@ const nextConfig = {
                 destination: '/coming-soon',
                 permanent: false,
             },
-            // The 2024 CA pages call endpoints that no longer exist; send them to the current program page.
-            { source: '/ca-register', destination: '/campus-ambassador', permanent: false },
-            { source: '/ca-login', destination: '/campus-ambassador', permanent: false },
-            { source: '/leaderboard', destination: '/campus-ambassador', permanent: false },
+            // Old link to the CA hub; the program page lives at /campusambassador.
+            { source: '/campus-ambassador', destination: '/campusambassador', permanent: false },
         ]
     },
 }

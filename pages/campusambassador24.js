@@ -3,6 +3,7 @@ import Link from 'next/link'
 import Head from 'next/head'
 import Image from 'next/image'
 import React from 'react'
+import { CA_JUDGING } from '../lib/campusAmbassador'
 // import { useState, useEffect } from 'react';
 
 export default function CampusAmbassador24() {
@@ -31,10 +32,10 @@ export default function CampusAmbassador24() {
     return (
         <div style={{ background: '#1C1D47' }}>
             <Head>
-                <title>Anwesha 2024</title>
+                <title>Anwesha 2027 - Campus Ambassador</title>
                 <meta
                     name="description"
-                    content="CampusAmbassador-Anwesha 2024"
+                    content="Campus Ambassador - Anwesha 2027"
                 />
                 <link rel="icon" href="./logo_no_bg.svg" />
             </Head>
@@ -58,14 +59,11 @@ export default function CampusAmbassador24() {
                 />
             </div>
             <div className={styles.registerposition}>
-                <a
-                    href="https://docs.google.com/forms/d/e/1FAIpQLSdibq4yc8kvo91fNSDh0ZzhDFrmi3f_umAtgnrxrqjAXiJ7fA/viewform"
-                    style={{ textDecoration: 'none' }}
-                >
+                <Link href="/ca-register" style={{ textDecoration: 'none' }}>
                     <div className={styles.register}>
                         <p>REGISTER</p>
                     </div>
-                </a>
+                </Link>
 
                 <Link
                     style={{ textDecoration: 'none', marginLeft: '' }}
@@ -142,92 +140,19 @@ export default function CampusAmbassador24() {
                         </p>
                     </div>
 
-                    <div className={styles.judgecontent}>
-                        <p className={styles.leftbox}>Online Registration</p>
-                        <p className={styles.rightbox}>15xp</p>
-                    </div>
-
-                    <div className={styles.judgecontent}>
-                        <p
-                            className={styles.leftbox}
-                            style={{ background: '#51295E' }}
-                        >
-                            Offline Registration
-                        </p>
-                        <p
-                            className={styles.rightbox}
-                            style={{ background: '#51295E' }}
-                        >
-                            30xp
-                        </p>
-                    </div>
-
-                    <div className={styles.judgecontent}>
-                        <p className={styles.leftbox}>Instagram Story</p>
-                        <p className={styles.rightbox}>5xp</p>
-                    </div>
-
-                    <div className={styles.judgecontent}>
-                        <p
-                            className={styles.leftbox}
-                            style={{ background: '#51295E' }}
-                        >
-                            Instagram Post
-                        </p>
-                        <p
-                            className={styles.rightbox}
-                            style={{ background: '#51295E' }}
-                        >
-                            10xp
-                        </p>
-                    </div>
-
-                    <div className={styles.judgecontent}>
-                        <p className={styles.leftbox}>Putting Poster/Banner</p>
-                        <p className={styles.rightbox}>15xp</p>
-                    </div>
-
-                    <div className={styles.judgecontent}>
-                        <p
-                            className={styles.leftbox}
-                            style={{ background: '#51295E' }}
-                        >
-                            Sharing Messages On Whatsapp Groups
-                        </p>
-                        <p
-                            className={styles.rightbox}
-                            style={{ background: '#51295E' }}
-                        >
-                            5xp
-                        </p>
-                    </div>
-
-                    <div className={styles.judgecontent}>
-                        <p className={styles.leftbox}>
-                            Putting On Whatsapp Status
-                        </p>
-                        <p className={styles.rightbox}>5xp</p>
-                    </div>
-
-                    <div className={styles.judgecontent}>
-                        <p
-                            className={styles.leftbox}
-                            style={{ background: '#51295E' }}
-                        >
-                            Creative Way Of Incorporating Glimpses Of Anwesha
-                        </p>
-                        <p
-                            className={styles.rightbox}
-                            style={{ background: '#51295E' }}
-                        >
-                            10-39xp
-                        </p>
-                    </div>
-
-                    <div className={styles.judgecontent}>
-                        <p className={styles.leftbox}>Hospitality</p>
-                        <p className={styles.rightbox}>10-30xp</p>
-                    </div>
+                    {CA_JUDGING.map((row, i) => {
+                        const shade = i % 2 ? { background: '#51295E' } : undefined
+                        return (
+                            <div key={row.condition} className={styles.judgecontent}>
+                                <p className={styles.leftbox} style={shade}>
+                                    {row.condition}
+                                </p>
+                                <p className={styles.rightbox} style={shade}>
+                                    {row.points}
+                                </p>
+                            </div>
+                        )
+                    })}
                 </div>
             </div>
 

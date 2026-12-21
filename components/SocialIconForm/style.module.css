@@ -1,0 +1,421 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins&display=swap');
+
+@font-face {
+    font-family: 'BroadwayShadow';
+    src: url('/font/BroadwayShadow.ttf');
+}
+
+.form {
+    font-family: 'Poppins', sans-serif;
+    display: flex;
+    justify-content: space-around;
+    align-content: center;
+    align-items: center;
+    padding-left: 20px;
+}
+
+.mainForm {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    margin-right: 2vw;
+    /* height: 70vh; */
+}
+
+.mainHeading {
+    margin-bottom: 1rem;
+    margin-top: 5rem;
+    text-align: center;
+    color: #2b0072;
+    font-family: BroadwayShadow;
+    font-size: 6vw;
+    font-weight: 400;
+    left: 4%;
+}
+
+.form_row {
+    display: flex;
+    flex-direction: row;
+}
+
+.form_row .field input {
+    width: 20vw;
+}
+
+.field {
+    margin-bottom: 4px;
+}
+
+.field input {
+    width: 40vw;
+    height: 45px;
+    margin: 2px;
+    border-radius: 5px;
+    padding: 2px 15px;
+    font-size: 17px;
+    border-color: #2b0072;
+    border-bottom: 2px solid #2b0072;
+    border-top: 0;
+    border-left: 0;
+    border-right: 0;
+}
+
+.field input:focus {
+    outline: none;
+}
+
+.field label {
+    font-size: 20px;
+    color: #2b0072;
+}
+
+.buttonWrapper {
+    margin-top: 20px;
+    width: 60vw;
+    max-width: 700px;
+    display: flex;
+    justify-content: center;
+}
+
+.buttonWrapper button {
+    width: 200px;
+    height: 45px;
+    font-size: 25px;
+    margin-top: 20px;
+    border-radius: 7px;
+    cursor: pointer;
+    background-color: #2b0072;
+    color: aliceblue;
+}
+
+/* .buttonWrapper button:hover {
+    background-color: #424040;
+    color: #fff;
+} */
+
+.lottie {
+    width: 50%;
+    margin-top: 2rem;
+    overflow: hidden;
+}
+
+.lottie_container {
+    display: flex;
+    justify-content: center;
+    align-content: center;
+    position: relative;
+    width: 50vw;
+    height: 80vh;
+}
+
+@media only screen and (max-width: 860px) {
+    .form {
+        flex-direction: column;
+        align-items: center;
+        padding-inline: 20px;
+    }
+
+    .mainForm {
+        align-items: center;
+        height: 100vh;
+    }
+
+    .mainHeading {
+        font-size: 10vw;
+    }
+
+    .form_row {
+        flex-direction: column;
+    }
+
+    .form_row .field input {
+        width: 80vw;
+    }
+
+    .field input {
+        width: 80vw;
+    }
+
+    .lottie {
+        width: 100%;
+    }
+
+    .lottie_container {
+        width: 100vw;
+        height: 50vh;
+    }
+}
+
+/* ── Account-based Social Icon flow (notice card, dashboard) ─────────────────────── */
+.notice {
+    width: 40vw;
+    max-width: 560px;
+    padding: 28px;
+    border-radius: 12px;
+    background: #fff;
+    border-bottom: 4px solid #2b0072;
+    box-shadow: 0 10px 30px rgba(43, 0, 114, 0.12);
+    font-family: 'Poppins', sans-serif;
+    color: #2b0072;
+}
+
+.notice h2 {
+    font-size: 26px;
+    margin-bottom: 10px;
+}
+
+.notice p {
+    font-size: 17px;
+    color: #3b2a5c;
+}
+
+.noticeActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.linkButton,
+.linkButtonAlt {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 45px;
+    padding: 0 22px;
+    border-radius: 7px;
+    font-size: 18px;
+    font-family: 'Poppins', sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+    border: 2px solid #2b0072;
+}
+
+.linkButton {
+    background: #2b0072;
+    color: aliceblue;
+}
+
+.linkButtonAlt {
+    background: transparent;
+    color: #2b0072;
+}
+
+.linkButton:hover,
+.linkButtonAlt:hover {
+    opacity: 0.88;
+}
+
+.formNote {
+    width: 40vw;
+    color: #8a1c1c;
+    font-size: 16px;
+}
+
+.field select {
+    width: 40vw;
+    height: 45px;
+    margin: 2px;
+    border-radius: 5px;
+    padding: 2px 15px;
+    font-size: 17px;
+    border: 0;
+    border-bottom: 2px solid #2b0072;
+    background: #fff;
+}
+
+.field input[readonly] {
+    background: #f1ecfa;
+    color: #5b4a7a;
+}
+
+.dashboard {
+    font-family: 'Poppins', sans-serif;
+    width: min(1000px, 92vw);
+    margin: 0 auto 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    color: #2b0072;
+}
+
+.greeting {
+    text-align: center;
+    font-size: 18px;
+}
+
+.panel {
+    background: #fff;
+    border-radius: 12px;
+    border-bottom: 4px solid #2b0072;
+    padding: 22px;
+    box-shadow: 0 10px 30px rgba(43, 0, 114, 0.1);
+}
+
+.panelTitle {
+    font-size: 24px;
+    margin-bottom: 6px;
+}
+
+.panelHint {
+    font-size: 15px;
+    color: #5b4a7a;
+    margin-bottom: 8px;
+}
+
+.codePanel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.code {
+    font-family: monospace;
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    margin: 0;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+}
+
+.stat {
+    background: #2b0072;
+    color: aliceblue;
+    border-radius: 12px;
+    padding: 16px;
+}
+
+.stat p {
+    font-size: 14px;
+    margin: 0;
+    opacity: 0.85;
+}
+
+.stat strong {
+    font-size: 30px;
+}
+
+.breakdown,
+.tiers {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.breakdown li {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #ece6f7;
+}
+
+.tiers li {
+    display: grid;
+    grid-template-columns: 220px 1fr auto;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    background: #f6f2fc;
+}
+
+.tierUnlocked {
+    background: #e3f6e8 !important;
+}
+
+.tierState {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 16px;
+}
+
+.tab,
+.tabActive {
+    padding: 8px 16px;
+    border-radius: 7px;
+    border: 2px solid #2b0072;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.tab {
+    background: transparent;
+    color: #2b0072;
+}
+
+.tabActive {
+    background: #2b0072;
+    color: aliceblue;
+}
+
+.workForm .field input,
+.workForm .field select {
+    width: 100%;
+}
+
+.workForm .buttonWrapper {
+    width: 100%;
+    max-width: none;
+    justify-content: flex-start;
+}
+
+.tableWrap {
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+}
+
+.table th,
+.table td {
+    text-align: left;
+    padding: 10px 8px;
+    border-bottom: 1px solid #ece6f7;
+}
+
+.table th {
+    color: #5b4a7a;
+    font-weight: 600;
+}
+
+.table a {
+    color: #2b0072;
+    text-decoration: underline;
+}
+
+@media only screen and (max-width: 860px) {
+    .notice,
+    .formNote,
+    .field select {
+        width: 80vw;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .tiers li {
+        grid-template-columns: 1fr;
+    }
+
+    .code {
+        font-size: 30px;
+    }
+}

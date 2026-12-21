@@ -40,7 +40,8 @@ const linkGroups = [
 ];
 
 const Footer = () => {
-  const isCA_page = usePathname() === "/campus-ambassador";
+  const pathname = usePathname();
+  const isCA_page = pathname === "/campusambassador" || pathname === "/social-icon";
   const { passesLive } = useFestCatalog();
 
   return (
