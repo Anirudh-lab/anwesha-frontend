@@ -5,7 +5,6 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import clsx from 'clsx'
 import { FaFacebookF, FaInstagram, FaXTwitter, FaYoutube } from 'react-icons/fa6'
-import { FOOTER_PATTERN_VECTORS } from './footerPatternData'
 import styles from './Footer.module.css'
 
 const SOCIALS = [
@@ -29,32 +28,24 @@ const FOOTER_LINKS = [
 
 /**
  * Site footer matching Figma Frame 239505 (4032:104427):
- * #151415 background, geometric triangle cluster at 7% opacity,
+ * #151415 background, combined geometric triangle pattern at 8% opacity,
  * oversized left Anwesha logo, right-aligned real office address & contacts,
  * centered Cormorant Garamond navigation links, glowing divider line,
  * and Privacy Policy / Terms & Conditions bottom row.
  */
 const Footer = () => {
-    const isCA_page = usePathname() === '/campus-ambassador'
+    const pathname = usePathname()
+    const isCA_page = pathname === '/campusambassador' || pathname === '/social-icon'
 
     return (
         <footer className={clsx(styles.footer, isCA_page && 'w-[100vw]')}>
             {/* Subtle geometric triangle pattern extracted from Figma Frame 239505 */}
             <div className={styles.patternLayer} aria-hidden="true">
-                {FOOTER_PATTERN_VECTORS.map(({ idx, top, right, bottom, left }) => (
-                    <div
-                        key={idx}
-                        className={styles.patternCell}
-                        style={{ top, right, bottom, left }}
-                    >
-                        <img
-                            src={`/home27/footer/pattern/vec-${idx}.svg`}
-                            alt=""
-                            className={styles.patternVec}
-                            loading="lazy"
-                        />
-                    </div>
-                ))}
+                <img
+                    src="/home27/footer/pattern.svg"
+                    alt=""
+                    className={styles.patternImg}
+                />
             </div>
 
             <div className={styles.inner}>

@@ -9,30 +9,20 @@
     isolation: isolate;
 }
 
-/* Figma geometric triangle cluster positioned across lower-right at ~7% opacity */
+/* Figma geometric triangle cluster combined into a single SVG */
 .patternLayer {
     position: absolute;
     inset: 0;
     z-index: 0;
     pointer-events: none;
     overflow: hidden;
-    container-type: size;
-}
-
-.patternCell {
-    position: absolute;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     opacity: 0.08;
-    container-type: size;
 }
 
-.patternVec {
-    width: 100cqh;
-    height: 100cqw;
-    max-width: none;
-    transform: rotate(-90deg);
+.patternImg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     display: block;
 }
 
