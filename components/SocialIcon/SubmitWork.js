@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { OFFLINE_TYPES, PLATFORMS, submitOfflineProof, submitSocialProof, submitSponsorLead } from '../../lib/campusAmbassador'
+import { OFFLINE_TYPES, PLATFORMS, submitOfflineProof, submitSocialProof, submitSponsorLead } from '../../lib/socialIcon'
 import { Alert, Button, Field, Input, Panel, SectionHeading, Select, cx } from '../Fest/ui'
 
 const KINDS = [
@@ -112,8 +112,8 @@ export default function SubmitWork({ onSubmitted }) {
                 {kind === 'social' && (
                     <>
                         <div className="grid gap-4 sm:grid-cols-[200px_1fr]">
-                            <Field id="ca-platform" label="Platform" required>
-                                <Select id="ca-platform" value={social.platform} onChange={(e) => setSocial({ ...social, platform: e.target.value })}>
+                            <Field id="si-platform" label="Platform" required>
+                                <Select id="si-platform" value={social.platform} onChange={(e) => setSocial({ ...social, platform: e.target.value })}>
                                     {PLATFORMS.map((p) => (
                                         <option key={p.value} value={p.value}>
                                             {p.label}
@@ -121,9 +121,9 @@ export default function SubmitWork({ onSubmitted }) {
                                     ))}
                                 </Select>
                             </Field>
-                            <Field id="ca-social-url" label="Link to the post" required error={errors.proof_url}>
+                            <Field id="si-social-url" label="Link to the post" required error={errors.proof_url}>
                                 <Input
-                                    id="ca-social-url"
+                                    id="si-social-url"
                                     type="url"
                                     inputMode="url"
                                     placeholder="https://www.instagram.com/reel/…"
@@ -137,9 +137,9 @@ export default function SubmitWork({ onSubmitted }) {
                             <p className="mb-2 text-xs text-[#9c8aa8]">Current numbers on the post (optional, the reviewer checks them before awarding points):</p>
                             <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
                                 {COUNT_FIELDS.map((f) => (
-                                    <Field key={f} id={`ca-${f}`} label={f} error={errors[f]}>
+                                    <Field key={f} id={`si-${f}`} label={f} error={errors[f]}>
                                         <Input
-                                            id={`ca-${f}`}
+                                            id={`si-${f}`}
                                             type="number"
                                             min={0}
                                             step={1}
@@ -157,8 +157,8 @@ export default function SubmitWork({ onSubmitted }) {
 
                 {kind === 'offline' && (
                     <div className="grid gap-4 sm:grid-cols-[240px_1fr]">
-                        <Field id="ca-activity" label="What did you do?" required>
-                            <Select id="ca-activity" value={offline.activity_type} onChange={(e) => setOffline({ ...offline, activity_type: e.target.value })}>
+                        <Field id="si-activity" label="What did you do?" required>
+                            <Select id="si-activity" value={offline.activity_type} onChange={(e) => setOffline({ ...offline, activity_type: e.target.value })}>
                                 {OFFLINE_TYPES.map((t) => (
                                     <option key={t.value} value={t.value}>
                                         {t.label}
@@ -166,9 +166,9 @@ export default function SubmitWork({ onSubmitted }) {
                                 ))}
                             </Select>
                         </Field>
-                        <Field id="ca-offline-url" label="Link to photos" required error={errors.proof_url} hint="Make sure the link is viewable by anyone with it.">
+                        <Field id="si-offline-url" label="Link to photos" required error={errors.proof_url} hint="Make sure the link is viewable by anyone with it.">
                             <Input
-                                id="ca-offline-url"
+                                id="si-offline-url"
                                 type="url"
                                 inputMode="url"
                                 placeholder="https://drive.google.com/…"

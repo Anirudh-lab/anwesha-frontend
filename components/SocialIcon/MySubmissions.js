@@ -1,4 +1,4 @@
-import { OFFLINE_TYPES, PLATFORMS, SPONSOR_STATUS_LABELS, STATUS_TONES, formatDate, labelFor } from '../../lib/campusAmbassador'
+import { OFFLINE_TYPES, PLATFORMS, SPONSOR_STATUS_LABELS, STATUS_TONES, formatDate, labelFor } from '../../lib/socialIcon'
 import { Badge, EmptyState, Panel, SectionHeading } from '../Fest/ui'
 
 const statusLabel = (s) => SPONSOR_STATUS_LABELS[s] || s.charAt(0) + s.slice(1).toLowerCase()

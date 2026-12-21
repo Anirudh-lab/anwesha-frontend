@@ -1,20 +1,18 @@
 import Head from 'next/head'
 import styles from '../styles/ca.module.css'
-import Navbar from '../components/Navbar/Navbar'
-import CampusAmbassadorLogin from '../components/CampusAmbassadorForm/login'
-import GreetingLottie from '../components/displaylottie'
+import CampusAmbassadorDashboard from '../components/CampusAmbassadorForm/dashboard'
 
+// Campus Ambassadors sign in with their Anwesha account; this page is their dashboard.
 export default function caLogin() {
     return (
         <>
             <Head>
-                <title>Campus Ambassador - Anwesha 2024</title>
-                <meta name="description" content="Anwesha 2024" />
+                <title>Campus Ambassador Dashboard - Anwesha 2027</title>
+                <meta name="description" content="Your Anwesha 2027 Campus Ambassador dashboard" />
                 <link rel="icon" href="./logo_no_bg.svg" />
             </Head>
-            {/* <Navbar /> */}
             <div className={styles.container}>
-                <CampusAmbassadorLogin />
+                <CampusAmbassadorDashboard />
             </div>
         </>
     )

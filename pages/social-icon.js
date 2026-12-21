@@ -2,18 +2,18 @@ import { useCallback, useContext, useEffect, useState } from 'react'
 import Head from 'next/head'
 import { AuthContext } from '../components/authContext'
 import { hasValidStoredToken, loginUrl } from '../lib/api'
-import { HOW_TO_EARN, fetchCaDashboard, fetchCaProfile, fetchCaRewards, fetchCaSubmissions, formatDate } from '../lib/campusAmbassador'
+import { fetchSiDashboard, fetchSiPoints, fetchSiProfile, fetchSiRewards, fetchSiSubmissions, formatDate, howToEarn } from '../lib/socialIcon'
 import { Alert, ButtonLink, ErrorBlock, Eyebrow, LoadingBlock, PageShell, Panel, SectionHeading, cx } from '../components/Fest/ui'
-import ApplyPanel from '../components/CampusAmbassador/ApplyPanel'
-import Overview from '../components/CampusAmbassador/Overview'
-import SubmitWork from '../components/CampusAmbassador/SubmitWork'
-import MySubmissions from '../components/CampusAmbassador/MySubmissions'
-import Leaderboard from '../components/CampusAmbassador/Leaderboard'
+import ApplyPanel from '../components/SocialIcon/ApplyPanel'
+import Overview from '../components/SocialIcon/Overview'
+import SubmitWork from '../components/SocialIcon/SubmitWork'
+import MySubmissions from '../components/SocialIcon/MySubmissions'
+import Leaderboard from '../components/SocialIcon/Leaderboard'
 
-const PAGE_URL = 'https://anwesha.iitp.ac.in/campus-ambassador'
-const PAGE_TITLE = 'Campus Ambassador | Anwesha 2027, IIT Patna'
+const PAGE_URL = 'https://anwesha.iitp.ac.in/social-icon'
+const PAGE_TITLE = 'Anwesha Social Icon | Anwesha 2027, IIT Patna'
 const PAGE_DESCRIPTION =
-    'Represent Anwesha 2027 at your college. Refer friends, promote the fest online and offline, bring in sponsors, and climb the leaderboard for rewards.'
+    'Become an Anwesha Social Icon. Share Anwesha 2027 with your followers, refer friends, bring in sponsors, and climb the Social Icon leaderboard for rewards.'
 
 const TABS = [
     { id: 'overview', label: 'Overview' },
@@ -23,11 +23,21 @@ const TABS = [
 ]
 
 function HowToEarn() {
+    const [items, setItems] = useState(null)
+    useEffect(() => {
+        let active = true
+        fetchSiPoints().then((res) => active && setItems(res.ok ? howToEarn(res.data.data) : []))
+        return () => {
+            active = false
+        }
+    }, [])
+    if (items === null) return <LoadingBlock label="Loading point values…" />
+    if (!items.length) return null
     return (
         <Panel>
             <SectionHeading title="How you earn points" />
             <ul className="grid gap-3 sm:grid-cols-2">
-                {HOW_TO_EARN.map((item) => (
+                {items.map((item) => (
                     <li key={item.title} className="rounded-xl border border-white/10 p-4">
                         <div className="flex items-baseline justify-between gap-3">
                             <p className="font-semibold text-[#f3ecf7]">{item.title}</p>
@@ -44,15 +54,15 @@ function HowToEarn() {
 function Hero({ children }) {
     return (
         <div className="mb-8 space-y-4">
-            <Eyebrow>Campus Ambassador Program</Eyebrow>
-            <h1 className="font-display text-4xl text-[#f3ecf7] sm:text-5xl">Bring Anwesha to your campus</h1>
+            <Eyebrow>Anwesha Social Icon</Eyebrow>
+            <h1 className="font-display text-4xl text-[#f3ecf7] sm:text-5xl">Be the face of Anwesha online</h1>
             <p className="max-w-2xl text-[#c3b5cd]">{PAGE_DESCRIPTION}</p>
             {children}
         </div>
     )
 }
 
-export default function CampusAmbassadorPage() {
+export default function SocialIconPage() {
     const auth = useContext(AuthContext)
     const [mounted, setMounted] = useState(false)
     // { status: 'loading' | 'none' | 'error' | 'ready', profile, dashboard, rewards, submissions, error }
@@ -68,14 +78,14 @@ export default function CampusAmbassadorPage() {
         if (!signedIn) return undefined
         let active = true
         ;(async () => {
-            const profileRes = await fetchCaProfile()
+            const profileRes = await fetchSiProfile()
             if (!active) return
             if (profileRes.status === 404) return setCa({ status: 'none' })
             if (!profileRes.ok) return setCa({ status: 'error', error: profileRes.message })
             const profile = profileRes.data.data
             if (profile.status !== 'APPROVED') return setCa({ status: 'ready', profile })
 
-            const [dashboardRes, rewardsRes, submissionsRes] = await Promise.all([fetchCaDashboard(), fetchCaRewards(), fetchCaSubmissions()])
+            const [dashboardRes, rewardsRes, submissionsRes] = await Promise.all([fetchSiDashboard(), fetchSiRewards(), fetchSiSubmissions()])
             if (!active) return
             setCa({
                 status: 'ready',
@@ -101,7 +111,7 @@ export default function CampusAmbassadorPage() {
                 <>
                     <Hero>
                         <div className="flex flex-wrap gap-3">
-                            <ButtonLink href={loginUrl('/campus-ambassador')} size="lg">
+                            <ButtonLink href={loginUrl('/social-icon')} size="lg">
                                 Log in to apply
                             </ButtonLink>
                             <ButtonLink href="/userRegister" variant="secondary" size="lg">
@@ -117,7 +127,7 @@ export default function CampusAmbassadorPage() {
             )
         }
 
-        if (ca.status === 'loading') return <LoadingBlock label="Loading your ambassador profile…" />
+        if (ca.status === 'loading') return <LoadingBlock label="Loading your Social Icon profile…" />
         if (ca.status === 'error') return <ErrorBlock message={ca.error} onRetry={reload} />
 
         if (ca.status === 'none') {
@@ -167,7 +177,7 @@ export default function CampusAmbassadorPage() {
             <>
                 <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <Eyebrow>Campus Ambassador</Eyebrow>
+                        <Eyebrow>Anwesha Social Icon</Eyebrow>
                         <h1 className="mt-3 font-display text-3xl text-[#f3ecf7] sm:text-4xl">Hi {user?.full_name?.split(' ')[0] || 'there'}</h1>
                         <p className="text-sm text-[#c3b5cd]">
                             {profile.college_name}, {profile.state}

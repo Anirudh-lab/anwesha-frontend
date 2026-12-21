@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { fetchCaLeaderboard } from '../../lib/campusAmbassador'
+import { fetchSiLeaderboard } from '../../lib/socialIcon'
 import { EmptyState, ErrorBlock, LoadingBlock, Panel, SectionHeading, cx } from '../Fest/ui'
 
 const TYPES = [
-    { id: 'global', label: 'Ambassadors' },
+    { id: 'global', label: 'Social Icons' },
     { id: 'college', label: 'Colleges' },
     { id: 'state', label: 'States' },
 ]
@@ -15,7 +15,7 @@ export default function Leaderboard({ highlightUserId, limit }) {
 
     useEffect(() => {
         let active = true
-        fetchCaLeaderboard(type).then((res) => {
+        fetchSiLeaderboard(type).then((res) => {
             if (!active) return
             setState(res.ok ? { type, rows: res.data.leaderboard || [], error: '' } : { type, rows: [], error: res.message })
         })
@@ -55,13 +55,13 @@ export default function Leaderboard({ highlightUserId, limit }) {
             ) : state.error ? (
                 <ErrorBlock message={state.error} onRetry={() => setTick((t) => t + 1)} />
             ) : rows.length === 0 ? (
-                <EmptyState title="No ambassadors on the board yet" description="Be the first to score." />
+                <EmptyState title="No Social Icons on the board yet" description="Be the first to score." />
             ) : (
                 <ol className="divide-y divide-white/5">
                     {rows.map((r) => {
                         const mine = type === 'global' && highlightUserId && r.user_id === highlightUserId
                         const name = type === 'global' ? r.name : type === 'college' ? r.college_name : r.state
-                        const sub = type === 'global' ? `${r.college_name}, ${r.state}` : `${r.ambassadors_count} ambassador${r.ambassadors_count === 1 ? '' : 's'}`
+                        const sub = type === 'global' ? `${r.college_name}, ${r.state}` : `${r.ambassadors_count} Social Icon${r.ambassadors_count === 1 ? '' : 's'}`
                         return (
                             <li key={`${r.rank}-${r.user_id || name}`} className={cx('flex items-center gap-4 px-2 py-3', mine && 'rounded-xl bg-[rgba(212,175,78,0.1)]')}>
                                 <span className="w-8 text-center text-lg font-bold tabular-nums text-[#e7c165]">{r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span>

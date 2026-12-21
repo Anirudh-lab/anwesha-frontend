@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { applyForCa } from '../../lib/campusAmbassador'
+import { applyForSi } from '../../lib/socialIcon'
 import { Alert, Button, Field, Input, Panel, SectionHeading } from '../Fest/ui'
 
 export default function ApplyPanel({ defaultCollege = '', reapply = false, onApplied }) {
@@ -19,7 +19,7 @@ export default function ApplyPanel({ defaultCollege = '', reapply = false, onApp
 
         setSubmitting(true)
         setFormError('')
-        const result = await applyForCa({ college_name: college.trim(), state: state.trim() })
+        const result = await applyForSi({ college_name: college.trim(), state: state.trim() })
         setSubmitting(false)
         if (result.ok) onApplied?.()
         else setFormError(result.message)
@@ -28,13 +28,13 @@ export default function ApplyPanel({ defaultCollege = '', reapply = false, onApp
     return (
         <Panel>
             <SectionHeading
-                title={reapply ? 'Apply again' : 'Apply to be a Campus Ambassador'}
+                title={reapply ? 'Apply again' : 'Apply to be an Anwesha Social Icon'}
                 description="Tell us where you study. Our team reviews every application, usually within a few days."
             />
             <form onSubmit={submit} noValidate className="grid gap-4 sm:grid-cols-2">
-                <Field id="ca-college" label="College" required error={errors.college}>
+                <Field id="si-college" label="College" required error={errors.college}>
                     <Input
-                        id="ca-college"
+                        id="si-college"
                         value={college}
                         maxLength={200}
                         autoComplete="organization"
@@ -43,9 +43,9 @@ export default function ApplyPanel({ defaultCollege = '', reapply = false, onApp
                         error={errors.college}
                     />
                 </Field>
-                <Field id="ca-state" label="State" required error={errors.state}>
+                <Field id="si-state" label="State" required error={errors.state}>
                     <Input
-                        id="ca-state"
+                        id="si-state"
                         value={state}
                         maxLength={100}
                         autoComplete="address-level1"
