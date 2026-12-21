@@ -11,8 +11,8 @@ export default function caRegister() {
     return (
         <>
             <Head>
-                <title>Campus Ambassador - Anwesha 2024</title>
-                <meta name="description" content="Anwesha 2024" />
+                <title>Campus Ambassador - Anwesha 2027</title>
+                <meta name="description" content="Apply to be an Anwesha 2027 Campus Ambassador" />
                 <link rel="icon" href="./logo_no_bg.svg" />
             </Head>
             {/* <Navbar /> */}
