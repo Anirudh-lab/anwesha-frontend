@@ -1,5 +1,4 @@
 import React, { useEffect, useRef } from 'react'
-import { useRouter } from 'next/router'
 import { motion, useReducedMotion } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/dist/ScrollTrigger'
@@ -13,7 +12,6 @@ import styles from './Merchandise.module.css'
  * layered composition on the right, and marble GRAB NOW button.
  */
 export default function MerchandiseSection() {
-    const router = useRouter()
     const sectionRef = useRef(null)
     const reduceMotion = useReducedMotion()
 
@@ -174,10 +172,7 @@ export default function MerchandiseSection() {
                         </div>
 
                         <div className={styles.ctaWrap} data-merch-copy>
-                            <MarbleButton
-                                size="sm"
-                                onClick={() => router.push('/merch')}
-                            >
+                            <MarbleButton size="sm" href="/merch">
                                 GRAB NOW
                             </MarbleButton>
                         </div>

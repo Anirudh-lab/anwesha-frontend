@@ -1,5 +1,6 @@
 .stage {
     position: relative;
+    scroll-margin-top: 70px;
     width: 100%;
     min-height: clamp(680px, 56.25vw, 1080px);
     background:

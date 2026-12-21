@@ -140,6 +140,7 @@
     background: #ffffff;
     color: #121212;
     border: 1px solid #ffffff;
+    text-decoration: none;
 }
 
 .innerBtn:hover {
@@ -157,6 +158,28 @@
 .innerBtnGhost:hover {
     border-color: #deb25b;
     color: #deb25b;
+}
+
+/* Instant route-transition progress bar along navbar bottom edge */
+.navProgress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #deb25b, #ffffff, #deb25b, transparent);
+    background-size: 200% 100%;
+    animation: navProgressSlide 0.9s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes navProgressSlide {
+    0% {
+        background-position: 100% 0;
+    }
+    100% {
+        background-position: -100% 0;
+    }
 }
 
 .hamburger {
@@ -382,7 +405,29 @@
         display: none;
     }
 
-    .hamburger {
+    /* Instant route-transition progress bar along navbar bottom edge */
+.navProgress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #deb25b, #ffffff, #deb25b, transparent);
+    background-size: 200% 100%;
+    animation: navProgressSlide 0.9s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes navProgressSlide {
+    0% {
+        background-position: 100% 0;
+    }
+    100% {
+        background-position: -100% 0;
+    }
+}
+
+.hamburger {
         display: flex;
     }
 

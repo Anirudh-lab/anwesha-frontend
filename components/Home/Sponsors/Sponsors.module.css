@@ -1,5 +1,6 @@
 .section {
     position: relative;
+    scroll-margin-top: 70px;
     width: 100%;
     height: clamp(320px, 26vw, 495px);
     background-color: #08080b;

@@ -306,7 +306,7 @@ export default function EventsSpotlight({ events = [], loading = false, makePost
                 )}
 
                 <div className={styles.ctaWrap} data-events-reveal>
-                    <MarbleButton onClick={() => router.push('/events')}>
+                    <MarbleButton href="/events">
                         VIEW MORE
                     </MarbleButton>
                 </div>

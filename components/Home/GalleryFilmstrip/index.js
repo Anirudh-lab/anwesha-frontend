@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { useRouter } from 'next/router'
 import { motion, useReducedMotion } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/dist/ScrollTrigger'
@@ -23,7 +22,6 @@ const FILMSTRIP_IMAGES = [
  * 3 large rounded photographs, glowing triangular arrows, and marble VIEW MORE pill.
  */
 export default function GalleryFilmstrip() {
-    const router = useRouter()
     const sectionRef = useRef(null)
     const reduceMotion = useReducedMotion()
     const pointerStartX = useRef(null)
@@ -195,7 +193,7 @@ export default function GalleryFilmstrip() {
                     />
                 </button>
 
-                <MarbleButton onClick={() => router.push('/gallery')}>
+                <MarbleButton href="/gallery">
                     VIEW MORE
                 </MarbleButton>
 

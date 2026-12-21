@@ -55,8 +55,25 @@ function Navigation() {
     const { passesLive } = useFestCatalog()
     const [drawerOpen, setDrawerOpen] = useState(false)
     const [loggingOut, setLoggingOut] = useState(false)
+    const [isNavigating, setIsNavigating] = useState(false)
     const router = useRouter()
     const isHome = router.pathname === '/'
+
+    // Show immediate visual progress feedback during Next.js route transitions.
+    useEffect(() => {
+        const onStart = (url) => {
+            if (url !== router.asPath) setIsNavigating(true)
+        }
+        const onDone = () => setIsNavigating(false)
+        router.events.on('routeChangeStart', onStart)
+        router.events.on('routeChangeComplete', onDone)
+        router.events.on('routeChangeError', onDone)
+        return () => {
+            router.events.off('routeChangeStart', onStart)
+            router.events.off('routeChangeComplete', onDone)
+            router.events.off('routeChangeError', onDone)
+        }
+    }, [router.events, router.asPath])
 
     const { rive, RiveComponent } = useRive({
         src: '/navbar/hamburger-time.riv',
@@ -201,28 +218,26 @@ function Navigation() {
                     {/* Keep compact direct actions on inner pages without cluttering the Figma homepage bar */}
                     {!isHome && (
                         <div className={styles.innerActions}>
-                            <button
-                                type="button"
+                            <Link
+                                href="/anweshapass"
+                                prefetch
                                 className={styles.innerBtn}
-                                onClick={() => router.push('/anweshapass')}
                                 aria-label={passesLive ? 'Get Passes, on sale now' : undefined}
                             >
                                 Passes
                                 {passesLive && <LiveBadge className="ml-1 px-1 text-[8px]" />}
-                            </button>
-                            <button
-                                type="button"
+                            </Link>
+                            <Link
+                                href={
+                                    !userData.isAuth
+                                        ? `/userLogin?callbackUrl=${encodeURIComponent(router.asPath)}`
+                                        : '/profile'
+                                }
+                                prefetch
                                 className={styles.innerBtn}
-                                onClick={() => {
-                                    if (!userData.isAuth) {
-                                        router.push(`/userLogin?callbackUrl=${encodeURIComponent(router.asPath)}`)
-                                    } else {
-                                        router.push('/profile')
-                                    }
-                                }}
                             >
                                 {!userData.isAuth ? 'Login' : 'Profile'}
-                            </button>
+                            </Link>
                             {userData.isAuth && (
                                 <button
                                     type="button"
@@ -238,6 +253,9 @@ function Navigation() {
                         </div>
                     )}
                 </div>
+                {isNavigating && (
+                    <span className={styles.navProgress} aria-hidden="true" />
+                )}
             </header>
 
             <nav

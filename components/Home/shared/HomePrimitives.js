@@ -1,10 +1,11 @@
-import React from 'react'
+import Link from 'next/link'
 import styles from './HomePrimitives.module.css'
 
 /**
  * Reusable marble-textured pill button used across Explore Events,
  * Gallery Filmstrip, Official Merchandise, and Aftermovie sections
- * to match Figma Frame 239568.
+ * to match Figma Frame 239568. Uses Next.js Link when href is supplied
+ * so route transitions prefetch cleanly with zero navigation delay.
  */
 export function MarbleButton({
     children,
@@ -42,9 +43,15 @@ export function MarbleButton({
 
     if (href) {
         return (
-            <a href={href} className={classes} aria-label={ariaLabel} onClick={onClick}>
+            <Link
+                href={href}
+                prefetch
+                className={classes}
+                aria-label={ariaLabel}
+                onClick={onClick}
+            >
                 {inner}
-            </a>
+            </Link>
         )
     }
 

@@ -46,7 +46,7 @@ export default function HeroSection() {
         }
     }, [menuOpen])
 
-    // GSAP entrance timeline + subtle scroll parallax for hero layers.
+    // Snappy GSAP entrance timeline + subtle scroll parallax (never exposes top gap under navbar).
     useEffect(() => {
         if (reduceMotion) return
         gsap.registerPlugin(ScrollTrigger)
@@ -55,25 +55,27 @@ export default function HeroSection() {
             const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
             tl.fromTo(
                 '[data-hero-color]',
-                { opacity: 0, scale: 1.04 },
-                { opacity: 1, scale: 1, duration: 1.15 }
+                { opacity: 0.25, scale: 1.03 },
+                { opacity: 1, scale: 1, duration: 0.9 }
             )
                 .fromTo(
                     '[data-hero-camera]',
-                    { y: 40, opacity: 0 },
-                    { y: 0, opacity: 1, duration: 0.9 },
-                    '-=0.75'
+                    { y: 28, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 0.7 },
+                    '-=0.6'
                 )
                 .fromTo(
                     '[data-hero-cta]',
-                    { y: 26, opacity: 0 },
-                    { y: 0, opacity: 1, duration: 0.7, stagger: 0.12 },
-                    '-=0.6'
+                    { y: 18, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 0.5, stagger: 0.08 },
+                    '-=0.5'
                 )
 
-            // Subtle scroll-linked parallax shift for depth as user leaves the hero.
+            // Upward scale/drift avoids pulling the top edge down beneath the fixed navbar.
             gsap.to('[data-hero-parallax="collage"]', {
-                yPercent: 10,
+                scale: 1.06,
+                yPercent: -4,
+                transformOrigin: 'center top',
                 ease: 'none',
                 scrollTrigger: {
                     trigger: sectionRef.current,
@@ -272,30 +274,24 @@ export default function HeroSection() {
                 </AnimatePresence>
             </div>
 
-            {/* Stacked centered hero CTAs matching Jaro 48px translucent pills */}
+            {/* Stacked centered hero CTAs using Next.js Link for instant prefetching */}
             <div className={styles.ctaStack}>
-                <motion.button
-                    type="button"
+                <Link
+                    href="/userRegister"
+                    prefetch
                     data-hero-cta
                     className={styles.ctaButton}
-                    onClick={() => router.push('/userRegister')}
-                    whileHover={reduceMotion ? undefined : { scale: 1.03, y: -2 }}
-                    whileTap={reduceMotion ? undefined : { scale: 0.97 }}
-                    transition={{ type: 'spring', stiffness: 360, damping: 24 }}
                 >
                     REGISTER
-                </motion.button>
-                <motion.button
-                    type="button"
+                </Link>
+                <Link
+                    href="/anweshapass"
+                    prefetch
                     data-hero-cta
                     className={styles.ctaButton}
-                    onClick={() => router.push('/anweshapass')}
-                    whileHover={reduceMotion ? undefined : { scale: 1.03, y: -2 }}
-                    whileTap={reduceMotion ? undefined : { scale: 0.97 }}
-                    transition={{ type: 'spring', stiffness: 360, damping: 24 }}
                 >
                     GET PASSES
-                </motion.button>
+                </Link>
             </div>
         </section>
     )
