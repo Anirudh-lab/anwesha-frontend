@@ -1,102 +1,123 @@
-import { useEffect, useState } from 'react'
-import styles from '../../styles/socialIcon.module.css'
-import Shell from '../../components/SocialIcon/Shell'
-import { useSocialIconAccount } from '../../components/SocialIcon/useSocialIcon'
+import { useEffect } from 'react'
+import Head from 'next/head'
+import Link from 'next/link'
+import styles from '../../styles/siLeaderboard.module.css'
+import Table from 'react-bootstrap/Table'
+import Form from 'react-bootstrap/Form'
+import InputGroup from 'react-bootstrap/InputGroup'
+import LeaderboardItem from '../../components/Leaderboard/LeaderboardItem'
+import Items from '../../components/Leaderboard/Items'
+import React, { useState } from 'react'
+import 'bootstrap/dist/css/bootstrap.min.css'
+import Loader from '../../components/Loader'
 import { fetchSiLeaderboard } from '../../lib/socialIcon'
 
-const TYPES = [
-    { id: 'global', label: 'Social Icons', column: 'Name' },
-    { id: 'college', label: 'Colleges', column: 'College' },
-    { id: 'state', label: 'States', column: 'State' },
-]
-
-export default function SocialIconLeaderboard() {
-    const { account } = useSocialIconAccount()
-    const myId = account.status === 'APPROVED' ? account.profile.user_id : null
-    const [type, setType] = useState('global')
-    const [search, setSearch] = useState('')
-    const [state, setState] = useState({ type: null, rows: [], error: '' })
-
+function Leaderboard() {
+    const [searchInput, setSearchInput] = useState('')
+    const [data, setData] = useState([])
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState('')
     useEffect(() => {
         let active = true
-        fetchSiLeaderboard(type).then((res) => {
-            if (!active) return
-            setState(res.ok ? { type, rows: res.data?.leaderboard || [], error: '' } : { type, rows: [], error: res.message || 'Could not load the leaderboard' })
-        })
+        fetchSiLeaderboard('global')
+            .then((res) => {
+                if (!active) return
+                if (res.ok) setData(res.data?.leaderboard || [])
+                else setError(res.message || 'Could not load the leaderboard')
+            })
+            .finally(() => active && setLoading(false))
         return () => {
             active = false
         }
-    }, [type])
-
-    const current = TYPES.find((t) => t.id === type)
-    const q = search.trim().toLowerCase()
-    const label = (r) => (type === 'global' ? r.name : type === 'college' ? r.college_name : r.state) || '—'
-    const rows = state.rows.filter((r) => !q || label(r).toLowerCase().includes(q) || (r.college_name || '').toLowerCase().includes(q))
+    }, [])
 
     return (
-        <Shell title="Leaderboard" active="/social-icon/leaderboard" description="Anwesha Social Icon leaderboard">
-            <div className={styles.wide}>
-                <section className={styles.card}>
-                    <div className={styles.formRow} style={{ alignItems: 'end' }}>
-                        <div className={styles.tabs} role="tablist" aria-label="Leaderboard type" style={{ margin: 0 }}>
-                            {TYPES.map((t) => (
-                                <button
-                                    key={t.id}
-                                    type="button"
-                                    role="tab"
-                                    aria-selected={type === t.id}
-                                    className={type === t.id ? styles.tabActive : styles.tab}
-                                    onClick={() => setType(t.id)}
-                                >
-                                    {t.label}
-                                </button>
-                            ))}
-                        </div>
-                        <div className={styles.field}>
-                            <label htmlFor="si-search">Search</label>
-                            <input id="si-search" type="search" placeholder="Name or college" value={search} onChange={(e) => setSearch(e.target.value)} />
-                        </div>
+        <div className={styles.anwesha_bg_img}>
+            <div className="container">
+                <div style={{ display: 'flex', paddingTop: 50 }}>
+                    <img
+                        src="/social_icon_page/leaf.svg"
+                        className={styles.rightleaf}
+                        alt="leaf"
+                    ></img>
+                    <div
+                        className={styles.heading}
+                        style={{ textAlign: 'center' }}
+                    >
+                        LEADERBOARD
+                    </div>
+                    <img
+                        src="/social_icon_page/leaf.svg"
+                        className={styles.leftleaf}
+                        alt="leaf"
+                    ></img>
+                </div>
+                <div className="container">
+                    <Head>
+                        <title>Social Icon Leaderboard - Anwesha 2027</title>
+                        <meta name="description" content="Anwesha 2027 Social Icon leaderboard" />
+                        <link rel="icon" href="./AnwehsaIcon.png" />
+                    </Head>
+                </div>
+                <div className="container">
+                    <div>
+                        <InputGroup className="my-3">
+                            <Form.Control
+                                type="search"
+                                onChange={(event) =>
+                                    setSearchInput(event.target.value)
+                                }
+                                value={searchInput}
+                                placeholder="Search by name or college"
+                            />
+                        </InputGroup>
                     </div>
 
-                    {state.type !== type ? (
-                        <p className={styles.loading}>Loading leaderboard…</p>
-                    ) : state.error ? (
-                        <p className={styles.alert} style={{ marginTop: '1.4rem' }}>
-                            {state.error}
+                    {loading ? (
+                        <Loader label="Loading leaderboard…" />
+                    ) : error ? (
+                        <p style={{ color: '#fff', textAlign: 'center', margin: '40px 0' }}>{error}</p>
+                    ) : data.length === 0 ? (
+                        <p style={{ color: '#fff', textAlign: 'center', margin: '40px 0' }}>
+                            No Social Icons on the board yet. <Link href="/social-icon/register">Become the first!</Link>
                         </p>
-                    ) : rows.length === 0 ? (
-                        <p className={styles.loading}>{state.rows.length ? 'No matches.' : 'No Social Icons on the board yet.'}</p>
                     ) : (
-                        <div className={styles.tableWrap}>
-                            <table className={styles.table}>
-                                <thead>
-                                    <tr>
-                                        <th>Rank</th>
-                                        <th>{current.column}</th>
-                                        {type === 'global' ? <th>College</th> : <th>Social Icons</th>}
-                                        <th>Points</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {rows.map((r) => (
-                                        <tr key={`${type}-${r.rank}`} className={myId && r.user_id === myId ? styles.me : undefined}>
-                                            <td>#{r.rank}</td>
-                                            <td>
-                                                {label(r)}
-                                                {myId && r.user_id === myId && ' (you)'}
-                                            </td>
-                                            <td>{type === 'global' ? [r.college_name, r.state].filter(Boolean).join(', ') : r.ambassadors_count}</td>
-                                            <td>
-                                                <strong>{Number(r.points || 0).toLocaleString('en-IN')}</strong>
-                                            </td>
-                                        </tr>
+                        <Table striped responsive style={{ marginBottom: '100px' }}>
+                            <thead>
+                                <tr className={styles.heading_color}>
+                                    <th>Position</th>
+                                    <th>Name</th>
+                                    <th>College</th>
+                                    <th>Points</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {data
+                                    .filter((row) => {
+                                        const q = searchInput.trim().toLowerCase()
+                                        return (
+                                            !q ||
+                                            (row.name || '').toLowerCase().includes(q) ||
+                                            (row.college_name || '').toLowerCase().includes(q)
+                                        )
+                                    })
+                                    .map((row) => (
+                                        <LeaderboardItem
+                                            key={row.user_id || row.rank}
+                                            position={row.rank}
+                                            name={row.name}
+                                            college={row.college_name}
+                                            points={row.points}
+                                        />
                                     ))}
-                                </tbody>
-                            </table>
-                        </div>
+                            </tbody>
+                        </Table>
                     )}
-                </section>
+                </div>
             </div>
-        </Shell>
+        </div>
     )
 }
+
+export default Leaderboard
