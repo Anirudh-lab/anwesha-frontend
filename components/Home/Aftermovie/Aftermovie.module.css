@@ -1,0 +1,237 @@
+.section {
+    position: relative;
+    width: 100%;
+    min-height: clamp(640px, 56.25vw, 1080px);
+    background-color: #09090b;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    isolation: isolate;
+}
+
+.bgTexture {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.94;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.neonWave {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 38%;
+    width: 100%;
+    height: 360px;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.inner {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    max-width: 1840px;
+    margin: 0 auto;
+    padding: clamp(72px, 6.8vw, 128px) clamp(20px, 3vw, 58px) clamp(64px, 6vw, 104px);
+}
+
+.heading {
+    margin: 0 0 clamp(36px, 4.4vw, 76px);
+    text-align: center;
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(30px, 3.6vw, 64px);
+    font-weight: 400;
+    line-height: 1.05;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: #ffffff;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
+    gap: clamp(28px, 3.6vw, 64px);
+    align-items: center;
+}
+
+.playerWrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1031 / 611;
+}
+
+/* Blurred ambient glow copy matching Figma 4024:91471 (blur-[75px] opacity-78) */
+.playerGlow {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 22px;
+    filter: blur(58px);
+    opacity: 0.72;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.playerFrame {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    border-radius: 22px;
+    overflow: hidden;
+    background: #0b0b0f;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.75);
+}
+
+.iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+}
+
+.posterBtn {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.posterImg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.posterBtn:hover .posterImg {
+    transform: scale(1.03);
+}
+
+.playOverlay {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.44));
+    transition: background-color 0.25s ease;
+}
+
+.posterBtn:hover .playOverlay {
+    background: radial-gradient(circle, rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.32));
+}
+
+.playCircle {
+    display: grid;
+    place-items: center;
+    width: clamp(64px, 5vw, 88px);
+    height: clamp(64px, 5vw, 88px);
+    padding-left: 4px;
+    border-radius: 9999px;
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    background: rgba(0, 0, 0, 0.52);
+    backdrop-filter: blur(8px);
+    color: #ffffff;
+    box-shadow: 0 0 36px rgba(255, 160, 80, 0.45);
+}
+
+.posterBtn:focus-visible {
+    outline: 2px solid #deb25b;
+    outline-offset: 4px;
+}
+
+.rightCol {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(32px, 6vw, 118px);
+}
+
+.arcTextWrap {
+    width: 100%;
+    max-width: 740px;
+}
+
+.arcSvg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.arcText {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 62px;
+    fill: #ffffff;
+    letter-spacing: 0.02em;
+    filter: drop-shadow(0 0 18px rgba(125, 211, 252, 0.35));
+}
+
+.ctaWrap {
+    display: flex;
+    justify-content: center;
+}
+
+@media (max-width: 1024px) {
+    .layout {
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+
+    .playerWrap {
+        max-width: 760px;
+        margin: 0 auto;
+    }
+
+    .rightCol {
+        gap: 24px;
+    }
+
+    .arcTextWrap {
+        max-width: 520px;
+    }
+
+    .neonWave {
+        top: 52%;
+        height: 240px;
+    }
+}
+
+@media (max-width: 640px) {
+    .inner {
+        padding: 64px 18px 64px;
+    }
+
+    .playerFrame,
+    .playerGlow {
+        border-radius: 16px;
+    }
+
+    .playerGlow {
+        filter: blur(36px);
+    }
+
+    .arcText {
+        font-size: 56px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .posterImg,
+    .playOverlay {
+        transition: none;
+    }
+}

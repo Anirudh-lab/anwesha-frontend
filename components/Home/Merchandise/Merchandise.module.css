@@ -1,0 +1,261 @@
+.section {
+    position: relative;
+    width: 100%;
+    min-height: clamp(640px, 56.25vw, 1080px);
+    background-color: #09090b;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    isolation: isolate;
+}
+
+.bgTexture {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.94;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.inner {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    max-width: 1760px;
+    margin: 0 auto;
+    padding: clamp(72px, 7vw, 128px) clamp(24px, 5.5vw, 96px) clamp(64px, 6vw, 108px);
+}
+
+.heading {
+    margin: 0 0 clamp(36px, 4.5vw, 68px);
+    text-align: center;
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(32px, 3.6vw, 64px);
+    font-weight: 400;
+    line-height: 1.05;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: #ffffff;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.28fr);
+    gap: clamp(32px, 4.5vw, 72px);
+    align-items: center;
+}
+
+.copyCol {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(18px, 2vw, 32px);
+    max-width: 590px;
+}
+
+.subheading {
+    margin: 0;
+    font-family: 'Cinzel', serif;
+    font-size: clamp(20px, 1.7vw, 30px);
+    font-weight: 700;
+    line-height: 1.25;
+    color: #ffffff;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.body {
+    margin: 0;
+    font-family: 'Lisu Bosa', 'Cormorant Garamond', serif;
+    font-size: clamp(17px, 1.68vw, 30px);
+    font-weight: 700;
+    line-height: 1.5;
+    color: #f3f3f3;
+    text-align: justify;
+}
+
+.showcaseCol {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.garmentStage {
+    position: relative;
+    width: 100%;
+    max-width: 960px;
+    aspect-ratio: 960 / 640;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.garmentImg {
+    width: 100%;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.72));
+}
+
+.teeLeft {
+    position: absolute;
+    left: 0%;
+    top: 22%;
+    width: 34%;
+    z-index: 1;
+}
+
+.teeRight {
+    position: absolute;
+    right: 0%;
+    top: 22%;
+    width: 33%;
+    z-index: 1;
+}
+
+/* Cream hoodie center hero layer with Figma artwork proportions */
+.hoodieCenter {
+    position: relative;
+    width: 66%;
+    aspect-ratio: 408 / 612;
+    z-index: 3;
+    transform: translateY(-4%);
+}
+
+.hoodieImg {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 30px 44px rgba(0, 0, 0, 0.8));
+}
+
+.hoodiePrint {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.hoodieGraphic {
+    position: absolute;
+    left: 35.33%;
+    top: 38.96%;
+    width: 29.32%;
+    height: 23.52%;
+    object-fit: contain;
+}
+
+.hoodieBar {
+    position: absolute;
+    left: 39.22%;
+    top: 65.14%;
+    width: 21.49%;
+    height: 2.64%;
+    transform: rotate(-90deg);
+    transform-origin: center;
+    opacity: 0;
+}
+
+.hoodieBrand {
+    position: absolute;
+    left: 49.4%;
+    top: 61.8%;
+    transform: translateX(-50%);
+    font-family: 'Playfair Display', 'DM Serif Display', serif;
+    font-style: italic;
+    font-size: clamp(11px, 1.38vw, 22px);
+    font-weight: 700;
+    color: #e23529;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.hoodieEd {
+    position: absolute;
+    left: 59.5%;
+    top: 61.1%;
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: clamp(4px, 0.4vw, 7px);
+    letter-spacing: 0.12em;
+    color: #121212;
+    white-space: nowrap;
+}
+
+.hoodieYear {
+    position: absolute;
+    left: 50%;
+    top: 65.4%;
+    transform: translateX(-50%);
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: clamp(4px, 0.4vw, 7px);
+    letter-spacing: 0.16em;
+    color: #121212;
+    white-space: nowrap;
+}
+
+.ctaWrap {
+    position: relative;
+    z-index: 5;
+    margin-top: clamp(-88px, -7.2vw, -48px);
+}
+
+@media (max-width: 1024px) {
+    .grid {
+        grid-template-columns: 1fr;
+        gap: 44px;
+    }
+
+    .copyCol {
+        max-width: 680px;
+        margin: 0 auto;
+        text-align: center;
+        align-items: center;
+    }
+
+    .body {
+        text-align: center;
+    }
+
+    .garmentStage {
+        max-width: 680px;
+    }
+}
+
+@media (max-width: 640px) {
+    .inner {
+        padding: 64px 18px 64px;
+    }
+
+    .heading {
+        margin-bottom: 28px;
+    }
+
+    .body {
+        font-size: 16px;
+        line-height: 1.6;
+        font-weight: 400;
+    }
+
+    .garmentStage {
+        aspect-ratio: 10 / 7.6;
+    }
+
+    .teeLeft,
+    .teeRight {
+        width: 36%;
+        top: 20%;
+    }
+
+    .hoodieCenter {
+        width: 72%;
+    }
+
+    .ctaWrap {
+        margin-top: -18px;
+    }
+}

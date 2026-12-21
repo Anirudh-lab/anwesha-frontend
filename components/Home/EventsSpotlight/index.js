@@ -1,0 +1,327 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useRouter } from 'next/router'
+import { motion, useReducedMotion } from 'framer-motion'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/dist/ScrollTrigger'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { MarbleButton } from '../shared/HomePrimitives'
+import Loader from '../../Loader'
+import styles from './EventsSpotlight.module.css'
+
+/**
+ * Normalizes event records coming from the backend API so we always render
+ * real fetched events without hardcoded demo entries.
+ */
+function normalizeEvent(event, makePosterUrl) {
+    const rawName = event?.name || event?.title || 'Anwesha Event'
+    const [titlePart, subtitlePart] = rawName.split('#')
+    const rawPoster =
+        event?.poster_url ||
+        event?.poster_file ||
+        event?.poster ||
+        '/events/poster.png'
+
+    return {
+        id: event?.id || event?._id,
+        title: (titlePart || rawName).trim(),
+        subtitle: (subtitlePart || event?.club || event?.tagline || '').trim(),
+        poster: makePosterUrl(rawPoster),
+    }
+}
+
+/** Circular signed offset in [-floor(len/2), floor(len/2)] */
+function getRelativeOffset(index, activeIndex, total) {
+    let diff = index - activeIndex
+    if (diff > total / 2) diff -= total
+    if (diff < -total / 2) diff += total
+    return diff
+}
+
+/**
+ * Explore the Events section matching Figma Frame 239588 (4017:38584):
+ * dark textured navy stage wall, five overhead spotlights (center coral/pink),
+ * 5-card progressive-scale carousel, purple glow on center card,
+ * marble VIEW MORE pill, and stage-floor shadows.
+ */
+export default function EventsSpotlight({ events = [], loading = false, makePosterUrl }) {
+    const router = useRouter()
+    const reduceMotion = useReducedMotion()
+    const sectionRef = useRef(null)
+    const pointerStartX = useRef(null)
+
+    const items = useMemo(
+        () => events.map((ev) => normalizeEvent(ev, makePosterUrl)),
+        [events, makePosterUrl]
+    )
+
+    const [activeIndex, setActiveIndex] = useState(0)
+    const [isPaused, setIsPaused] = useState(false)
+
+    // Center the initial active item once events arrive.
+    useEffect(() => {
+        if (items.length > 0 && activeIndex >= items.length) {
+            setActiveIndex(Math.min(2, Math.floor(items.length / 2)))
+        }
+    }, [items.length, activeIndex])
+
+    useEffect(() => {
+        if (items.length > 2) {
+            setActiveIndex(Math.min(2, items.length - 1))
+        }
+    }, [items.length])
+
+    const stepPrev = useCallback(() => {
+        if (items.length === 0) return
+        setActiveIndex((prev) => (prev === 0 ? items.length - 1 : prev - 1))
+    }, [items.length])
+
+    const stepNext = useCallback(() => {
+        if (items.length === 0) return
+        setActiveIndex((prev) => (prev === items.length - 1 ? 0 : prev + 1))
+    }, [items.length])
+
+    // Auto-advance carousel gently unless paused or reduced-motion is preferred.
+    useEffect(() => {
+        if (reduceMotion || isPaused || items.length < 2) return
+        const id = setInterval(stepNext, 4200)
+        return () => clearInterval(id)
+    }, [reduceMotion, isPaused, items.length, stepNext])
+
+    // GSAP ScrollTrigger entrance for spotlights + heading + carousel stage.
+    useEffect(() => {
+        if (reduceMotion) return
+        gsap.registerPlugin(ScrollTrigger)
+
+        const ctx = gsap.context(() => {
+            gsap.fromTo(
+                '[data-events-light]',
+                { opacity: 0.25 },
+                {
+                    opacity: 1,
+                    duration: 1.1,
+                    stagger: 0.08,
+                    ease: 'power2.out',
+                    scrollTrigger: {
+                        trigger: sectionRef.current,
+                        start: 'top 78%',
+                        once: true,
+                    },
+                }
+            )
+            gsap.fromTo(
+                '[data-events-reveal]',
+                { y: 28, opacity: 0 },
+                {
+                    y: 0,
+                    opacity: 1,
+                    duration: 0.8,
+                    stagger: 0.1,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: sectionRef.current,
+                        start: 'top 75%',
+                        once: true,
+                    },
+                }
+            )
+        }, sectionRef)
+
+        return () => ctx.revert()
+    }, [reduceMotion])
+
+    const handlePointerDown = (e) => {
+        pointerStartX.current = e.clientX ?? e.touches?.[0]?.clientX ?? null
+    }
+
+    const handlePointerUp = (e) => {
+        if (pointerStartX.current === null) return
+        const endX = e.clientX ?? e.changedTouches?.[0]?.clientX ?? null
+        if (endX !== null) {
+            const dx = endX - pointerStartX.current
+            if (dx > 45) stepPrev()
+            else if (dx < -45) stepNext()
+        }
+        pointerStartX.current = null
+    }
+
+    const handleKeyDown = (e) => {
+        if (e.key === 'ArrowLeft') stepPrev()
+        if (e.key === 'ArrowRight') stepNext()
+    }
+
+    return (
+        <section
+            ref={sectionRef}
+            id="events"
+            className={styles.stage}
+            aria-labelledby="explore-events-heading"
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+            onKeyDown={handleKeyDown}
+        >
+            {/* Textured plaster wall overlay */}
+            <div className={styles.wallTexture} aria-hidden="true" />
+
+            {/* Five overhead spotlights: outer 4 cool white, center warm coral/pink */}
+            <div className={styles.spotlights} aria-hidden="true">
+                {[0, 1, 2, 3, 4].map((slot) => (
+                    <div
+                        key={slot}
+                        data-events-light
+                        className={`${styles.spotlight} ${
+                            slot === 2 ? styles.spotlightCenter : styles.spotlightOuter
+                        }`}
+                    >
+                        <span className={styles.lampLens} />
+                        <span className={styles.lampConeWrap}>
+                            <span className={styles.lampCone} />
+                        </span>
+                    </div>
+                ))}
+            </div>
+
+            <div className={styles.inner}>
+                <h2
+                    id="explore-events-heading"
+                    data-events-reveal
+                    className={styles.heading}
+                >
+                    EXPLORE THE EVENTS
+                </h2>
+
+                {loading ? (
+                    <div className={styles.statusWrap}>
+                        <Loader label="Loading events…" />
+                    </div>
+                ) : items.length === 0 ? (
+                    <div className={styles.emptyState} data-events-reveal>
+                        <p>Live events are being updated. Explore the full lineup on our events page.</p>
+                    </div>
+                ) : (
+                    <div
+                        data-events-reveal
+                        className={styles.carouselShell}
+                        onPointerDown={handlePointerDown}
+                        onPointerUp={handlePointerUp}
+                        role="region"
+                        aria-roledescription="carousel"
+                        aria-label="Featured Anwesha events"
+                    >
+                        {items.length > 1 && (
+                            <button
+                                type="button"
+                                className={`${styles.navArrow} ${styles.navPrev}`}
+                                onClick={stepPrev}
+                                aria-label="Previous event"
+                            >
+                                <ChevronLeft size={28} />
+                            </button>
+                        )}
+
+                        <div className={styles.track}>
+                            {items.map((item, idx) => {
+                                const rel = getRelativeOffset(idx, activeIndex, items.length)
+                                if (Math.abs(rel) > 2) return null
+
+                                const isActive = rel === 0
+                                const absRel = Math.abs(rel)
+
+                                return (
+                                    <motion.button
+                                        key={item.id || `${item.title}-${idx}`}
+                                        type="button"
+                                        className={`${styles.card} ${
+                                            isActive ? styles.cardActive : styles.cardSide
+                                        }`}
+                                        data-slot={rel}
+                                        initial={false}
+                                        animate={{
+                                            scale: isActive ? 1 : absRel === 1 ? 0.84 : 0.68,
+                                            opacity: isActive ? 1 : absRel === 1 ? 0.88 : 0.68,
+                                            zIndex: isActive ? 5 : absRel === 1 ? 3 : 1,
+                                        }}
+                                        whileHover={
+                                            reduceMotion
+                                                ? undefined
+                                                : {
+                                                      scale: isActive
+                                                          ? 1.03
+                                                          : absRel === 1
+                                                          ? 0.88
+                                                          : 0.72,
+                                                  }
+                                        }
+                                        transition={{
+                                            type: 'spring',
+                                            stiffness: 240,
+                                            damping: 26,
+                                        }}
+                                        onClick={() => {
+                                            if (isActive && item.id) {
+                                                router.push(`/events/${item.id}`)
+                                            } else {
+                                                setActiveIndex(idx)
+                                            }
+                                        }}
+                                        aria-label={
+                                            isActive
+                                                ? `Open ${item.title}`
+                                                : `Focus ${item.title}`
+                                        }
+                                    >
+                                        <img
+                                            src={item.poster}
+                                            alt={item.title}
+                                            className={styles.cardImg}
+                                            loading={absRel <= 1 ? 'eager' : 'lazy'}
+                                            onError={(e) => {
+                                                e.currentTarget.onerror = null
+                                                e.currentTarget.src = '/events/poster.png'
+                                            }}
+                                        />
+                                        <div className={styles.cardScrim}>
+                                            <span className={styles.cardTitle}>{item.title}</span>
+                                            {item.subtitle && (
+                                                <span className={styles.cardSubtitle}>
+                                                    {item.subtitle}
+                                                </span>
+                                            )}
+                                        </div>
+                                    </motion.button>
+                                )
+                            })}
+                        </div>
+
+                        {items.length > 1 && (
+                            <button
+                                type="button"
+                                className={`${styles.navArrow} ${styles.navNext}`}
+                                onClick={stepNext}
+                                aria-label="Next event"
+                            >
+                                <ChevronRight size={28} />
+                            </button>
+                        )}
+                    </div>
+                )}
+
+                <div className={styles.ctaWrap} data-events-reveal>
+                    <MarbleButton onClick={() => router.push('/events')}>
+                        VIEW MORE
+                    </MarbleButton>
+                </div>
+            </div>
+
+            {/* Stage floor strip with 5 elliptical contact shadows matching Figma */}
+            <div className={styles.stageFloor} aria-hidden="true">
+                <div className={styles.floorShadows}>
+                    <span className={styles.floorShadow} />
+                    <span className={styles.floorShadow} />
+                    <span className={`${styles.floorShadow} ${styles.floorShadowCenter}`} />
+                    <span className={styles.floorShadow} />
+                    <span className={styles.floorShadow} />
+                </div>
+            </div>
+        </section>
+    )
+}
