@@ -185,21 +185,6 @@ export default function HeroSection() {
                         },
                         '-=0.75'
                     )
-                    // The flash develops the title letter by letter, like a print in the tray.
-                    .fromTo(
-                        '[data-hero-letter]',
-                        { autoAlpha: 0, scale: 1.5, filter: 'blur(9px)' },
-                        {
-                            autoAlpha: 1,
-                            scale: 1,
-                            filter: 'blur(0px)',
-                            duration: 0.8,
-                            ease: 'power3.out',
-                            stagger: 0.035,
-                            clearProps: 'filter,transform',
-                        },
-                        '<'
-                    )
                     .fromTo('[data-hero-meta]', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 }, '-=0.3')
                     .fromTo(
                         '[data-hero-pill]',
@@ -283,7 +268,7 @@ export default function HeroSection() {
         >
             {/* Hidden semantic title for accessibility and SEO */}
             <h1 className={styles.srOnly}>
-                Anwesha 2027 — Palingenesis Reverie, Annual Socio-Cultural Festival of IIT Patna
+                Anwesha 2027 — Annual Socio-Cultural Festival of IIT Patna
             </h1>
 
             {/* Static collage: first paint, and the fallback when the scene cannot run */}
@@ -298,18 +283,9 @@ export default function HeroSection() {
             <canvas ref={canvasRef} className={styles.scene} aria-hidden="true" />
             <div className={styles.vignette} aria-hidden="true" />
 
-            {/* The theme, printed on the sun. The h1 above already says it to screen readers. */}
+            {/* Date / location over the sun; theme title removed until Anwesha '27 theme is announced */}
             <div className={styles.titleBox} aria-hidden="true">
                 <div className={styles.sunTitle} data-hero-title>
-                    {['Palingenesis', 'Reverie'].map((word) => (
-                        <span key={word} className={styles.sunWord}>
-                            {word.split('').map((letter, i) => (
-                                <span key={i} data-hero-letter>
-                                    {letter}
-                                </span>
-                            ))}
-                        </span>
-                    ))}
                     <span className={styles.sunMeta} data-hero-meta>
                         {dateRange ? `${dateRange} · IIT Patna` : 'IIT Patna'}
                     </span>

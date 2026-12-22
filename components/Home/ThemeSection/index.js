@@ -12,9 +12,7 @@ const STORY = [
         "From the hush of winter's wane, Anwesha blooms when all seemed finished. Rising from the abyss, broken threads come together, and what once fractured begins to heal. Where the dark once called us, we now move toward the light, dreaming of becoming again.",
     ],
     [
-        'Anwesha returns not as an ending, but as a rebirth. This is',
-        { gold: 'Palingenesis Reverie,' },
-        'a quiet renewal, a sacred remembering, and a promise that even after everything, we rise again.',
+        'Anwesha returns not as an ending, but as a rebirth — a quiet renewal, a sacred remembering, and a promise that even after everything, we rise again.',
     ],
 ]
 
@@ -134,13 +132,10 @@ export default function ThemeSection() {
 
             tl.fromTo(ring, { progress: 0, scale: narrow ? 0.95 : 0.98 }, { progress: 1, duration: 0.42, ease: 'power1.inOut' }, 0.13)
                 .fromTo(ring, { spin: -1.6 }, { spin: 1.6, duration: 1 }, 0)
-                .fromTo('[data-theme-title="a"]', { xPercent: -14 }, { xPercent: 0, duration: 0.42, ease: 'power2.out' }, 0)
-                .fromTo('[data-theme-title="b"]', { xPercent: 14 }, { xPercent: 0, duration: 0.42, ease: 'power2.out' }, 0)
                 .fromTo('[data-theme-halo]', { opacity: 0.15, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.5 }, 0.05)
                 // Step aside for the words
                 .to(ring, { x: narrow ? 0 : -0.46, y: narrow ? 0.34 : 0, scale: narrow ? 0.66 : 0.92, duration: 0.13, ease: 'power2.inOut' }, 0.54)
                 .to('[data-theme-halo]', { xPercent: narrow ? 0 : -46, yPercent: narrow ? -34 : 0, duration: 0.13, ease: 'power2.inOut' }, 0.54)
-                .to('[data-theme-title]', { opacity: 0, duration: 0.09 }, 0.53)
 
             if (narrow) {
                 // One verse at a time: both together would not fit a phone.
@@ -176,15 +171,11 @@ export default function ThemeSection() {
                     THIS YEAR&apos;S THEME
                 </h2>
 
-                <p className={styles.title}>
-                    <span data-theme-title="a">Palingenesis</span> <span data-theme-title="b">Reverie</span>
-                </p>
-
                 <div className={styles.halo} data-theme-halo aria-hidden="true" />
                 <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
                 <img
                     src="/home27/theme/mobius-gold.webp"
-                    alt="Golden interlocking Mobius sculpture representing Palingenesis Reverie"
+                    alt="Golden interlocking Mobius sculpture"
                     className={styles.stillRing}
                     loading="lazy"
                 />
