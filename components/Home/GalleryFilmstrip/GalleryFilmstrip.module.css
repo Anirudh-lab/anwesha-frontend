@@ -13,15 +13,16 @@
     isolation: isolate;
 }
 
-/* Darkroom: one red bulb overhead */
+/* Darkroom: one red bulb overhead, eased in from #160807 so the top seam with Merchandise is invisible */
 .safelight {
     position: absolute;
     inset: 0;
     z-index: 0;
     pointer-events: none;
     background:
-        radial-gradient(ellipse 26% 9% at 50% 0%, rgba(255, 92, 60, 0.75), transparent 72%),
-        radial-gradient(ellipse 78% 92% at 50% 0%, rgba(196, 24, 16, 0.42), rgba(110, 10, 10, 0.2) 52%, transparent 80%),
+        linear-gradient(180deg, #160807 0%, rgba(22, 8, 7, 0) 14%),
+        radial-gradient(ellipse 26% 10% at 50% 4%, rgba(255, 92, 60, 0.65), transparent 72%),
+        radial-gradient(ellipse 78% 92% at 50% 4%, rgba(196, 24, 16, 0.42), rgba(110, 10, 10, 0.2) 52%, transparent 80%),
         linear-gradient(180deg, #160807 0%, #100404 60%, #050304 100%);
 }
 
