@@ -4,7 +4,8 @@
     width: 100%;
     min-height: clamp(640px, 54vw, 1040px);
     background:
-        radial-gradient(ellipse 85% 70% at 50% 35%, #122862 0%, #08153b 52%, #03091b 100%);
+        radial-gradient(ellipse 36% 42% at 50% 48%, rgba(53, 32, 68, 0.72) 0%, rgba(53, 32, 68, 0.24) 48%, transparent 78%),
+        radial-gradient(ellipse 78% 68% at 50% 36%, #10152B 0%, #080D20 56%, #050817 100%);
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -16,9 +17,9 @@
     position: absolute;
     z-index: 0;
     inset: 0;
-    opacity: 0.16;
-    -webkit-mask-image: radial-gradient(ellipse 68% 60% at 50% 40%, #000 10%, transparent);
-    mask-image: radial-gradient(ellipse 68% 60% at 50% 40%, #000 10%, transparent);
+    opacity: 0.08;
+    -webkit-mask-image: radial-gradient(ellipse 62% 54% at 50% 44%, #000 8%, transparent);
+    mask-image: radial-gradient(ellipse 62% 54% at 50% 44%, #000 8%, transparent);
     pointer-events: none;
 }
 
@@ -30,17 +31,18 @@
     height: 100%;
 }
 
-/* Tactile stucco/plaster wall texture matching Figma's lit navy wall */
+/* Subtle grainy stage-wall texture + dark #050817 edge vignette */
 .wallTexture {
     position: absolute;
     inset: 0;
     z-index: 2;
-    opacity: 0.42;
     pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.42' numOctaves='4' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23ffffff' surfaceScale='2.6'%3E%3CfeDistantLight azimuth='45' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
-    background-size: 260px 260px;
-    background-repeat: repeat;
-    mix-blend-mode: overlay;
+    background:
+        radial-gradient(ellipse 84% 78% at 50% 44%, transparent 48%, rgba(5, 8, 23, 0.82) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.18'/%3E%3C/svg%3E");
+    background-size: 100% 100%, 220px 220px;
+    background-repeat: no-repeat, repeat;
+    mix-blend-mode: soft-light;
 }
 
 /* Five overhead spotlights matching Figma 4017:38584 */
@@ -65,17 +67,17 @@
 
 .lampLens {
     position: absolute;
-    top: -6px;
-    width: clamp(78px, 10.5vw, 196px);
-    height: clamp(22px, 2.4vw, 42px);
+    top: -8px;
+    width: clamp(76px, 10vw, 186px);
+    height: clamp(20px, 2.2vw, 38px);
     border-radius: 50%;
-    filter: blur(4px);
+    filter: blur(7px);
 }
 
 .lampConeWrap {
     position: absolute;
-    inset: -8px -32% 0 -32%;
-    filter: blur(18px);
+    inset: -14px -44% 0 -44%;
+    filter: blur(32px);
     pointer-events: none;
 }
 
@@ -86,39 +88,30 @@
     transform: translateX(-50%);
     width: 100%;
     height: 100%;
-    clip-path: polygon(40% 0%, 60% 0%, 92% 100%, 8% 100%);
 }
 
 .spotlightOuter .lampLens {
-    background: radial-gradient(ellipse, #ffffff 0%, #eef5ff 58%, transparent 80%);
-    box-shadow: 0 0 44px 14px rgba(219, 234, 254, 0.72);
+    background: radial-gradient(ellipse, rgba(255, 255, 255, 0.92) 0%, rgba(215, 220, 235, 0.72) 52%, transparent 82%);
+    box-shadow: 0 0 46px 14px rgba(215, 220, 235, 0.42);
 }
 
 .spotlightOuter .lampCone {
-    background: linear-gradient(
-        180deg,
-        rgba(238, 245, 255, 0.56) 0%,
-        rgba(176, 198, 235, 0.2) 38%,
-        rgba(70, 92, 142, 0.06) 76%,
-        transparent 100%
-    );
+    background:
+        radial-gradient(ellipse 42% 86% at 50% 8%, rgba(215, 220, 235, 0.44) 0%, rgba(215, 220, 235, 0.14) 48%, transparent 82%),
+        radial-gradient(ellipse 68% 96% at 50% 24%, rgba(16, 21, 43, 0.35) 0%, transparent 78%);
 }
 
 .spotlightCenter .lampLens {
-    width: clamp(98px, 13vw, 240px);
-    background: radial-gradient(ellipse, #ffffff 0%, #ffd6e2 48%, rgba(255, 86, 128, 0.65) 78%, transparent 100%);
-    box-shadow: 0 0 72px 26px rgba(255, 92, 136, 0.68);
+    width: clamp(96px, 12.6vw, 230px);
+    background: radial-gradient(ellipse, rgba(255, 246, 250, 0.96) 0%, rgba(215, 220, 235, 0.52) 40%, rgba(166, 77, 120, 0.62) 72%, transparent 92%);
+    box-shadow: 0 0 70px 24px rgba(166, 77, 120, 0.48);
 }
 
 .spotlightCenter .lampCone {
-    width: 210%;
-    background: linear-gradient(
-        180deg,
-        rgba(255, 248, 250, 0.88) 0%,
-        rgba(255, 108, 148, 0.48) 34%,
-        rgba(210, 62, 118, 0.16) 72%,
-        transparent 100%
-    );
+    width: 190%;
+    background:
+        radial-gradient(ellipse 36% 84% at 50% 8%, rgba(255, 238, 245, 0.68) 0%, rgba(166, 77, 120, 0.42) 38%, rgba(53, 32, 68, 0.24) 68%, transparent 90%),
+        radial-gradient(ellipse 64% 94% at 50% 34%, rgba(166, 77, 120, 0.22) 0%, rgba(53, 32, 68, 0.16) 46%, transparent 80%);
 }
 
 .inner {
