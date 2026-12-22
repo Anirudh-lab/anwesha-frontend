@@ -27,6 +27,8 @@ function normalizeEvent(event, makePosterUrl) {
         id: event?.id || event?._id,
         title: (titlePart || rawName).trim(),
         subtitle: (subtitlePart || event?.club || event?.tagline || '').trim(),
+        description: (event?.description || event?.short_description || '').trim(),
+        venue: (event?.venue || '').trim(),
         poster: makePosterUrl(rawPoster),
     }
 }
@@ -262,6 +264,67 @@ export default function EventsSpotlight({
                                 Retry
                             </button>
                         )}
+                    </div>
+                ) : items.length === 1 ? (
+                    <div className={styles.singleShowcase} data-events-reveal>
+                        <motion.button
+                            type="button"
+                            className={styles.singlePosterBtn}
+                            whileHover={reduceMotion ? undefined : { y: -6, scale: 1.02 }}
+                            transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+                            onClick={() => items[0].id && router.push(`/events/${items[0].id}`)}
+                            aria-label={`Open ${items[0].title}`}
+                        >
+                            <span className={styles.cardFace}>
+                                <img
+                                    src={items[0].poster}
+                                    alt={items[0].title}
+                                    className={styles.cardImg}
+                                    loading="eager"
+                                    onError={(e) => {
+                                        e.currentTarget.onerror = null
+                                        e.currentTarget.src = '/events/poster.png'
+                                    }}
+                                />
+                            </span>
+                            <span className={styles.reflection} aria-hidden="true">
+                                <img
+                                    src={items[0].poster}
+                                    alt=""
+                                    onError={(e) => {
+                                        e.currentTarget.onerror = null
+                                        e.currentTarget.src = '/events/poster.png'
+                                    }}
+                                />
+                            </span>
+                        </motion.button>
+
+                        <div className={styles.singleDetails}>
+                            <span className={styles.liveBadge}>
+                                <span className={styles.liveDot} aria-hidden="true" />
+                                LIVE NOW
+                            </span>
+                            <h3 className={styles.singleTitle}>{items[0].title}</h3>
+                            {(items[0].subtitle || items[0].venue) && (
+                                <p className={styles.singleMeta}>
+                                    {[items[0].subtitle, items[0].venue].filter(Boolean).join(' · ')}
+                                </p>
+                            )}
+                            <p className={styles.singleDesc}>
+                                {items[0].description ||
+                                    "Registrations are now open for this Anwesha '27 event. More events are dropping soon — stay tuned!"}
+                            </p>
+                            {items[0].id && (
+                                <button
+                                    type="button"
+                                    className={styles.singleActionBtn}
+                                    onClick={() => router.push(`/events/${items[0].id}`)}
+                                >
+                                    EXPLORE EVENT
+                                    <ChevronRight size={18} />
+                                </button>
+                            )}
+                        </div>
                     </div>
                 ) : (
                     <div
