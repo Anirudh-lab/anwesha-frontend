@@ -22,14 +22,17 @@
         radial-gradient(circle, rgba(120, 22, 6, 0.42) 27%, transparent 30%) 0 0 / 13px 13px,
         linear-gradient(180deg, #ee3d1c 0%, #f8701c 46%, #ffb32c 100%);
     box-shadow: 0 0 130px 20px rgba(246, 104, 28, 0.34);
+    /* Softly melt the lower arc of the sun into the #160807 floor so there is no hard cut at the section seam */
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 54%, transparent 92%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 54%, transparent 92%);
 }
 
 .floor {
     position: absolute;
     z-index: 0;
     inset: auto 0 0;
-    height: 24%;
-    background: linear-gradient(180deg, transparent, rgba(14, 5, 6, 0.94) 72%);
+    height: 30%;
+    background: linear-gradient(180deg, transparent 0%, #160807 90%);
 }
 
 .inner {

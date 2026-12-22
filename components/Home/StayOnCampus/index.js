@@ -7,6 +7,7 @@ import { MapPin, ShieldCheck, Ticket, Users } from 'lucide-react'
 import { formatINR } from '../../../lib/fest'
 import { bedsLeft, useFestCatalog } from '../../../lib/useFestCatalog'
 import CampusSkyline from './CampusSkyline'
+import { MarbleButton } from '../shared/HomePrimitives'
 import styles from './StayOnCampus.module.css'
 
 const FEATURES = [
@@ -201,9 +202,9 @@ export default function StayOnCampus() {
                             {openPrices.length ? ` · FROM ${formatINR(Math.min(...openPrices))}` : ''}
                         </Link>
                     ) : (
-                        <Link href="/accommodation" className={styles.statusBtn}>
+                        <MarbleButton size="lg" href="/accommodation">
                             BOOKING OPENS SOON
-                        </Link>
+                        </MarbleButton>
                     )}
                 </div>
 
