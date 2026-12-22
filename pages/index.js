@@ -54,28 +54,48 @@ const makePosterUrl = (url) => {
 const IndexPage = () => {
     const [events, setEvents] = useState([])
     const [eventsLoading, setEventsLoading] = useState(true)
+    const [eventsError, setEventsError] = useState(null)
 
     const fetchEvents = useCallback(async () => {
         const host = process.env.NEXT_PUBLIC_HOST || '/api/backend'
+        setEventsLoading(true)
+        setEventsError(null)
         try {
             const res = await fetch(`${host}/events`, {
                 method: 'GET',
                 headers: { 'Content-Type': 'application/json' },
             })
             if (!res.ok) {
-                setEvents([])
+                setEventsError(`Unable to load events (${res.status}).`)
                 return
             }
             const data = await res.json()
-            const eventList = data?.events || data || []
+            const rawList = Array.isArray(data)
+                ? data
+                : Array.isArray(data?.events)
+                ? data.events
+                : Array.isArray(data?.data)
+                ? data.data
+                : Array.isArray(data?.items)
+                ? data.items
+                : null
+
+            if (!rawList) {
+                setEventsError('Unexpected response from events service.')
+                return
+            }
+
             // Exclude sub-events so the spotlight carousel highlights primary events.
             setEvents(
-                Array.isArray(eventList)
-                    ? eventList.filter((event) => !event.parent_event_id)
-                    : []
+                rawList.filter(
+                    (event) =>
+                        event &&
+                        typeof event === 'object' &&
+                        !event.parent_event_id
+                )
             )
         } catch {
-            setEvents([])
+            setEventsError('Unable to reach events service.')
         } finally {
             setEventsLoading(false)
         }
@@ -102,6 +122,8 @@ const IndexPage = () => {
                 <EventsSpotlight
                     events={events}
                     loading={eventsLoading}
+                    error={eventsError}
+                    onRetry={fetchEvents}
                     makePosterUrl={makePosterUrl}
                 />
                 <MerchandiseSection />

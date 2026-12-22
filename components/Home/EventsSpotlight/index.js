@@ -13,12 +13,13 @@ import styles from './EventsSpotlight.module.css'
  * real fetched events without hardcoded demo entries.
  */
 function normalizeEvent(event, makePosterUrl) {
-    const rawName = event?.name || event?.title || 'Anwesha Event'
-    const [titlePart, subtitlePart] = rawName.split('#')
+    const rawName = event?.name || event?.title || event?.['Event Name'] || 'Anwesha Event'
+    const [titlePart, subtitlePart] = String(rawName).split('#')
     const rawPoster =
         event?.poster_url ||
         event?.poster_file ||
         event?.poster ||
+        event?.image ||
         '/events/poster.png'
 
     return {
@@ -43,15 +44,32 @@ function getRelativeOffset(index, activeIndex, total) {
  * 5-card progressive-scale carousel, purple glow on center card,
  * marble VIEW MORE pill, and stage-floor shadows.
  */
-export default function EventsSpotlight({ events = [], loading = false, makePosterUrl }) {
+export default function EventsSpotlight({
+    events = [],
+    loading = false,
+    error = null,
+    onRetry,
+    makePosterUrl,
+}) {
     const router = useRouter()
     const reduceMotion = useReducedMotion()
     const sectionRef = useRef(null)
     const pointerStartX = useRef(null)
 
+    const resolvePosterUrl = useCallback(
+        (url) =>
+            typeof makePosterUrl === 'function'
+                ? makePosterUrl(url)
+                : url || '/events/poster.png',
+        [makePosterUrl]
+    )
+
     const items = useMemo(
-        () => events.map((ev) => normalizeEvent(ev, makePosterUrl)),
-        [events, makePosterUrl]
+        () =>
+            (Array.isArray(events) ? events : []).map((ev) =>
+                normalizeEvent(ev, resolvePosterUrl)
+            ),
+        [events, resolvePosterUrl]
     )
 
     const [activeIndex, setActiveIndex] = useState(0)
@@ -89,7 +107,7 @@ export default function EventsSpotlight({ events = [], loading = false, makePost
 
     // GSAP ScrollTrigger entrance for spotlights + heading + carousel stage.
     useEffect(() => {
-        if (reduceMotion) return
+        if (reduceMotion || !sectionRef.current) return
         gsap.registerPlugin(ScrollTrigger)
 
         const ctx = gsap.context(() => {
@@ -127,7 +145,7 @@ export default function EventsSpotlight({ events = [], loading = false, makePost
         }, sectionRef)
 
         return () => ctx.revert()
-    }, [reduceMotion])
+    }, [reduceMotion, items.length, loading, error])
 
     const handlePointerDown = (e) => {
         pointerStartX.current = e.clientX ?? e.touches?.[0]?.clientX ?? null
@@ -147,6 +165,11 @@ export default function EventsSpotlight({ events = [], loading = false, makePost
     const handleKeyDown = (e) => {
         if (e.key === 'ArrowLeft') stepPrev()
         if (e.key === 'ArrowRight') stepNext()
+    }
+
+    // Hide the entire Explore the Events section when confirmed empty.
+    if (!loading && !error && items.length === 0) {
+        return null
     }
 
     return (
@@ -193,9 +216,18 @@ export default function EventsSpotlight({ events = [], loading = false, makePost
                     <div className={styles.statusWrap}>
                         <Loader label="Loading events…" />
                     </div>
-                ) : items.length === 0 ? (
-                    <div className={styles.emptyState} data-events-reveal>
-                        <p>Live events are being updated. Explore the full lineup on our events page.</p>
+                ) : error ? (
+                    <div className={styles.emptyState} data-events-reveal role="alert">
+                        <p>{typeof error === 'string' ? error : 'Unable to load events right now.'}</p>
+                        {typeof onRetry === 'function' && (
+                            <button
+                                type="button"
+                                onClick={onRetry}
+                                className={styles.retryButton}
+                            >
+                                Retry
+                            </button>
+                        )}
                     </div>
                 ) : (
                     <div
