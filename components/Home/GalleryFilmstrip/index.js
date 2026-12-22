@@ -27,6 +27,7 @@ export default function GalleryFilmstrip() {
     const pointerStartX = useRef(null)
 
     const [activeIndex, setActiveIndex] = useState(1)
+    const [direction, setDirection] = useState(1)
     const [paused, setPaused] = useState(false)
 
     const total = FILMSTRIP_IMAGES.length
@@ -34,18 +35,21 @@ export default function GalleryFilmstrip() {
     const nextIdx = (activeIndex + 1) % total
 
     const goPrev = useCallback(() => {
+        setDirection(-1)
         setActiveIndex((prev) => (prev - 1 + total) % total)
     }, [total])
 
     const goNext = useCallback(() => {
+        setDirection(1)
         setActiveIndex((prev) => (prev + 1) % total)
     }, [total])
 
+    // Auto-slide every 4.5s; resets whenever activeIndex changes so manual clicks never conflict.
     useEffect(() => {
-        if (reduceMotion || paused) return
+        if (paused) return
         const id = setInterval(goNext, 4500)
         return () => clearInterval(id)
-    }, [reduceMotion, paused, goNext])
+    }, [paused, activeIndex, goNext])
 
     useEffect(() => {
         if (reduceMotion) return
@@ -115,8 +119,6 @@ export default function GalleryFilmstrip() {
             id="gallery"
             className={styles.section}
             aria-labelledby="gallery-heading"
-            onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
         >
             <img
                 src="/home27/common/obsidian-bg.webp"
@@ -141,6 +143,8 @@ export default function GalleryFilmstrip() {
 
                 <div
                     className={styles.filmstrip}
+                    onMouseEnter={() => setPaused(true)}
+                    onMouseLeave={() => setPaused(false)}
                     onPointerDown={handlePointerDown}
                     onPointerUp={handlePointerUp}
                     role="region"
@@ -156,9 +160,16 @@ export default function GalleryFilmstrip() {
                                 className={`${styles.frameCard} ${
                                     slot === 'center' ? styles.frameCenter : styles.frameEdge
                                 }`}
-                                initial={reduceMotion ? false : { opacity: 0.65, scale: 0.98 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                                initial={
+                                    reduceMotion
+                                        ? false
+                                        : {
+                                              x: direction > 0 ? 48 : -48,
+                                              opacity: 0.72,
+                                          }
+                                }
+                                animate={{ x: 0, opacity: 1 }}
+                                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                                 onClick={() => {
                                     if (slot === 'left') goPrev()
                                     if (slot === 'right') goNext()
