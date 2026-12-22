@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { magnetic } from './magnetic'
 import styles from './HomePrimitives.module.css'
 
 /**
@@ -47,6 +48,7 @@ export function MarbleButton({
                 href={href}
                 prefetch
                 className={classes}
+                {...magnetic}
                 aria-label={ariaLabel}
                 onClick={onClick}
             >
@@ -59,6 +61,7 @@ export function MarbleButton({
         <button
             type={type}
             className={classes}
+            {...magnetic}
             onClick={onClick}
             aria-label={ariaLabel}
         >

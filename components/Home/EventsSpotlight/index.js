@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/router'
-import { motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/dist/ScrollTrigger'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { MarbleButton } from '../shared/HomePrimitives'
+import Glow from '../shared/Glow'
 import Loader from '../../Loader'
 import styles from './EventsSpotlight.module.css'
 
@@ -38,11 +39,16 @@ function getRelativeOffset(index, activeIndex, total) {
     return diff
 }
 
+// Pose of each card by distance from the centre: side cards turn in to face the audience.
+const POSES = [
+    { scale: 1, turn: 0, zIndex: 5 },
+    { scale: 0.86, turn: 34, zIndex: 3 },
+    { scale: 0.72, turn: 50, zIndex: 1 },
+]
+
 /**
- * Explore the Events section matching Figma Frame 239588 (4017:38584):
- * dark textured navy stage wall, five overhead spotlights (center coral/pink),
- * 5-card progressive-scale carousel, purple glow on center card,
- * marble VIEW MORE pill, and stage-floor shadows.
+ * Explore the Events: posters stand in an arc on a glossy stage under five lamps. The room
+ * takes its colour from the poster in the middle, so every event brings its own lighting.
  */
 export default function EventsSpotlight({
     events = [],
@@ -111,6 +117,17 @@ export default function EventsSpotlight({
         gsap.registerPlugin(ScrollTrigger)
 
         const ctx = gsap.context(() => {
+            // Lamps swing in from the wings and settle on the stage.
+            gsap.fromTo(
+                '[data-events-light]',
+                { rotation: (i) => (i - 2) * 15 },
+                {
+                    rotation: 0,
+                    duration: 1.7,
+                    ease: 'power3.out',
+                    scrollTrigger: { trigger: sectionRef.current, start: 'top 78%', once: true },
+                }
+            )
             gsap.fromTo(
                 '[data-events-light]',
                 { opacity: 0.25 },
@@ -182,10 +199,27 @@ export default function EventsSpotlight({
             onMouseLeave={() => setIsPaused(false)}
             onKeyDown={handleKeyDown}
         >
+            {/* The poster's own colours, thrown on the back wall. */}
+            <div className={styles.ambient} aria-hidden="true">
+                <AnimatePresence initial={false}>
+                    {items[activeIndex] && (
+                        <motion.div
+                            key={items[activeIndex].poster}
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: reduceMotion ? 0 : 0.9 }}
+                        >
+                            <Glow src={items[activeIndex].poster} />
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+            </div>
+
             {/* Textured plaster wall overlay */}
             <div className={styles.wallTexture} aria-hidden="true" />
 
-            {/* Five overhead spotlights: outer 4 cool white, center warm coral/pink */}
+            {/* Five overhead spotlights */}
             <div className={styles.spotlights} aria-hidden="true">
                 {[0, 1, 2, 3, 4].map((slot) => (
                     <div
@@ -250,6 +284,7 @@ export default function EventsSpotlight({
                             </button>
                         )}
 
+                        <div className={styles.stageFloor} aria-hidden="true" />
                         <div className={styles.track}>
                             {items.map((item, idx) => {
                                 const rel = getRelativeOffset(idx, activeIndex, items.length)
@@ -257,6 +292,7 @@ export default function EventsSpotlight({
 
                                 const isActive = rel === 0
                                 const absRel = Math.abs(rel)
+                                const pose = POSES[absRel]
 
                                 return (
                                     <motion.button
@@ -267,20 +303,20 @@ export default function EventsSpotlight({
                                         }`}
                                         data-slot={rel}
                                         initial={false}
+                                        // Framer owns this transform, so the centring has to live here too.
+                                        style={{ x: '-50%', y: '-50%' }}
                                         animate={{
-                                            scale: isActive ? 1 : absRel === 1 ? 0.84 : 0.68,
-                                            opacity: isActive ? 1 : absRel === 1 ? 0.88 : 0.68,
-                                            zIndex: isActive ? 5 : absRel === 1 ? 3 : 1,
+                                            scale: pose.scale,
+                                            rotateY: -Math.sign(rel) * pose.turn,
+                                            opacity: 1,
+                                            zIndex: pose.zIndex,
                                         }}
                                         whileHover={
                                             reduceMotion
                                                 ? undefined
                                                 : {
-                                                      scale: isActive
-                                                          ? 1.03
-                                                          : absRel === 1
-                                                          ? 0.88
-                                                          : 0.72,
+                                                      scale: pose.scale + 0.03,
+                                                      rotateY: -Math.sign(rel) * pose.turn * 0.6,
                                                   }
                                         }
                                         transition={{
@@ -301,6 +337,7 @@ export default function EventsSpotlight({
                                                 : `Focus ${item.title}`
                                         }
                                     >
+                                        <span className={styles.cardFace}>
                                         <img
                                             src={item.poster}
                                             alt={item.title}
@@ -319,6 +356,17 @@ export default function EventsSpotlight({
                                                 </span>
                                             )}
                                         </div>
+                                        </span>
+                                        <span className={styles.reflection} aria-hidden="true">
+                                            <img
+                                                src={item.poster}
+                                                alt=""
+                                                onError={(e) => {
+                                                    e.currentTarget.onerror = null
+                                                    e.currentTarget.src = '/events/poster.png'
+                                                }}
+                                            />
+                                        </span>
                                     </motion.button>
                                 )
                             })}
@@ -344,16 +392,6 @@ export default function EventsSpotlight({
                 </div>
             </div>
 
-            {/* Stage floor strip with 5 elliptical contact shadows matching Figma */}
-            <div className={styles.stageFloor} aria-hidden="true">
-                <div className={styles.floorShadows}>
-                    <span className={styles.floorShadow} />
-                    <span className={styles.floorShadow} />
-                    <span className={`${styles.floorShadow} ${styles.floorShadowCenter}`} />
-                    <span className={styles.floorShadow} />
-                    <span className={styles.floorShadow} />
-                </div>
-            </div>
         </section>
     )
 }

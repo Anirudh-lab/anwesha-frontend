@@ -82,7 +82,7 @@ export default function AnweshaPassPage() {
             </Head>
 
             <div className="bg-[#06060b] pt-[70px]">
-                <FestPassesSection />
+                <FestPassesSection onSelectPass={checkout.submitting ? undefined : checkout.setTier} />
                 <StayOnCampus />
             </div>
 

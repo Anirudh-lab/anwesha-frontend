@@ -1,8 +1,8 @@
-import React, { useCallback, useEffect, useRef } from 'react'
+import React, { forwardRef, useCallback, useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/dist/ScrollTrigger'
-import { MarbleButton, SectionFrameMarks } from '../shared/HomePrimitives'
+import { MarbleButton } from '../shared/HomePrimitives'
 import styles from './GalleryFilmstrip.module.css'
 
 // Primary extracted Figma Frame 239568 filmstrip frames supplemented by existing repo moments.
@@ -10,57 +10,118 @@ const FILMSTRIP_IMAGES = [
     { src: '/home27/gallery/film-left.webp', alt: 'Stage performance illuminated in blue and purple lights' },
     { src: '/home27/gallery/film-center.webp', alt: 'Anwesha concert crowd and performers on main stage' },
     { src: '/home27/gallery/film-right.webp', alt: 'Vocalist performing under dramatic red stage lighting' },
-    { src: '/pics/moments/dj.png', alt: 'DJ night crowd under festival lasers' },
-    { src: '/pics/moments/band.png', alt: 'Live band performing during Anwesha pronite' },
-    { src: '/pics/moments/song.jpg', alt: 'Audience celebrating during Anwesha musical evening' },
+    { src: '/home27/gallery/moment-dj.webp', alt: 'DJ night crowd under festival lasers' },
+    { src: '/home27/gallery/moment-band.webp', alt: 'Live band performing during Anwesha pronite' },
+    { src: '/home27/gallery/moment-song.webp', alt: 'Audience celebrating during Anwesha musical evening' },
 ]
 
 // Duplicate slides for seamless infinite horizontal filmstrip loop
 const LOOP_SLIDES = [...FILMSTRIP_IMAGES, ...FILMSTRIP_IMAGES]
 const LOOP_DURATION = 26
+const STEP = LOOP_DURATION / FILMSTRIP_IMAGES.length
+// Start many loops in, so stepping back never reaches the beginning of the tween.
+const LOOP_OFFSET = LOOP_DURATION * 1000
+
+/** Full-color continuous filmstrip with sprocket holes. */
+const Film = forwardRef(function Film({ near }, ref) {
+    return (
+        <div ref={ref} className={`${styles.marqueeTrack} ${styles.developed}`}>
+            {LOOP_SLIDES.map((data, idx) => (
+                <div
+                    key={`${data.src}-${idx}`}
+                    aria-hidden={idx >= FILMSTRIP_IMAGES.length || undefined}
+                    className={`${styles.frameCard} ${idx % 2 === 1 ? styles.frameWide : styles.frameStandard}`}
+                >
+                    <img
+                        src={data.src}
+                        alt={idx < FILMSTRIP_IMAGES.length ? data.alt : ''}
+                        className={styles.frameImg}
+                        draggable={false}
+                        loading={near ? 'eager' : 'lazy'}
+                    />
+                </div>
+            ))}
+        </div>
+    )
+})
 
 /**
- * Anwesha Through the Lens section matching Figma Frame 239568 (4024:91140):
- * continuous GSAP cinema filmstrip with smooth hover pause/resume and
- * non-conflicting manual Left/Right step controls.
+ * Anwesha Through the Lens. Full-color filmstrip sliding continuously.
+ *
+ * The strip slides by itself on every screen size. It rests while hovered, focused or off
+ * screen, and the arrows and swipes step one frame.
+ * With reduced motion it stands still and the same controls jump between frames.
  */
 export default function GalleryFilmstrip() {
     const sectionRef = useRef(null)
     const trackRef = useRef(null)
     const loopTweenRef = useRef(null)
+    const stepTargetRef = useRef(null)
     const pointerStartX = useRef(null)
     const reduceMotion = useReducedMotion()
+    const [near, setNear] = useState(false)
 
-    const stepBy = useCallback((dir) => {
-        const tween = loopTweenRef.current
-        if (!tween) return
-        const stepTime = LOOP_DURATION / FILMSTRIP_IMAGES.length
-        const target = tween.totalTime() + dir * stepTime
-        gsap.to(tween, {
-            totalTime: target < 0 ? target + LOOP_DURATION : target,
-            duration: 0.6,
-            ease: 'power2.out',
-            overwrite: 'auto',
-        })
+    // Lazy frames waiting beside the strip would only load once they slid into view, and pass
+    // by blank. So the whole reel is fetched when the section is a screen and a half away.
+    useEffect(() => {
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (!entries.some((entry) => entry.isIntersecting)) return
+                setNear(true)
+                observer.disconnect()
+            },
+            { rootMargin: '150% 0px' }
+        )
+        observer.observe(sectionRef.current)
+        return () => observer.disconnect()
     }, [])
+
+    const stepBy = useCallback(
+        (dir) => {
+            const tween = loopTweenRef.current
+            if (!tween) return
+            // Quick clicks add up instead of restarting from wherever the strip happens to be.
+            const target = (stepTargetRef.current ?? tween.totalTime()) + dir * STEP
+            if (reduceMotion) {
+                tween.totalTime(target)
+                return
+            }
+            stepTargetRef.current = target
+            gsap.to(tween, {
+                totalTime: target,
+                duration: 0.6,
+                ease: 'power2.out',
+                overwrite: 'auto',
+                onComplete: () => {
+                    stepTargetRef.current = null
+                },
+            })
+        },
+        [reduceMotion]
+    )
 
     const goPrev = useCallback(() => stepBy(-1), [stepBy])
     const goNext = useCallback(() => stepBy(1), [stepBy])
 
-    // Continuous GSAP horizontal filmstrip marquee + ScrollTrigger reveal
     useEffect(() => {
-        if (reduceMotion) return
         gsap.registerPlugin(ScrollTrigger)
+        let observer
 
         const ctx = gsap.context(() => {
-            if (trackRef.current) {
-                loopTweenRef.current = gsap.to(trackRef.current, {
-                    xPercent: -50,
-                    duration: LOOP_DURATION,
-                    ease: 'none',
-                    repeat: -1,
-                })
-            }
+            const loop = gsap.to(trackRef.current, {
+                xPercent: -50,
+                duration: LOOP_DURATION,
+                ease: 'none',
+                repeat: -1,
+                paused: Boolean(reduceMotion),
+            })
+            loop.totalTime(LOOP_OFFSET)
+            loopTweenRef.current = loop
+            if (reduceMotion) return
+
+            // No work while the strip is off screen.
+            observer = new IntersectionObserver(([entry]) => loop.paused(!entry.isIntersecting))
+            observer.observe(sectionRef.current)
 
             gsap.from(
                 '[data-gallery-reveal]',
@@ -81,20 +142,21 @@ export default function GalleryFilmstrip() {
         }, sectionRef)
 
         return () => {
+            observer?.disconnect()
+            gsap.killTweensOf(loopTweenRef.current)
             loopTweenRef.current = null
+            stepTargetRef.current = null
             ctx.revert()
         }
     }, [reduceMotion])
 
-    const handleMouseEnter = () => {
-        if (!loopTweenRef.current) return
-        gsap.to(loopTweenRef.current, { timeScale: 0, duration: 0.35, ease: 'power2.out' })
+    const setSpeed = (timeScale) => {
+        if (!loopTweenRef.current || reduceMotion) return
+        gsap.to(loopTweenRef.current, { timeScale, duration: 0.4, ease: 'power2.out', overwrite: 'auto' })
     }
-
-    const handleMouseLeave = () => {
-        if (!loopTweenRef.current) return
-        gsap.to(loopTweenRef.current, { timeScale: 1, duration: 0.45, ease: 'power2.inOut' })
-    }
+    // Mouse only: a tap also fires "enter", and would leave the strip stopped on phones.
+    const handlePointerEnter = (e) => e.pointerType === 'mouse' && setSpeed(0)
+    const handlePointerLeave = (e) => e.pointerType === 'mouse' && setSpeed(1)
 
     const handlePointerDown = (e) => {
         pointerStartX.current = e.clientX ?? e.touches?.[0]?.clientX ?? null
@@ -118,13 +180,7 @@ export default function GalleryFilmstrip() {
             className={styles.section}
             aria-labelledby="gallery-heading"
         >
-            <img
-                src="/home27/common/obsidian-bg.webp"
-                alt=""
-                aria-hidden="true"
-                className={styles.bgTexture}
-            />
-            <SectionFrameMarks />
+            <div className={styles.safelight} aria-hidden="true" />
 
             <div className={styles.header} data-gallery-reveal>
                 <h2 id="gallery-heading" className={styles.heading}>
@@ -135,47 +191,31 @@ export default function GalleryFilmstrip() {
                 </p>
             </div>
 
-            {/* Warm light-gold ambient glow behind the 624px black cinema filmstrip */}
             <div className={styles.stripContainer}>
-                <div className={styles.goldGlow} aria-hidden="true" />
 
                 <div
                     className={styles.filmstrip}
-                    onMouseEnter={handleMouseEnter}
-                    onMouseLeave={handleMouseLeave}
+                    onPointerEnter={handlePointerEnter}
+                    onPointerLeave={handlePointerLeave}
                     onPointerDown={handlePointerDown}
                     onPointerUp={handlePointerUp}
+                    onPointerCancel={handlePointerUp}
                     role="region"
                     aria-roledescription="carousel"
                     aria-label="Anwesha gallery filmstrip"
                 >
-                    <div className={styles.sprockets} aria-hidden="true" />
-
                     <div className={styles.marqueeViewport}>
-                        <div ref={trackRef} className={styles.marqueeTrack}>
-                            {LOOP_SLIDES.map((data, idx) => (
-                                <div
-                                    key={`${data.src}-${idx}`}
-                                    className={`${styles.frameCard} ${
-                                        idx % 2 === 1 ? styles.frameWide : styles.frameStandard
-                                    }`}
-                                >
-                                    <img
-                                        src={data.src}
-                                        alt={data.alt}
-                                        className={styles.frameImg}
-                                        loading={idx < 6 ? 'eager' : 'lazy'}
-                                    />
-                                </div>
-                            ))}
-                        </div>
+                        <Film ref={trackRef} near={near} />
                     </div>
-
-                    <div className={styles.sprockets} aria-hidden="true" />
                 </div>
             </div>
 
-            <div className={styles.controls} data-gallery-reveal>
+            <div
+                className={styles.controls}
+                data-gallery-reveal
+                onFocus={(e) => e.target.matches(':focus-visible') && setSpeed(0)}
+                onBlur={() => setSpeed(1)}
+            >
                 <button
                     type="button"
                     className={styles.arrowBtn}
