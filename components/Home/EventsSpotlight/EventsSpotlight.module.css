@@ -4,7 +4,7 @@
     width: 100%;
     min-height: clamp(640px, 54vw, 1040px);
     background:
-        radial-gradient(ellipse 88% 72% at 50% 34%, #11224d 0%, #09132e 48%, #040713 100%);
+        radial-gradient(ellipse 80% 65% at 50% 35%, #0c1b44 0%, #050c24 52%, #020510 100%);
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -16,9 +16,9 @@
     position: absolute;
     z-index: 0;
     inset: 0;
-    opacity: 0.6;
-    -webkit-mask-image: radial-gradient(ellipse 72% 66% at 50% 38%, #000 10%, transparent);
-    mask-image: radial-gradient(ellipse 72% 66% at 50% 38%, #000 10%, transparent);
+    opacity: 0.2;
+    -webkit-mask-image: radial-gradient(ellipse 68% 60% at 50% 40%, #000 10%, transparent);
+    mask-image: radial-gradient(ellipse 68% 60% at 50% 40%, #000 10%, transparent);
     pointer-events: none;
 }
 
@@ -30,17 +30,18 @@
     height: 100%;
 }
 
-/* Fine dark plaster grain matching Figma's textured spotlight wall */
+/* Plaster/stucco grain matching Figma's textured navy spotlight wall */
 .wallTexture {
     position: absolute;
     inset: 0;
     z-index: 0;
-    opacity: 0.36;
+    opacity: 0.55;
     pointer-events: none;
     background:
         url('/home27/common/obsidian-bg.webp') center / cover no-repeat,
-        radial-gradient(rgba(255, 255, 255, 0.16) 0.7px, transparent 0.7px);
-    background-size: cover, 6px 6px;
+        radial-gradient(rgba(255, 255, 255, 0.2) 0.75px, transparent 0.75px);
+    background-size: cover, 5px 5px;
+    filter: contrast(1.25);
     mix-blend-mode: soft-light;
 }
 
@@ -66,17 +67,17 @@
 
 .lampLens {
     position: absolute;
-    top: -10px;
-    width: clamp(72px, 10vw, 196px);
-    height: clamp(22px, 2.5vw, 44px);
+    top: -6px;
+    width: clamp(78px, 10.5vw, 196px);
+    height: clamp(22px, 2.4vw, 42px);
     border-radius: 50%;
-    filter: blur(8px);
+    filter: blur(4px);
 }
 
 .lampConeWrap {
     position: absolute;
-    inset: -12px -40% 0 -40%;
-    filter: blur(32px);
+    inset: -8px -32% 0 -32%;
+    filter: blur(18px);
     pointer-events: none;
 }
 
@@ -87,37 +88,37 @@
     transform: translateX(-50%);
     width: 100%;
     height: 100%;
-    clip-path: polygon(36% 0%, 64% 0%, 96% 100%, 4% 100%);
+    clip-path: polygon(40% 0%, 60% 0%, 92% 100%, 8% 100%);
 }
 
 .spotlightOuter .lampLens {
-    background: radial-gradient(ellipse, #ffffff 0%, #e0edff 52%, transparent 78%);
-    box-shadow: 0 0 54px 18px rgba(219, 234, 254, 0.58);
+    background: radial-gradient(ellipse, #ffffff 0%, #eef5ff 58%, transparent 80%);
+    box-shadow: 0 0 44px 14px rgba(219, 234, 254, 0.72);
 }
 
 .spotlightOuter .lampCone {
     background: linear-gradient(
         180deg,
-        rgba(238, 245, 255, 0.4) 0%,
-        rgba(176, 198, 235, 0.14) 36%,
-        rgba(70, 92, 142, 0.04) 76%,
+        rgba(238, 245, 255, 0.56) 0%,
+        rgba(176, 198, 235, 0.2) 38%,
+        rgba(70, 92, 142, 0.06) 76%,
         transparent 100%
     );
 }
 
 .spotlightCenter .lampLens {
-    width: clamp(92px, 12.5vw, 236px);
-    background: radial-gradient(ellipse, #ffffff 0%, #ffd8e4 46%, rgba(255, 104, 140, 0.56) 76%, transparent 100%);
-    box-shadow: 0 0 80px 28px rgba(255, 108, 144, 0.58);
+    width: clamp(98px, 13vw, 240px);
+    background: radial-gradient(ellipse, #ffffff 0%, #ffd6e2 48%, rgba(255, 86, 128, 0.65) 78%, transparent 100%);
+    box-shadow: 0 0 72px 26px rgba(255, 92, 136, 0.68);
 }
 
 .spotlightCenter .lampCone {
-    width: 225%;
+    width: 210%;
     background: linear-gradient(
         180deg,
-        rgba(255, 245, 248, 0.84) 0%,
-        rgba(255, 132, 162, 0.38) 36%,
-        rgba(220, 74, 124, 0.14) 72%,
+        rgba(255, 248, 250, 0.88) 0%,
+        rgba(255, 108, 148, 0.48) 34%,
+        rgba(210, 62, 118, 0.16) 72%,
         transparent 100%
     );
 }
@@ -514,12 +515,16 @@
     z-index: 0;
     left: -5vw;
     right: -5vw;
-    top: calc(50% + clamp(230px, 22vw, 396px) * 0.55);
+    top: calc(50% + clamp(230px, 22vw, 396px) * 0.72);
     height: 90vh;
     background:
-        radial-gradient(ellipse 40% 110px at 50% 0, rgba(255, 178, 202, 0.26), transparent),
-        linear-gradient(180deg, rgba(164, 182, 216, 0.28) 0%, rgba(44, 56, 88, 0.46) 24%, #060812 72%);
-    border-top: 1px solid rgba(214, 228, 255, 0.34);
+        radial-gradient(ellipse 8% 18px at 12% 38px, rgba(0, 0, 0, 0.74), transparent 72%),
+        radial-gradient(ellipse 8% 18px at 31% 38px, rgba(0, 0, 0, 0.74), transparent 72%),
+        radial-gradient(ellipse 9% 20px at 50% 38px, rgba(0, 0, 0, 0.78), transparent 72%),
+        radial-gradient(ellipse 8% 18px at 69% 38px, rgba(0, 0, 0, 0.74), transparent 72%),
+        radial-gradient(ellipse 8% 18px at 88% 38px, rgba(0, 0, 0, 0.74), transparent 72%),
+        linear-gradient(180deg, rgba(212, 222, 238, 0.54) 0%, rgba(164, 176, 198, 0.68) 12%, rgba(28, 34, 54, 0.88) 28%, #040712 52%);
+    border-top: 1px solid rgba(226, 236, 255, 0.45);
 }
 
 @media (max-width: 1024px) {
