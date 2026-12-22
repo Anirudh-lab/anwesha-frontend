@@ -45,53 +45,45 @@ export default function StayOnCampus() {
         gsap.registerPlugin(ScrollTrigger)
 
         const isMobile = window.matchMedia('(max-width: 768px)').matches
+        let hasPlayed = false
 
         const ctx = gsap.context(() => {
-            const tl = gsap.timeline({
-                defaults: { ease: 'power3.out' },
-                scrollTrigger: {
-                    trigger: sectionRef.current,
-                    start: 'top 82%',
-                    once: true,
-                },
-            })
+            const playReveal = () => {
+                if (hasPlayed) return
+                hasPlayed = true
 
-            tl.fromTo(
-                '[data-stay-bg]',
-                { scale: 1.08, opacity: 0.28 },
-                { scale: 1, opacity: 1, duration: 1.2 },
-                0
-            )
-                .fromTo(
-                    '[data-stay-header]',
-                    { y: 26, opacity: 0 },
-                    { y: 0, opacity: 1, duration: 0.75 },
-                    0.15
+                const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
+                tl.from(
+                    '[data-stay-bg]',
+                    { scale: 1.06, opacity: 0.35, duration: 1.1 },
+                    0
                 )
-                .fromTo(
-                    '[data-stay-pro]',
-                    { x: isMobile ? 0 : 32, y: 18, opacity: 0 },
-                    { x: 0, y: 0, opacity: 1, duration: 0.7 },
-                    0.35
-                )
-                .fromTo(
-                    '[data-stay-basic]',
-                    { x: isMobile ? 0 : -32, y: 18, opacity: 0 },
-                    { x: 0, y: 0, opacity: 1, duration: 0.7 },
-                    0.45
-                )
-                .fromTo(
-                    '[data-stay-cta]',
-                    { scale: 0.9, opacity: 0 },
-                    { scale: 1, opacity: 1, duration: 0.55 },
-                    0.55
-                )
-                .fromTo(
-                    '[data-stay-feature]',
-                    { y: 18, opacity: 0 },
-                    { y: 0, opacity: 1, duration: 0.55, stagger: 0.09 },
-                    0.62
-                )
+                    .from(
+                        '[data-stay-header]',
+                        { y: 24, opacity: 0, duration: 0.7 },
+                        0.12
+                    )
+                    .from(
+                        '[data-stay-pro]',
+                        { x: isMobile ? 0 : 28, y: 16, opacity: 0, duration: 0.65 },
+                        0.28
+                    )
+                    .from(
+                        '[data-stay-basic]',
+                        { x: isMobile ? 0 : -28, y: 16, opacity: 0, duration: 0.65 },
+                        0.36
+                    )
+                    .from(
+                        '[data-stay-cta]',
+                        { scale: 0.92, opacity: 0, duration: 0.5 },
+                        0.46
+                    )
+                    .from(
+                        '[data-stay-feature]',
+                        { y: 16, opacity: 0, duration: 0.5, stagger: 0.08 },
+                        0.52
+                    )
+            }
 
             // Warm pulsing lights over the 5-bed dorm hall & 2-bed room
             gsap.fromTo(
@@ -108,7 +100,7 @@ export default function StayOnCampus() {
                 }
             )
 
-            // Separate wrapper for scroll-linked depth so it never conflicts with scale reveal
+            // Separate wrapper for scroll-linked depth
             gsap.to('[data-stay-parallax]', {
                 yPercent: isMobile ? -2 : -5,
                 ease: 'none',
@@ -119,6 +111,25 @@ export default function StayOnCampus() {
                     scrub: true,
                 },
             })
+
+            const rect = sectionRef.current.getBoundingClientRect()
+            if (rect.top < window.innerHeight * 0.95 && rect.bottom > 0) {
+                playReveal()
+                return
+            }
+
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    if (entries.some((entry) => entry.isIntersecting)) {
+                        playReveal()
+                        observer.disconnect()
+                    }
+                },
+                { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
+            )
+            observer.observe(sectionRef.current)
+
+            return () => observer.disconnect()
         }, sectionRef)
 
         return () => ctx.revert()

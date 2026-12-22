@@ -62,18 +62,18 @@ export default function GalleryFilmstrip() {
                 })
             }
 
-            gsap.fromTo(
+            gsap.from(
                 '[data-gallery-reveal]',
-                { y: 26, opacity: 0 },
                 {
-                    y: 0,
-                    opacity: 1,
+                    y: 26,
+                    opacity: 0,
                     duration: 0.8,
                     stagger: 0.1,
                     ease: 'power3.out',
+                    immediateRender: false,
                     scrollTrigger: {
                         trigger: sectionRef.current,
-                        start: 'top 80%',
+                        start: 'top 92%',
                         once: true,
                     },
                 }

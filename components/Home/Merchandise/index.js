@@ -20,53 +20,53 @@ export default function MerchandiseSection() {
         gsap.registerPlugin(ScrollTrigger)
 
         const ctx = gsap.context(() => {
-            gsap.fromTo(
+            gsap.from(
                 '[data-merch-copy]',
-                { y: 28, opacity: 0 },
                 {
-                    y: 0,
-                    opacity: 1,
+                    y: 28,
+                    opacity: 0,
                     duration: 0.85,
                     stagger: 0.1,
                     ease: 'power3.out',
+                    immediateRender: false,
                     scrollTrigger: {
                         trigger: sectionRef.current,
-                        start: 'top 76%',
+                        start: 'top 92%',
                         once: true,
                     },
                 }
             )
 
             // Gentle depth stagger across the three garments.
-            gsap.fromTo(
+            gsap.from(
                 '[data-merch-garment="side"]',
-                { y: 36, opacity: 0 },
                 {
-                    y: 0,
-                    opacity: 1,
+                    y: 36,
+                    opacity: 0,
                     duration: 0.9,
                     stagger: 0.12,
                     ease: 'power3.out',
+                    immediateRender: false,
                     scrollTrigger: {
                         trigger: sectionRef.current,
-                        start: 'top 74%',
+                        start: 'top 92%',
                         once: true,
                     },
                 }
             )
 
-            gsap.fromTo(
+            gsap.from(
                 '[data-merch-garment="center"]',
-                { y: 48, scale: 0.94, opacity: 0 },
                 {
-                    y: 0,
-                    scale: 1,
-                    opacity: 1,
+                    y: 48,
+                    scale: 0.94,
+                    opacity: 0,
                     duration: 1.0,
                     ease: 'power3.out',
+                    immediateRender: false,
                     scrollTrigger: {
                         trigger: sectionRef.current,
-                        start: 'top 74%',
+                        start: 'top 92%',
                         once: true,
                     },
                 }

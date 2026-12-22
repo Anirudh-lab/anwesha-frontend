@@ -23,18 +23,18 @@ export default function ThemeSection() {
         let cleanupPointer = () => {}
 
         const ctx = gsap.context(() => {
-            gsap.fromTo(
+            gsap.from(
                 '[data-theme-reveal]',
-                { y: 30, opacity: 0 },
                 {
-                    y: 0,
-                    opacity: 1,
+                    y: 30,
+                    opacity: 0,
                     duration: 0.9,
                     stagger: 0.12,
                     ease: 'power3.out',
+                    immediateRender: false,
                     scrollTrigger: {
                         trigger: sectionRef.current,
-                        start: 'top 76%',
+                        start: 'top 92%',
                         once: true,
                     },
                 }

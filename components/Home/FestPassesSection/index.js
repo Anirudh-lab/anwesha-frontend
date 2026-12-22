@@ -63,103 +63,89 @@ export default function FestPassesSection() {
         gsap.registerPlugin(ScrollTrigger)
 
         const isMobile = window.matchMedia('(max-width: 768px)').matches
+        let hasPlayed = false
 
         const ctx = gsap.context(() => {
-            // Ensure ScrollTriggers below recalculate after FestPassesSection height settles
             ScrollTrigger.refresh()
 
-            const tl = gsap.timeline({
-                defaults: { ease: 'power3.out' },
-                scrollTrigger: {
-                    trigger: sectionRef.current,
-                    start: 'top 82%',
-                    once: true,
-                },
-            })
+            const playReveal = () => {
+                if (hasPlayed) return
+                hasPlayed = true
 
-            // 1. Closed curtains meet at center (xPercent: 0) and part smoothly outward
-            tl.fromTo(
-                '[data-curtain-left]',
-                { xPercent: 0 },
-                { xPercent: isMobile ? -86 : -82, duration: 1.35, ease: 'power3.inOut' },
-                0.05
-            )
-                .fromTo(
-                    '[data-curtain-right]',
+                const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
+
+                // 1. Curtains sweep in slightly and part smoothly from center
+                tl.fromTo(
+                    '[data-curtain-left]',
                     { xPercent: 0 },
-                    { xPercent: isMobile ? 86 : 82, duration: 1.35, ease: 'power3.inOut' },
-                    0.05
+                    { xPercent: isMobile ? -86 : -82, duration: 1.25, ease: 'power3.inOut' },
+                    0
                 )
-                .fromTo(
-                    '[data-valance]',
-                    { y: -12, opacity: 0.5 },
-                    { y: 0, opacity: 1, duration: 0.8 },
-                    0.15
-                )
-                .fromTo(
-                    '[data-passes-header]',
-                    { y: 24, opacity: 0 },
-                    { y: 0, opacity: 1, duration: 0.75 },
-                    0.45
-                )
+                    .fromTo(
+                        '[data-curtain-right]',
+                        { xPercent: 0 },
+                        { xPercent: isMobile ? 86 : 82, duration: 1.25, ease: 'power3.inOut' },
+                        0
+                    )
+                    .from(
+                        '[data-valance]',
+                        { y: -10, opacity: 0.4, duration: 0.7 },
+                        0.1
+                    )
+                    .from(
+                        '[data-passes-header]',
+                        { y: 22, opacity: 0, duration: 0.7 },
+                        0.35
+                    )
 
-            if (passesLive) {
-                // 2A. Live: 3 colored spotlights + staggered ascending podiums + rising numbers
-                tl.fromTo(
-                    '[data-live-beam]',
-                    { opacity: 0, scaleY: 0.78, transformOrigin: 'top center' },
-                    { opacity: 0.74, scaleY: 1, duration: 0.85, stagger: 0.12 },
-                    0.35
-                )
-                    .fromTo(
-                        '[data-podium-col]',
-                        { y: 36, opacity: 0 },
-                        { y: 0, opacity: 1, duration: 0.75, stagger: 0.14 },
-                        0.45
+                if (passesLive) {
+                    tl.from(
+                        '[data-live-beam]',
+                        { opacity: 0, scaleY: 0.78, transformOrigin: 'top center', duration: 0.8, stagger: 0.12 },
+                        0.3
                     )
-                    .fromTo(
-                        '[data-podium-num]',
-                        { y: 28, opacity: 0 },
-                        { y: 0, opacity: 1, duration: 0.65, stagger: 0.14, ease: 'back.out(1.2)' },
-                        0.52
+                        .from(
+                            '[data-podium-col]',
+                            { y: 32, opacity: 0, duration: 0.7, stagger: 0.14 },
+                            0.4
+                        )
+                        .from(
+                            '[data-podium-num]',
+                            { y: 24, opacity: 0, duration: 0.6, stagger: 0.14, ease: 'back.out(1.2)' },
+                            0.48
+                        )
+                } else {
+                    tl.from(
+                        '[data-notlive-spot]',
+                        { opacity: 0.2, scale: 0.8, duration: 0.9 },
+                        0.28
+                    ).from(
+                        '[data-drop-soon]',
+                        { y: 28, scale: 0.94, opacity: 0, duration: 0.8 },
+                        0.4
                     )
-            } else {
-                // 2B. Not live: warm spotlight bloom + dramatic gold PASSES DROP SOON reveal
-                tl.fromTo(
-                    '[data-notlive-spot]',
-                    { opacity: 0.15, scale: 0.76 },
-                    { opacity: 1, scale: 1, duration: 1.0 },
-                    0.32
-                ).fromTo(
-                    '[data-drop-soon]',
-                    { y: 32, scale: 0.94, opacity: 0 },
-                    { y: 0, scale: 1, opacity: 1, duration: 0.85 },
-                    0.46
+                }
+
+                tl.from(
+                    '[data-footlight]',
+                    { opacity: 0.25, scale: 0.7, duration: 0.35, stagger: 0.03 },
+                    0.5
+                ).from(
+                    '[data-passes-bottom]',
+                    { y: 14, opacity: 0, duration: 0.55 },
+                    0.65
                 )
             }
-
-            // 3. Stage footlights ignite sequentially + bottom contingent bar
-            tl.fromTo(
-                '[data-footlight]',
-                { opacity: 0.25, scale: 0.7 },
-                { opacity: 1, scale: 1, duration: 0.35, stagger: 0.035 },
-                0.55
-            ).fromTo(
-                '[data-passes-bottom]',
-                { y: 16, opacity: 0 },
-                { y: 0, opacity: 1, duration: 0.6 },
-                0.72
-            )
 
             // Ambient golden dust motes
             gsap.utils.toArray('[data-stage-mote]').forEach((mote, i) => {
                 const cfg = STAGE_MOTES[i] || { dur: 5, delay: 0 }
                 gsap.fromTo(
                     mote,
-                    { y: 10, opacity: 0.12 },
+                    { y: 10, opacity: 0.15 },
                     {
                         y: -22,
-                        opacity: 0.68,
+                        opacity: 0.72,
                         duration: cfg.dur,
                         delay: cfg.delay,
                         repeat: -1,
@@ -180,6 +166,26 @@ export default function FestPassesSection() {
                     scrub: true,
                 },
             })
+
+            // Reliable IntersectionObserver trigger (never gets stuck blank on scroll)
+            const rect = sectionRef.current.getBoundingClientRect()
+            if (rect.top < window.innerHeight * 0.95 && rect.bottom > 0) {
+                playReveal()
+                return
+            }
+
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    if (entries.some((entry) => entry.isIntersecting)) {
+                        playReveal()
+                        observer.disconnect()
+                    }
+                },
+                { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
+            )
+            observer.observe(sectionRef.current)
+
+            return () => observer.disconnect()
         }, sectionRef)
 
         return () => ctx.revert()
