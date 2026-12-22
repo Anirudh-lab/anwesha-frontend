@@ -12,6 +12,8 @@ import PassPurchase from '../components/Passes/PassPurchase'
 import PassesFaq from '../components/Passes/PassesFaq'
 import TeamsSection from '../components/Passes/TeamsSection'
 import usePassCheckout from '../components/Passes/usePassCheckout'
+import FestPassesSection from '../components/Home/FestPassesSection'
+import StayOnCampus from '../components/Home/StayOnCampus'
 
 const PAGE_URL = 'https://anwesha.iitp.ac.in/anweshapass'
 const PAGE_TITLE = 'Fest Passes, Stays & College Registration | Anwesha 2027, IIT Patna'
@@ -85,6 +87,14 @@ export default function AnweshaPassPage() {
 
                 <div className="mt-10 space-y-16 sm:mt-14 sm:space-y-24">
                     <CheckoutStatus checkout={checkout} />
+
+                    <div className="overflow-hidden rounded-3xl border border-[rgba(231,193,101,0.2)]">
+                        <FestPassesSection />
+                    </div>
+
+                    <div className="overflow-hidden rounded-3xl border border-[rgba(231,193,101,0.2)]">
+                        <StayOnCampus />
+                    </div>
 
                     {failed ? (
                         <ErrorBlock title="Could not load passes" message={fest.error} onRetry={fest.refresh} />

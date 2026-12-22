@@ -5,6 +5,7 @@ import { ArrowRight, CheckCircle2 } from 'lucide-react'
 import { AuthContext } from '../components/authContext'
 import MyAccommodation from '../components/Accommodation/MyAccommodation'
 import StayCards, { StayRules } from '../components/Accommodation/StayCards'
+import StayOnCampus from '../components/Home/StayOnCampus'
 import { GlassCard, GoldText, LiveBadge, SectionIntro } from '../components/Fest/festive'
 import { Alert, ButtonLink, Eyebrow, PageShell } from '../components/Fest/ui'
 import { formatINR } from '../lib/fest'
@@ -38,21 +39,9 @@ export default function AccommodationPage() {
             </Head>
 
             <PageShell width="max-w-6xl">
-                <header className="text-center">
-                    <Eyebrow>Anwesha 2027 · IIT Patna</Eyebrow>
-                    <h1 className="mt-5 font-display text-5xl text-[#f7f0fa] motion-safe:animate-rise-in sm:text-6xl">
-                        Stay on <GoldText>Campus</GoldText>
-                    </h1>
-                    <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[#d8cbe2] sm:text-base">
-                        Basic and Pro stays right inside IIT Patna for all three days of Anwesha, booked together with your fest pass.
-                    </p>
-                    {!loading && stayOpen && (
-                        <p className="mt-5 flex flex-wrap items-center justify-center gap-3 text-sm text-[#e9ddf0]">
-                            <LiveBadge label="Booking open" className="px-3 py-1 text-[11px]" />
-                            {stayStartingPrice !== null && <span>From {formatINR(stayStartingPrice)} for all 3 days</span>}
-                        </p>
-                    )}
-                </header>
+                <div className="overflow-hidden rounded-3xl border border-[rgba(231,193,101,0.2)]">
+                    <StayOnCampus />
+                </div>
 
                 <div className="mt-12 space-y-16">
                     {auth?.isAuth && (
