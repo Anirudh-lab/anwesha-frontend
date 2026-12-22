@@ -30,9 +30,10 @@ const FEATURES = [
 ]
 
 /**
- * Stay on Campus section matching the Figma isometric dorms design:
- * centered heading + subtitle, isometric Basic (shared hall) & Pro (two-bed)
- * room illustration with callouts, Booking Opens Soon / Open pill, and 4-column bar.
+ * Stay on Campus section matching the exact Figma layout:
+ * full-bleed isometric 3D dorms scene with overlaid STAY ON CAMPUS header,
+ * Pro stay (upper-right), Basic stay (lower-left), Booking pill (lower-right),
+ * and 4-column bottom feature strip.
  */
 export default function StayOnCampus() {
     const reduceMotion = useReducedMotion()
@@ -42,10 +43,10 @@ export default function StayOnCampus() {
         reduceMotion
             ? {}
             : {
-                  initial: { opacity: 0, y: 20 },
+                  initial: { opacity: 0, y: 18 },
                   whileInView: { opacity: 1, y: 0 },
                   viewport: { once: true, amount: 0.2 },
-                  transition: { duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] },
+                  transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] },
               }
 
     return (
@@ -54,7 +55,14 @@ export default function StayOnCampus() {
             className={styles.section}
             aria-labelledby="stay-heading"
         >
-            <div className={styles.bgGlow} aria-hidden="true" />
+            {/* Full-bleed Figma isometric 3D dorms background */}
+            <img
+                src="/home27/stay/dorms-isometric.jpg"
+                alt="Isometric view of Basic shared hall and Pro two-bed campus dormitories"
+                className={styles.sceneBg}
+                loading="lazy"
+            />
+            <div className={styles.sceneVignette} aria-hidden="true" />
 
             <div className={styles.inner}>
                 <motion.header className={styles.header} {...reveal(0)}>
@@ -66,34 +74,24 @@ export default function StayOnCampus() {
                     </p>
                 </motion.header>
 
-                {/* Isometric dorms stage with Basic & Pro callouts */}
-                <motion.div className={styles.stage} {...reveal(0.08)}>
-                    <div className={styles.proCallout}>
+                <div className={styles.stageArea}>
+                    <motion.div className={styles.proCallout} {...reveal(0.08)}>
                         <h3 className={styles.tierTitle}>Pro stay</h3>
                         <p className={styles.tierDesc}>
                             A two-bed room, separate for men and women.
                         </p>
-                    </div>
-
-                    <div className={styles.artWrap}>
-                        <img
-                            src="/home27/stay/dorms-isometric.jpg"
-                            alt="Isometric view of Basic shared hall and Pro two-bed campus dormitories"
-                            className={styles.artImg}
-                            loading="lazy"
-                        />
-                    </div>
+                    </motion.div>
 
                     <div className={styles.bottomStageRow}>
-                        <div className={styles.basicCallout}>
+                        <motion.div className={styles.basicCallout} {...reveal(0.12)}>
                             <h3 className={styles.tierTitle}>Basic stay</h3>
                             <p className={styles.tierDesc}>
                                 A bed in a big shared hall. Separate halls for men and
                                 women.
                             </p>
-                        </div>
+                        </motion.div>
 
-                        <div className={styles.ctaWrap}>
+                        <motion.div className={styles.ctaWrap} {...reveal(0.14)}>
                             {loading ? (
                                 <span className={styles.statusBtn} aria-live="polite">
                                     CHECKING AVAILABILITY
@@ -110,12 +108,12 @@ export default function StayOnCampus() {
                                     BOOKING OPENS SOON
                                 </Link>
                             )}
-                        </div>
+                        </motion.div>
                     </div>
-                </motion.div>
+                </div>
 
                 {/* Bottom 4-column feature strip */}
-                <motion.ul className={styles.featuresGrid} {...reveal(0.16)}>
+                <motion.ul className={styles.featuresGrid} {...reveal(0.18)}>
                     {FEATURES.map((item) => {
                         const Icon = item.icon
                         return (
