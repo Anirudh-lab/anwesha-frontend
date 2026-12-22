@@ -7,19 +7,17 @@ import styles from './SpecialEventsSection.module.css'
 
 /**
  * Dynamic Special Events wrapper for the Anwesha '27 homepage.
- * Reuses useSpecialEvents() and SpecialEventFeature; automatically hides
- * when no active special event exists and supports cycling when multiple exist.
+ * Reuses useSpecialEvents() and SpecialEventFeature; supports cycling when
+ * several exist. Loading, failed and empty are separate states: only a confirmed empty
+ * answer from the API hides the section.
  */
 export default function SpecialEventsSection() {
-    const { events, loading, error } = useSpecialEvents()
+    const { events, loading, error, refresh } = useSpecialEvents()
     const [activeIndex, setActiveIndex] = useState(0)
 
     const total = Array.isArray(events) ? events.length : 0
 
-    // Show the section only while loading or when at least one active special event exists.
-    if (!loading && (error || total === 0)) {
-        return null
-    }
+    if (!loading && !error && total === 0) return null
 
     const safeIndex = total > 0 ? activeIndex % total : 0
     const currentEvent = total > 0 ? events[safeIndex] : null
@@ -36,12 +34,6 @@ export default function SpecialEventsSection() {
 
     return (
         <div id="special-events" className={styles.wrapper}>
-            <img
-                src="/home27/common/obsidian-bg.webp"
-                alt=""
-                aria-hidden="true"
-                className={styles.bgTexture}
-            />
             <div className={styles.ambientGlow} aria-hidden="true" />
             <SectionFrameMarks />
 
@@ -50,6 +42,13 @@ export default function SpecialEventsSection() {
                     <div className={styles.statusBox} aria-live="polite">
                         <span className={styles.statusEyebrow}>Featured Spotlight</span>
                         <p className={styles.statusText}>Loading special event…</p>
+                    </div>
+                ) : error ? (
+                    <div className={styles.statusBox} role="alert">
+                        <p className={styles.statusText}>Special events could not be loaded.</p>
+                        <button type="button" className={styles.retryBtn} onClick={refresh}>
+                            Try again
+                        </button>
                     </div>
                 ) : (
                     <>

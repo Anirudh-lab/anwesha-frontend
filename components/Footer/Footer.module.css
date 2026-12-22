@@ -31,34 +31,32 @@
     z-index: 1;
     width: 100%;
     max-width: 1920px;
-    min-height: clamp(460px, 39vw, 751.5px);
     margin: 0 auto;
-    padding: clamp(56px, 6vw, 112px) clamp(24px, 5vw, 96px) clamp(32px, 2.8vw, 46px);
+    padding: clamp(32px, 3vw, 52px) clamp(24px, 5vw, 96px) clamp(18px, 1.5vw, 26px);
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: clamp(32px, 3.8vw, 60px);
+    gap: clamp(18px, 1.6vw, 28px);
 }
 
 .topRow {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
-    gap: clamp(28px, 4vw, 64px);
+    gap: clamp(24px, 4vw, 64px);
 }
 
 .brandCol {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 20px;
+    gap: 16px;
     max-width: 694px;
     width: 100%;
 }
 
 .logoLink {
     display: block;
-    width: clamp(220px, 36vw, 640px);
+    width: clamp(220px, 24vw, 420px);
 }
 
 .logoImg {
@@ -101,8 +99,8 @@
 .addressCol {
     font-style: normal;
     font-family: 'DM Serif Display', serif;
-    font-size: clamp(18px, 1.56vw, 30px);
-    line-height: 1.5;
+    font-size: clamp(17px, 1.3vw, 24px);
+    line-height: 1.4;
     color: #ffffff;
     text-shadow: 0 0 15px rgba(0, 0, 0, 0.95);
     max-width: 600px;
@@ -113,9 +111,9 @@
 }
 
 .contactLine {
-    margin-top: 6px !important;
+    margin-top: 4px !important;
     font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(16px, 1.25vw, 23px);
+    font-size: clamp(17px, 1.2vw, 21px);
     color: rgba(255, 255, 255, 0.88);
 }
 
@@ -140,13 +138,12 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: clamp(16px, 2.2vw, 34px) clamp(22px, 3.1vw, 60px);
-    padding: clamp(12px, 1.5vw, 24px) 0 0;
+    gap: 8px clamp(22px, 2.8vw, 52px);
 }
 
 .navLink {
     font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(20px, 1.88vw, 36px);
+    font-size: clamp(19px, 1.5vw, 27px);
     font-weight: 400;
     line-height: 1.16;
     color: #ffffff;
@@ -187,7 +184,7 @@
 
 .legalLink {
     font-family: 'DM Serif Display', serif;
-    font-size: clamp(16px, 1.56vw, 30px);
+    font-size: clamp(16px, 1.2vw, 21px);
     color: #ffffff;
     text-decoration: none;
     transition: color 0.2s ease;
@@ -215,7 +212,7 @@
     }
 
     .logoLink {
-        width: min(82vw, 360px);
+        width: min(68vw, 300px);
     }
 
     .addressCol {
@@ -225,31 +222,53 @@
 
 @media (max-width: 640px) {
     .inner {
-        min-height: auto;
-        padding: 48px 20px 28px;
-        gap: 28px;
+        padding: 30px 20px 18px;
+        gap: 18px;
     }
 
-    .patternLayer {
-        opacity: 0.55;
+    .topRow {
+        gap: 18px;
     }
 
+    .brandCol {
+        gap: 12px;
+    }
+
+    .socials a {
+        width: 44px;
+        height: 44px;
+    }
+
+    .addressCol a {
+        display: inline-block;
+        padding: 3px 0;
+    }
+
+    .contactLine {
+        margin-top: 0 !important;
+    }
+
+    /* Two even rows of four instead of a ragged wrap */
     .navRow {
-        gap: 14px 22px;
+        display: grid;
+        grid-template-columns: repeat(4, auto);
+        justify-content: space-between;
+        gap: 0 10px;
+        text-align: center;
     }
 
     .navLink {
-        font-size: 20px;
+        padding: 8px 0;
+        font-size: clamp(16px, 4.7vw, 19px);
     }
 
     .bottomRow {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        gap: 10px;
+        gap: 4px 16px;
     }
 
     .copyright {
         order: 3;
+        flex-basis: 100%;
+        text-align: center;
     }
 }

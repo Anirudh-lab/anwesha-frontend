@@ -17,12 +17,7 @@ const SPONSOR_LOGOS = [
     { name: 'Testbook', src: '/sponsors/2023/testbook.png', href: 'https://testbook.com/' },
 ]
 
-/**
- * Our Proud Sponsors marquee matching Figma Frame 239505 (4032:104427):
- * #08080b band (~495px tall desktop), left gradient scrim (#202020 -> transparent),
- * DM Serif Display 60px uppercase heading + Cinzel Decorative subtitle,
- * and seamless horizontal marquee of 191x191px logo cards.
- */
+/** Our Proud Sponsors: heading above, and a seamless marquee of logos that nothing covers. */
 export default function SponsorsSection() {
     const marqueeItems = [...SPONSOR_LOGOS, ...SPONSOR_LOGOS]
 
@@ -32,7 +27,6 @@ export default function SponsorsSection() {
             className={styles.section}
             aria-labelledby="sponsors-heading"
         >
-            {/* Scrolling sponsor track behind the left gradient heading panel */}
             <div className={styles.marqueeViewport} aria-label="Our sponsors and partners">
                 <div className={styles.marqueeTrack}>
                     {marqueeItems.map((sponsor, idx) => {
@@ -71,7 +65,6 @@ export default function SponsorsSection() {
                 </div>
             </div>
 
-            {/* Left overlay scrim Panel matching linear-gradient(#202020 51%, transparent) */}
             <div className={styles.overlay}>
                 <div className={styles.textBlock}>
                     <h2 id="sponsors-heading" className={styles.heading}>

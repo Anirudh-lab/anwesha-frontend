@@ -2,8 +2,8 @@
     position: relative;
     scroll-margin-top: 70px;
     width: 100%;
-    min-height: clamp(640px, 56.25vw, 1080px);
-    background-color: #09090b;
+    min-height: clamp(560px, 48vw, 920px);
+    background-color: #100404;
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -13,15 +13,16 @@
     isolation: isolate;
 }
 
-.bgTexture {
+/* Darkroom: one red bulb overhead */
+.safelight {
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    opacity: 0.94;
     z-index: 0;
     pointer-events: none;
+    background:
+        radial-gradient(ellipse 26% 9% at 50% 0%, rgba(255, 92, 60, 0.75), transparent 72%),
+        radial-gradient(ellipse 78% 92% at 50% 0%, rgba(196, 24, 16, 0.42), rgba(110, 10, 10, 0.2) 52%, transparent 80%),
+        linear-gradient(180deg, #160807 0%, #100404 60%, #050304 100%);
 }
 
 .header {
@@ -62,74 +63,109 @@
     touch-action: pan-y;
 }
 
-/* Soft #ffecb3 warm light-gold glow behind filmstrip from Figma 4024:91143 */
-.goldGlow {
-    position: absolute;
-    inset: -4px 0;
-    background: #ffecb3;
-    filter: blur(23px);
-    opacity: 0.42;
-    z-index: 0;
-    pointer-events: none;
-}
-
 .filmstrip {
     position: relative;
-    z-index: 1;
     width: 100%;
-    height: clamp(270px, 32.5vw, 624px);
-    background: #000000;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: clamp(10px, 0.9vw, 16px) 0;
-    overflow: hidden;
-}
-
-/* Repeating sprocket holes matching 26x35px #d9d9d9 every 51px in Figma */
-.sprockets {
-    width: 100%;
-    height: clamp(18px, 1.85vw, 35px);
-    flex-shrink: 0;
-    background-image: repeating-linear-gradient(
-        90deg,
-        transparent 0px,
-        transparent 5px,
-        #d9d9d9 5px,
-        #d9d9d9 31px,
-        transparent 31px,
-        transparent 51px
-    );
-    border-radius: 2px;
+    height: clamp(270px, 34vw, 640px);
 }
 
 .marqueeViewport {
+    --gate: min(62vw, 1180px);
     position: relative;
-    flex: 1;
     width: 100%;
+    height: 100%;
     overflow: hidden;
-    display: flex;
-    align-items: center;
-    padding: clamp(10px, 1vw, 18px) 0;
+    container-type: inline-size;
 }
 
+/* The perforations belong to the film, so they travel with it. An even number of holes per
+   track keeps the half-way loop point seamless at every width. */
 .marqueeTrack {
+    --gap: clamp(10px, 1.1vw, 20px);
+    --edge: clamp(26px, 3vw, 54px);
+    --holes: 148;
+    position: relative;
     display: flex;
     align-items: stretch;
-    gap: clamp(14px, 1.5vw, 26px);
+    gap: var(--gap);
     height: 100%;
     width: max-content;
+    padding: var(--edge) var(--gap) var(--edge) 0;
+    background: #170504;
     will-change: transform;
+}
+
+.marqueeTrack::before,
+.marqueeTrack::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: calc(var(--edge) * 0.5);
+    background: linear-gradient(90deg, transparent 26%, #a3271a 26%, #a3271a 74%, transparent 74%) 0 0 / calc(100% / var(--holes)) 100% repeat-x;
+}
+
+.marqueeTrack::before {
+    top: calc(var(--edge) * 0.25);
+}
+
+.marqueeTrack::after {
+    bottom: calc(var(--edge) * 0.25);
+}
+
+.developed {
+    background: #0b0908;
+}
+
+.developed::before,
+.developed::after {
+    background-image: linear-gradient(90deg, transparent 26%, #fff3dc 26%, #fff3dc 74%, transparent 74%);
+}
+
+/* ---------- the gate ---------- */
+.gate {
+    position: absolute;
+    inset: 0 auto;
+    left: calc(50% - var(--gate) / 2);
+    width: var(--gate);
+    overflow: hidden;
+}
+
+/* Undo the gate's own offset so both strips line up exactly. */
+.gateFilm {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--gate) / 2 - 50cqw);
+    width: 100cqw;
+}
+
+.exposure {
+    position: absolute;
+    inset: 0;
+    background: #fff1d6;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.gateFrame {
+    position: absolute;
+    inset: 0 auto;
+    left: calc(50% - var(--gate) / 2);
+    width: var(--gate);
+    border: solid #ffe2ad;
+    border-width: 0 3px;
+    box-shadow: 0 0 46px 6px rgba(255, 190, 104, 0.55), inset 0 0 40px rgba(255, 190, 104, 0.2);
+    pointer-events: none;
 }
 
 .frameCard {
     position: relative;
     height: 100%;
     flex-shrink: 0;
-    border-radius: 18px;
+    border-radius: 6px;
     overflow: hidden;
-    background: #141418;
-    box-shadow: 0 0 28px rgba(0, 0, 0, 0.65);
+    background: #1c0705;
 }
 
 .frameStandard {
@@ -149,7 +185,7 @@
 }
 
 .frameCard:hover .frameImg {
-    transform: scale(1.03);
+    transform: scale(1.05);
 }
 
 .controls {
@@ -203,20 +239,11 @@
 
 @media (max-width: 900px) {
     .filmstrip {
-        height: clamp(280px, 44vw, 400px);
+        height: clamp(290px, 46vw, 420px);
     }
 
-    .sprockets {
-        height: 18px;
-        background-image: repeating-linear-gradient(
-            90deg,
-            transparent 0px,
-            transparent 4px,
-            #d9d9d9 4px,
-            #d9d9d9 20px,
-            transparent 20px,
-            transparent 34px
-        );
+    .marqueeViewport {
+        --gate: 82vw;
     }
 
     .frameStandard {
@@ -236,7 +263,11 @@
     }
 
     .filmstrip {
-        height: 280px;
+        height: 300px;
+    }
+
+    .marqueeTrack {
+        --holes: 116;
     }
 
     .frameStandard,
@@ -251,7 +282,6 @@
 
 @media (prefers-reduced-motion: reduce) {
     .frameImg,
-    .frameEdge,
     .arrowBtn {
         transition: none;
     }

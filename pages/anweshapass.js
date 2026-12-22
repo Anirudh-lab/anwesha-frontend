@@ -7,11 +7,12 @@ import { SectionIntro, Skeleton } from '../components/Fest/festive'
 import { ErrorBlock, PageShell } from '../components/Fest/ui'
 import CheckoutStatus from '../components/Passes/CheckoutStatus'
 import DayTimeline from '../components/Passes/DayTimeline'
-import HubHero from '../components/Passes/HubHero'
 import PassPurchase from '../components/Passes/PassPurchase'
 import PassesFaq from '../components/Passes/PassesFaq'
 import TeamsSection from '../components/Passes/TeamsSection'
 import usePassCheckout from '../components/Passes/usePassCheckout'
+import FestPassesSection from '../components/Home/FestPassesSection'
+import StayOnCampus from '../components/Home/StayOnCampus'
 
 const PAGE_URL = 'https://anwesha.iitp.ac.in/anweshapass'
 const PAGE_TITLE = 'Fest Passes, Stays & College Registration | Anwesha 2027, IIT Patna'
@@ -80,10 +81,13 @@ export default function AnweshaPassPage() {
                 <meta name="twitter:description" content={PAGE_DESCRIPTION} key="twitter:description" />
             </Head>
 
-            <PageShell width="max-w-6xl">
-                <HubHero fest={fest} />
+            <div className="bg-[#06060b] pt-[70px]">
+                <FestPassesSection onSelectPass={checkout.submitting ? undefined : checkout.setTier} />
+                <StayOnCampus />
+            </div>
 
-                <div className="mt-10 space-y-16 sm:mt-14 sm:space-y-24">
+            <PageShell width="max-w-6xl">
+                <div className="space-y-16 sm:space-y-24">
                     <CheckoutStatus checkout={checkout} />
 
                     {failed ? (
@@ -91,7 +95,9 @@ export default function AnweshaPassPage() {
                     ) : (
                         <>
                             <DaysSection fest={fest} />
-                            <PassPurchase checkout={checkout} fest={fest} />
+                            {(fest.passesLive || checkout.heldPass || checkout.stayStandalone) && (
+                                <PassPurchase checkout={checkout} fest={fest} />
+                            )}
                         </>
                     )}
 

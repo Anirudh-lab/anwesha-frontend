@@ -2,6 +2,8 @@
 
 import React, { useCallback, useEffect, useState } from 'react'
 import Head from 'next/head'
+import ScrollThread from '../components/Home/shared/ScrollThread'
+import useFreshScrollTriggers from '../components/Home/shared/useFreshScrollTriggers'
 import HeroSection from '../components/Home/HeroSection'
 import EventsSpotlight from '../components/Home/EventsSpotlight'
 import SpecialEventsSection from '../components/Home/SpecialEventsSection'
@@ -45,16 +47,13 @@ const makePosterUrl = (url) => {
 }
 
 /**
- * Anwesha '27 Homepage — exact seven-section architecture from Figma Frame 239568:
- *   1. Navbar (global via _app.js) + Hero
- *   2. Explore the Events (live /events API spotlight carousel)
- *   3. Official Merchandise
- *   4. Anwesha Through the Lens (filmstrip gallery)
- *   5. Aftermovie (YouTube integration)
- *   6. This Year's Theme (Palingenesis Reverie + Mobius sculpture)
- *   7. Sponsors Marquee + Footer (global via _app.js)
+ * Anwesha '27 homepage, staged as one night at the fest. Every act has its own place and light:
+ *   Hero (the painted world) > Events (stage) > Special events > Passes (theatre) >
+ *   Stay (campus at night) > Merch (sunrise rail) > Gallery (darkroom) >
+ *   Aftermovie (cinema) > Theme (the ring made whole) > Sponsors
  */
 const IndexPage = () => {
+    useFreshScrollTriggers()
     const [events, setEvents] = useState([])
     const [eventsLoading, setEventsLoading] = useState(true)
     const [eventsError, setEventsError] = useState(null)
@@ -121,6 +120,7 @@ const IndexPage = () => {
             </Head>
 
             <div style={{ backgroundColor: '#000000', width: '100%', overflowX: 'clip' }}>
+                <ScrollThread />
                 <HeroSection />
                 <EventsSpotlight
                     events={events}
