@@ -10,40 +10,9 @@ import styles from './Aftermovie.module.css'
 const YOUTUBE_ID = 'WLTo_hYLc1A'
 const THUMBNAIL = '/home27/aftermovie/thumbnail.webp'
 
-const FRONT_SEATS = Array.from({ length: 12 }, (_, i) => i)
-const BACK_SEATS = Array.from({ length: 15 }, (_, i) => i)
-// Seats that are taken, and how far each head leans.
-const HEADS = { 1: -6, 2: 4, 5: -3, 8: 5, 9: -4 }
-
-/** Rows of cinema seats with a few people in them, drawn against the light of the screen. */
-function Seats() {
-    return (
-        <svg className={styles.seats} viewBox="0 0 1440 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-            <g fill="#20100c" data-after-row="back">
-                {BACK_SEATS.map((i) => (
-                    <path key={i} d={`M${i * 98 - 14},210 V92 q0,-24 24,-24 h42 q24,0 24,24 V210 Z`} />
-                ))}
-            </g>
-            <g fill="#080404" data-after-row="front">
-                {FRONT_SEATS.map((i) => (
-                    <g key={i}>
-                        {i in HEADS && (
-                            <g transform={`rotate(${HEADS[i]} ${i * 124 + 40} 150)`}>
-                                <ellipse cx={i * 124 + 40} cy="78" rx="24" ry="29" />
-                                <path d={`M${i * 124 - 8},150 q6,-40 48,-42 q42,2 48,42 Z`} />
-                            </g>
-                        )}
-                        <path d={`M${i * 124 - 16},214 V144 q0,-26 26,-26 h60 q26,0 26,26 V214 Z`} />
-                    </g>
-                ))}
-            </g>
-        </svg>
-    )
-}
-
 /**
- * Aftermovie, watched from the back row. The letterbox opens as the screen arrives, and its
- * light spills over the seats. Playing the film swaps in the YouTube player and dims the house.
+ * Aftermovie showcase. The letterbox opens as the screen arrives, and its
+ * light spills onto the walls. Playing the film swaps in the YouTube player and dims the house.
  */
 export default function AftermovieSection() {
     const sectionRef = useRef(null)
@@ -64,10 +33,6 @@ export default function AftermovieSection() {
                 .fromTo('[data-after-poster]', { scale: 1.22 }, { scale: 1 }, 0)
                 .fromTo('[data-after-spill]', { opacity: 0.2 }, { opacity: 1 }, 0)
                 .fromTo('[data-after-title]', { y: 34, opacity: 0 }, { y: 0, opacity: 1 }, 0.12)
-            // Nearer rows move further.
-            const drift = { trigger: sectionRef.current, start: 'top bottom', end: 'bottom bottom', scrub: 0.6 }
-            gsap.fromTo('[data-after-row="back"]', { y: 46 }, { y: 0, ease: 'none', scrollTrigger: drift })
-            gsap.fromTo('[data-after-row="front"]', { y: 110 }, { y: 0, ease: 'none', scrollTrigger: { ...drift } })
         }, sectionRef)
 
         return () => ctx.revert()
@@ -137,8 +102,6 @@ export default function AftermovieSection() {
             <div className={styles.ctaWrap}>
                 <MarbleButton onClick={watch}>{playing ? 'PLAYING NOW' : 'WATCH NOW'}</MarbleButton>
             </div>
-
-            <Seats />
         </section>
     )
 }

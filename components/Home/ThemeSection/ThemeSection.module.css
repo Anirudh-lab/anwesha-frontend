@@ -15,6 +15,29 @@
     isolation: isolate;
 }
 
+/* Soften top and bottom edges so 3D blocks and warm dawn glow blend cleanly into Aftermovie (#060404) and Sponsors (#08080b). */
+.stage::before,
+.stage::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.stage::before {
+    top: 0;
+    height: clamp(48px, 7vh, 84px);
+    background: linear-gradient(180deg, #060404 0%, transparent 100%);
+}
+
+.stage::after {
+    bottom: 0;
+    height: clamp(72px, 12vh, 130px);
+    background: linear-gradient(180deg, transparent 0%, #08080b 94%);
+}
+
 /* First light on the horizon, under a dark warm sky */
 .dawn {
     position: absolute;
