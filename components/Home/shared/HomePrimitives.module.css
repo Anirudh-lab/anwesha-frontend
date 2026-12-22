@@ -9,7 +9,9 @@
     cursor: pointer;
     text-decoration: none;
     overflow: visible;
+    translate: var(--mag-x, 0) var(--mag-y, 0);
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        translate 0.4s cubic-bezier(0.22, 1, 0.36, 1),
         filter 0.28s ease;
     -webkit-tap-highlight-color: transparent;
 }
@@ -167,6 +169,7 @@
 @media (prefers-reduced-motion: reduce) {
     .marbleBtn {
         transition: none;
+        translate: none;
     }
     .marbleBtn:hover {
         transform: none;

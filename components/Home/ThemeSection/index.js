@@ -1,164 +1,198 @@
-import React, { useEffect, useRef } from 'react'
-import { useReducedMotion } from 'framer-motion'
+import React, { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/dist/ScrollTrigger'
-import { SectionFrameMarks } from '../shared/HomePrimitives'
 import styles from './ThemeSection.module.css'
 
+// Same condition as the stylesheet: here the section is a plain, still layout.
+const STILL = '(prefers-reduced-motion: reduce), (max-height: 540px)'
+const NARROW = '(max-width: 900px)'
+
+const STORY = [
+    [
+        "From the hush of winter's wane, Anwesha blooms when all seemed finished. Rising from the abyss, broken threads come together, and what once fractured begins to heal. Where the dark once called us, we now move toward the light, dreaming of becoming again.",
+    ],
+    [
+        'Anwesha returns not as an ending, but as a rebirth. This is',
+        { gold: 'Palingenesis Reverie,' },
+        'a quiet renewal, a sacred remembering, and a promise that even after everything, we rise again.',
+    ],
+]
+
+const words = (part) => {
+    const text = typeof part === 'string' ? part : part.gold
+    return text.split(' ').map((word) => ({ word, gold: typeof part !== 'string' }))
+}
+
+/** Each word is its own span so the light can travel along the sentence. */
+function Verse({ parts }) {
+    return (
+        <p className={styles.body} data-theme-verse>
+            {parts.flatMap(words).map(({ word, gold }, i) => (
+                <React.Fragment key={i}>
+                    <span data-theme-word className={gold ? styles.highlight : undefined}>
+                        {word}
+                    </span>{' '}
+                </React.Fragment>
+            ))}
+        </p>
+    )
+}
+
 /**
- * This Year's Theme section matching Figma Frame 239568 (4032:91660):
- * obsidian textured backdrop, DM Serif Display heading + Cinzel Decorative subtitle,
- * continuously levitating & interactive 3D-tilting golden Mobius sculpture, and
- * Lisu Bosa body copy with #deb25b gold highlight.
+ * This Year's Theme, told by scrolling. The section is taller than the screen and its stage
+ * sticks: gold shards drift over the title, fuse into the Mobius ring, the ring steps aside
+ * and the words light up one by one. The still image takes over when WebGL2 is missing,
+ * when motion is reduced, and on very short screens.
  */
 export default function ThemeSection() {
     const sectionRef = useRef(null)
-    const sculptureWrapRef = useRef(null)
-    const reduceMotion = useReducedMotion()
+    const stageRef = useRef(null)
+    const canvasRef = useRef(null)
+    const [still, setStill] = useState(false)
+    const [failed, setFailed] = useState(false)
 
     useEffect(() => {
-        if (reduceMotion) return
+        const query = window.matchMedia(STILL)
+        const update = () => setStill(query.matches)
+        update()
+        query.addEventListener('change', update)
+        return () => query.removeEventListener('change', update)
+    }, [])
+
+    useEffect(() => {
+        if (still || window.matchMedia(STILL).matches) return undefined
         gsap.registerPlugin(ScrollTrigger)
+        const section = sectionRef.current
+        const stage = stageRef.current
+        const ring = { progress: 0, x: 0, y: 0, scale: 1, spin: 0 }
+        const cleanups = []
+        let cancelled = false
+        let scene = null
+        let visible = false
 
-        let cleanupPointer = () => {}
+        const tick = (_, deltaMs) => {
+            if (!visible || !scene) return
+            Object.assign(scene.state, ring)
+            scene.tick(deltaMs / 1000)
+        }
+        gsap.ticker.add(tick)
+        cleanups.push(() => gsap.ticker.remove(tick))
 
-        const ctx = gsap.context(() => {
-            gsap.from(
-                '[data-theme-reveal]',
-                {
-                    y: 30,
-                    opacity: 0,
-                    duration: 0.9,
-                    stagger: 0.12,
-                    ease: 'power3.out',
-                    immediateRender: false,
-                    scrollTrigger: {
-                        trigger: sectionRef.current,
-                        start: 'top 92%',
-                        once: true,
-                    },
-                }
-            )
+        // Fetch the 3D code one screen early, and draw only while the stage is in view.
+        const loader = new IntersectionObserver(
+            ([entry]) => {
+                if (!entry.isIntersecting) return
+                loader.disconnect()
+                import('./mobiusScene')
+                    .then(({ createMobiusScene }) => (cancelled ? null : createMobiusScene(canvasRef.current)))
+                    .then((created) => {
+                        if (cancelled) {
+                            created?.destroy()
+                            return
+                        }
+                        scene = created
+                        if (!scene) setFailed(true)
+                        else scene.onLost = () => setFailed(true)
+                    })
+                    .catch((err) => {
+                        console.error(err)
+                        if (!cancelled) setFailed(true)
+                    })
+            },
+            { rootMargin: '100% 0px' }
+        )
+        loader.observe(section)
+        const viewer = new IntersectionObserver((entries) => {
+            visible = entries[entries.length - 1].isIntersecting
+        })
+        viewer.observe(stage)
+        cleanups.push(() => {
+            loader.disconnect()
+            viewer.disconnect()
+        })
 
-            // Continuous slow 360° rotation on the golden Mobius sculpture
-            gsap.to('[data-theme-sculpture]', {
-                rotation: 360,
-                duration: 34,
-                ease: 'none',
-                repeat: -1,
-            })
+        const onMove = (e) => {
+            if (e.pointerType !== 'mouse') return
+            const r = stage.getBoundingClientRect()
+            scene?.point(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1)
+        }
+        const onLeave = () => scene?.point(0, 0)
+        stage.addEventListener('pointermove', onMove, { passive: true })
+        stage.addEventListener('pointerleave', onLeave)
+        cleanups.push(() => {
+            stage.removeEventListener('pointermove', onMove)
+            stage.removeEventListener('pointerleave', onLeave)
+        })
 
-            // Continuous gentle levitation + breathing gold halo
-            gsap.to('[data-theme-float]', {
-                y: -14,
-                duration: 3.6,
-                repeat: -1,
-                yoyo: true,
-                ease: 'sine.inOut',
-            })
+        const mm = gsap.matchMedia(sectionRef)
+        const build = (narrow) => {
+            const scrollTrigger = { trigger: section, start: 'top 85%', end: 'bottom bottom', scrub: 0.7 }
+            const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger })
+            const verses = gsap.utils.toArray('[data-theme-verse]')
+            const wordsOf = (verse) => verse.querySelectorAll('[data-theme-word]')
+            const light = { opacity: 1, duration: 0.05, ease: 'power1.out' }
 
-            gsap.to('[data-theme-halo]', {
-                scale: 1.12,
-                opacity: 0.95,
-                duration: 3.6,
-                repeat: -1,
-                yoyo: true,
-                ease: 'sine.inOut',
-            })
+            tl.fromTo(ring, { progress: 0, scale: narrow ? 0.95 : 0.98 }, { progress: 1, duration: 0.42, ease: 'power1.inOut' }, 0.13)
+                .fromTo(ring, { spin: -1.6 }, { spin: 1.6, duration: 1 }, 0)
+                .fromTo('[data-theme-title="a"]', { xPercent: -14 }, { xPercent: 0, duration: 0.42, ease: 'power2.out' }, 0)
+                .fromTo('[data-theme-title="b"]', { xPercent: 14 }, { xPercent: 0, duration: 0.42, ease: 'power2.out' }, 0)
+                .fromTo('[data-theme-halo]', { opacity: 0.15, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.5 }, 0.05)
+                // Step aside for the words
+                .to(ring, { x: narrow ? 0 : -0.46, y: narrow ? 0.34 : 0, scale: narrow ? 0.66 : 0.92, duration: 0.13, ease: 'power2.inOut' }, 0.54)
+                .to('[data-theme-halo]', { xPercent: narrow ? 0 : -46, yPercent: narrow ? -34 : 0, duration: 0.13, ease: 'power2.inOut' }, 0.54)
+                .to('[data-theme-title]', { opacity: 0, duration: 0.09 }, 0.53)
 
-            // Interactive 3D tilt on desktop pointer hover
-            if (window.matchMedia('(pointer: fine)').matches && sculptureWrapRef.current) {
-                const el = sculptureWrapRef.current
-                const rotX = gsap.quickTo(el, 'rotateX', { duration: 0.5, ease: 'power2.out' })
-                const rotY = gsap.quickTo(el, 'rotateY', { duration: 0.5, ease: 'power2.out' })
-                const scaleTo = gsap.quickTo(el, 'scale', { duration: 0.45, ease: 'power2.out' })
-
-                const onMove = (e) => {
-                    const rect = el.getBoundingClientRect()
-                    const nx = (e.clientX - rect.left) / rect.width - 0.5
-                    const ny = (e.clientY - rect.top) / rect.height - 0.5
-                    rotY(nx * 20)
-                    rotX(ny * -20)
-                    scaleTo(1.04)
-                }
-
-                const onLeave = () => {
-                    rotX(0)
-                    rotY(0)
-                    scaleTo(1)
-                }
-
-                el.addEventListener('mousemove', onMove)
-                el.addEventListener('mouseleave', onLeave)
-                cleanupPointer = () => {
-                    el.removeEventListener('mousemove', onMove)
-                    el.removeEventListener('mouseleave', onLeave)
-                }
+            if (narrow) {
+                // One verse at a time: both together would not fit a phone.
+                tl.fromTo(wordsOf(verses[0]), { opacity: 0.0 }, { ...light, stagger: { amount: 0.11 } }, 0.62)
+                    .to(verses[0], { opacity: 0, y: -14, duration: 0.03 }, 0.81)
+                    .fromTo(wordsOf(verses[1]), { opacity: 0.0 }, { ...light, stagger: { amount: 0.08 } }, 0.84)
+            } else {
+                tl.fromTo('[data-theme-copy]', { opacity: 0 }, { opacity: 1, duration: 0.06 }, 0.58).fromTo(
+                    '[data-theme-word]',
+                    { opacity: 0.14 },
+                    { ...light, stagger: { amount: 0.28 } },
+                    0.62
+                )
             }
-        }, sectionRef)
+            tl.to({}, { duration: 0.001 }, 1)
+        }
+        mm.add(NARROW, () => build(true))
+        mm.add(`not all and ${NARROW}`, () => build(false))
+        cleanups.push(() => mm.revert())
 
         return () => {
-            cleanupPointer()
-            ctx.revert()
+            cancelled = true
+            cleanups.reverse().forEach((fn) => fn())
+            scene?.destroy()
         }
-    }, [reduceMotion])
+    }, [still])
 
     return (
-        <section
-            ref={sectionRef}
-            id="theme"
-            className={styles.section}
-            aria-labelledby="theme-heading"
-        >
-            <img
-                src="/home27/common/obsidian-bg.webp"
-                alt=""
-                aria-hidden="true"
-                className={styles.bgTexture}
-            />
-            <SectionFrameMarks />
+        <section ref={sectionRef} id="theme" className={styles.section} data-failed={failed || undefined} aria-labelledby="theme-heading">
+            <div ref={stageRef} className={styles.stage}>
+                <div className={styles.dawn} aria-hidden="true" />
+                <h2 id="theme-heading" className={styles.heading}>
+                    THIS YEAR&apos;S THEME
+                </h2>
 
-            <div className={styles.inner}>
-                <div className={styles.header} data-theme-reveal>
-                    <h2 id="theme-heading" className={styles.heading}>
-                        THIS YEAR&apos;S THEME
-                    </h2>
-                    <p className={styles.subtitle}>PALINGENESIS REVERIE</p>
-                </div>
+                <p className={styles.title}>
+                    <span data-theme-title="a">Palingenesis</span> <span data-theme-title="b">Reverie</span>
+                </p>
 
-                <div className={styles.grid}>
-                    <div className={styles.sculptureCol} data-theme-reveal>
-                        <div className={styles.goldHalo} data-theme-halo aria-hidden="true" />
-                        <div ref={sculptureWrapRef} className={styles.sculptureTilt}>
-                            <div data-theme-float className={styles.sculptureFloat}>
-                                <img
-                                    data-theme-sculpture
-                                    src="/home27/theme/mobius-gold.webp"
-                                    alt="Golden interlocking Mobius sculpture representing Palingenesis Reverie"
-                                    className={styles.sculpture}
-                                />
-                            </div>
-                        </div>
-                    </div>
+                <div className={styles.halo} data-theme-halo aria-hidden="true" />
+                <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
+                <img
+                    src="/home27/theme/mobius-gold.webp"
+                    alt="Golden interlocking Mobius sculpture representing Palingenesis Reverie"
+                    className={styles.stillRing}
+                    loading="lazy"
+                />
 
-                    <div className={styles.copyCol} data-theme-reveal>
-                        <p className={styles.body}>
-                            From the hush of winter&apos;s wane, Anwesha blooms when
-                            all seemed finished. Rising from the abyss, broken
-                            threads come together, and what once fractured begins to
-                            heal. Where the dark once called us, we now move toward
-                            the light, dreaming of becoming again.
-                        </p>
-                        <p className={styles.body}>
-                            Anwesha returns not as an ending, but as a rebirth. This
-                            is{' '}
-                            <span className={styles.highlight}>
-                                Palingenesis Reverie
-                            </span>
-                            , a quiet renewal, a sacred remembering, and a promise
-                            that even after everything, we rise again.
-                        </p>
-                    </div>
+                <div className={styles.copy} data-theme-copy>
+                    {STORY.map((parts, i) => (
+                        <Verse key={i} parts={parts} />
+                    ))}
                 </div>
             </div>
         </section>

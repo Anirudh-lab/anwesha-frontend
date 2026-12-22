@@ -5,6 +5,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/dist/ScrollTrigger'
 import { ChevronDown, LogOut, Ticket, User, UserPlus } from 'lucide-react'
+import { useFestCatalog } from '../../../lib/useFestCatalog'
 import { AuthContext } from '../../authContext'
 import { createHeroScene } from './heroScene'
 import styles from './HeroSection.module.css'
@@ -38,6 +39,7 @@ export default function HeroSection() {
     const isAuth = Boolean(auth?.isAuth)
     const user = auth?.state?.user || null
     const reduceMotion = useReducedMotion()
+    const { dateRange } = useFestCatalog()
 
     const sectionRef = useRef(null)
     const canvasRef = useRef(null)
@@ -139,6 +141,25 @@ export default function HeroSection() {
                 if (!e.target.closest('a, button, [role="menu"]')) scene.splash(...at(e))
             })
 
+            // The camera is the nearest layer, so it slides against the artwork behind it.
+            const camImg = cameraRef.current.querySelector('img')
+            const camX = gsap.quickTo(camImg, 'x', { duration: 0.7, ease: 'power3.out' })
+            const camY = gsap.quickTo(camImg, 'y', { duration: 0.7, ease: 'power3.out' })
+            listen(section, 'pointermove', (e) => {
+                if (e.pointerType !== 'mouse') return
+                const [x, y] = at(e)
+                camX((0.5 - x / section.clientWidth) * 22)
+                camY((0.5 - y / section.clientHeight) * 12)
+            })
+            listen(section, 'pointerleave', () => {
+                camX(0)
+                camY(0)
+            })
+            cleanups.push(() => {
+                gsap.killTweensOf(camImg)
+                gsap.set(camImg, { clearProps: 'transform' })
+            })
+
             const ctx = gsap.context(() => {
                 // Entrance: wind the camera, fire, and let the flash reveal the controls.
                 gsap.timeline()
@@ -164,12 +185,32 @@ export default function HeroSection() {
                         },
                         '-=0.75'
                     )
+                    // The flash develops the title letter by letter, like a print in the tray.
+                    .fromTo(
+                        '[data-hero-letter]',
+                        { autoAlpha: 0, scale: 1.5, filter: 'blur(9px)' },
+                        {
+                            autoAlpha: 1,
+                            scale: 1,
+                            filter: 'blur(0px)',
+                            duration: 0.8,
+                            ease: 'power3.out',
+                            stagger: 0.035,
+                            clearProps: 'filter,transform',
+                        },
+                        '<'
+                    )
+                    .fromTo('[data-hero-meta]', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 }, '-=0.3')
                     .fromTo(
                         '[data-hero-pill]',
                         { autoAlpha: 0 },
                         { autoAlpha: 1, duration: 0.5 },
                         '<0.2'
                     )
+
+                const leaving = { trigger: section, start: 'top top+=70', end: 'bottom top+=70', scrub: true }
+                gsap.fromTo('[data-hero-dim]', { opacity: 0 }, { opacity: 0.92, ease: 'power1.in', scrollTrigger: leaving })
+                gsap.to('[data-hero-title]', { yPercent: 46, ease: 'none', scrollTrigger: { ...leaving } })
 
                 ScrollTrigger.create({
                     trigger: section,
@@ -256,6 +297,31 @@ export default function HeroSection() {
             {/* Living collage */}
             <canvas ref={canvasRef} className={styles.scene} aria-hidden="true" />
             <div className={styles.vignette} aria-hidden="true" />
+
+            {/* The theme, printed on the sun. The h1 above already says it to screen readers. */}
+            <div className={styles.titleBox} aria-hidden="true">
+                <div className={styles.sunTitle} data-hero-title>
+                    {['Palingenesis', 'Reverie'].map((word) => (
+                        <span key={word} className={styles.sunWord}>
+                            {word.split('').map((letter, i) => (
+                                <span key={i} data-hero-letter>
+                                    {letter}
+                                </span>
+                            ))}
+                        </span>
+                    ))}
+                    <span className={styles.sunMeta} data-hero-meta>
+                        {dateRange ? `${dateRange} · IIT Patna` : 'IIT Patna'}
+                    </span>
+                </div>
+            </div>
+
+            {/* Foreground lighting: warm pool behind the CTAs, shade under the camera */}
+            <div className={styles.stagePool} aria-hidden="true" />
+            <div className={styles.cameraShade} aria-hidden="true" />
+
+            {/* House lights: go down as the page scrolls on to the first act */}
+            <div className={styles.houseLights} data-hero-dim aria-hidden="true" />
 
             {/* The camera is a real button: press it to flood the artwork with colour */}
             <button

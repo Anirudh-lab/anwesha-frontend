@@ -2,17 +2,31 @@
     position: relative;
     scroll-margin-top: 70px;
     width: 100%;
-    min-height: clamp(680px, 56.25vw, 1080px);
-    background:
-        radial-gradient(ellipse 46% 58% at 50% 34%, rgba(255, 114, 146, 0.34) 0%, rgba(124, 58, 128, 0.22) 45%, transparent 78%),
-        radial-gradient(ellipse 65% 50% at 15% 12%, rgba(210, 228, 255, 0.22), transparent 68%),
-        radial-gradient(ellipse 65% 50% at 85% 12%, rgba(210, 228, 255, 0.22), transparent 68%),
-        linear-gradient(180deg, #060b1c 0%, #0a122a 38%, #070b1a 82%, #050712 100%);
+    min-height: clamp(640px, 54vw, 1040px);
+    background: #05040a;
     overflow: hidden;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     isolation: isolate;
+}
+
+.ambient {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    opacity: 0.6;
+    -webkit-mask-image: radial-gradient(ellipse 72% 66% at 50% 38%, #000 10%, transparent);
+    mask-image: radial-gradient(ellipse 72% 66% at 50% 38%, #000 10%, transparent);
+    pointer-events: none;
+}
+
+.ambient > div,
+.ambient canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
 }
 
 /* Fine dark plaster grain matching Figma's textured spotlight wall */
@@ -47,6 +61,7 @@
     position: relative;
     display: flex;
     justify-content: center;
+    transform-origin: 50% 0;
 }
 
 .lampLens {
@@ -83,8 +98,8 @@
 .spotlightOuter .lampCone {
     background: linear-gradient(
         180deg,
-        rgba(238, 245, 255, 0.62) 0%,
-        rgba(176, 198, 235, 0.25) 36%,
+        rgba(238, 245, 255, 0.4) 0%,
+        rgba(176, 198, 235, 0.14) 36%,
         rgba(70, 92, 142, 0.04) 76%,
         transparent 100%
     );
@@ -92,17 +107,17 @@
 
 .spotlightCenter .lampLens {
     width: clamp(92px, 12.5vw, 236px);
-    background: radial-gradient(ellipse, #ffffff 0%, #ffd8dc 50%, rgba(255, 114, 146, 0.48) 76%, transparent 100%);
-    box-shadow: 0 0 70px 24px rgba(255, 130, 150, 0.68);
+    background: radial-gradient(ellipse, #ffffff 0%, #ffeccb 50%, rgba(255, 190, 104, 0.48) 76%, transparent 100%);
+    box-shadow: 0 0 70px 24px rgba(255, 196, 120, 0.62);
 }
 
 .spotlightCenter .lampCone {
     width: 225%;
     background: linear-gradient(
         180deg,
-        rgba(255, 224, 224, 0.86) 0%,
-        rgba(255, 128, 152, 0.42) 34%,
-        rgba(168, 62, 118, 0.14) 72%,
+        rgba(255, 240, 214, 0.8) 0%,
+        rgba(255, 205, 140, 0.32) 34%,
+        rgba(255, 180, 100, 0.08) 72%,
         transparent 100%
     );
 }
@@ -154,17 +169,17 @@
     color: rgba(255, 255, 255, 0.92);
     padding: 36px 32px;
     border-radius: 18px;
-    border: 1px solid rgba(192, 132, 252, 0.38);
+    border: 1px solid rgba(222, 178, 91, 0.38);
     background: rgba(8, 10, 24, 0.68);
     backdrop-filter: blur(12px);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 36px rgba(147, 51, 234, 0.18);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
 }
 
 .retryButton {
     padding: 10px 24px;
     border-radius: 9999px;
     border: 1px solid rgba(255, 255, 255, 0.35);
-    background: rgba(147, 51, 234, 0.35);
+    background: rgba(222, 178, 91, 0.24);
     color: #ffffff;
     font-family: 'Poppins', sans-serif;
     font-size: 14px;
@@ -176,7 +191,7 @@
 }
 
 .retryButton:hover {
-    background: rgba(147, 51, 234, 0.58);
+    background: rgba(222, 178, 91, 0.46);
     border-color: rgba(255, 255, 255, 0.65);
 }
 
@@ -195,6 +210,7 @@
     position: relative;
     width: 100%;
     height: 100%;
+    perspective: 1500px;
 }
 
 .card {
@@ -204,14 +220,58 @@
     width: clamp(230px, 22vw, 396px);
     aspect-ratio: 4 / 4.45;
     padding: 0;
-    border-radius: 16px;
-    overflow: hidden;
-    background: #0d111d;
+    border: 0;
+    overflow: visible; /* the reflection hangs below */
+    background: none;
     cursor: pointer;
     transform-origin: center center;
     transform: translate(-50%, -50%);
-    transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-        border-color 0.3s ease, box-shadow 0.3s ease;
+    transition: left 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cardFace {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #0d0b12;
+    transition: box-shadow 0.4s ease;
+}
+
+.card:focus-visible {
+    outline: none;
+}
+
+.card:focus-visible .cardFace {
+    outline: 3px solid #ffffff;
+    outline-offset: 4px;
+}
+
+/* Poster mirrored in the polished floor */
+.reflection {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 5px);
+    height: 42%;
+    border-radius: 8px 8px 0 0;
+    overflow: hidden;
+    opacity: 0.36;
+    -webkit-mask-image: linear-gradient(180deg, #000, transparent 88%);
+    mask-image: linear-gradient(180deg, #000, transparent 88%);
+    pointer-events: none;
+}
+
+.reflection img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    aspect-ratio: 4 / 4.45;
+    object-fit: cover;
+    transform: scaleY(-1);
 }
 
 /* 5-card progressive horizontal slots matching Frame 239588 */
@@ -231,25 +291,19 @@
     left: 96%;
 }
 
-.cardActive {
-    border: 3.5px solid #9333ea;
+.cardActive .cardFace {
     box-shadow:
-        0 0 0 1px rgba(192, 132, 252, 0.6),
-        0 0 38px rgba(147, 51, 234, 0.6),
-        0 26px 54px rgba(0, 0, 0, 0.72);
+        0 0 0 3px #f2c877,
+        0 0 60px rgba(255, 206, 130, 0.45);
 }
 
-.cardSide {
-    border: 1.5px solid rgba(255, 255, 255, 0.22);
-    box-shadow: 0 22px 44px rgba(0, 0, 0, 0.68);
-}
-
+/* Out of the light, not out of colour */
 .cardSide .cardImg {
-    filter: grayscale(100%) contrast(1.04) brightness(0.76);
+    filter: brightness(0.42) saturate(0.8);
 }
 
 .cardSide:hover .cardImg {
-    filter: grayscale(40%) contrast(1.04) brightness(0.9);
+    filter: brightness(0.75);
 }
 
 .cardImg {
@@ -313,7 +367,7 @@
 }
 
 .navArrow:hover {
-    background: rgba(147, 51, 234, 0.45);
+    background: rgba(222, 178, 91, 0.5);
     border-color: rgba(255, 255, 255, 0.6);
     transform: translateY(-50%) scale(1.06);
 }
@@ -332,50 +386,25 @@
 }
 
 .ctaWrap {
-    margin-top: clamp(28px, 3vw, 48px);
+    position: relative;
+    z-index: 6;
+    margin-top: clamp(56px, 6vw, 104px);
     display: flex;
     justify-content: center;
 }
 
-/* Stage floor matching the bright gray plinth & 5 soft dark shadows in Figma */
+/* Polished floor: starts where the posters stand and runs off the bottom of the section */
 .stageFloor {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    height: clamp(68px, 9.2vw, 152px);
-    background: linear-gradient(
-        180deg,
-        #1e2128 0%,
-        #8c9099 20%,
-        #aeb2ba 58%,
-        #6d7179 92%,
-        #22242a 100%
-    );
-    display: flex;
-    align-items: center;
-}
-
-.floorShadows {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    align-items: center;
-    justify-items: center;
-    padding: 0 2%;
-}
-
-.floorShadow {
-    width: 68%;
-    height: clamp(14px, 2.2vw, 34px);
-    border-radius: 50%;
-    background: radial-gradient(ellipse, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.25) 55%, transparent 78%);
-    filter: blur(4px);
-}
-
-.floorShadowCenter {
-    width: 82%;
-    height: clamp(18px, 2.7vw, 42px);
-    background: radial-gradient(ellipse, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.34) 55%, transparent 80%);
+    position: absolute;
+    z-index: 0;
+    left: -5vw;
+    right: -5vw;
+    top: calc(50% + clamp(230px, 22vw, 396px) * 0.55);
+    height: 90vh;
+    background:
+        radial-gradient(ellipse 34% 100px at 50% 0, rgba(255, 220, 160, 0.3), transparent),
+        linear-gradient(180deg, rgba(16, 13, 22, 0.72) 0%, #06050a 46%);
+    border-top: 1px solid rgba(255, 226, 180, 0.28);
 }
 
 @media (max-width: 1024px) {
@@ -428,12 +457,13 @@
     }
 
     .stageFloor {
-        height: 58px;
+        top: calc(50% + 134px);
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .card,
+    .cardFace,
     .cardImg,
     .navArrow {
         transition: none;

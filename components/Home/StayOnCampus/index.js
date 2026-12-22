@@ -1,11 +1,12 @@
 import React, { useEffect, useRef } from 'react'
 import Link from 'next/link'
-import { motion, useReducedMotion } from 'framer-motion'
+import { useReducedMotion } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/dist/ScrollTrigger'
 import { MapPin, ShieldCheck, Ticket, Users } from 'lucide-react'
 import { formatINR } from '../../../lib/fest'
-import { useFestCatalog } from '../../../lib/useFestCatalog'
+import { bedsLeft, useFestCatalog } from '../../../lib/useFestCatalog'
+import CampusSkyline from './CampusSkyline'
 import styles from './StayOnCampus.module.css'
 
 const FEATURES = [
@@ -31,222 +32,191 @@ const FEATURES = [
     },
 ]
 
+// Each building is its own cutout. Light positions are percentages of that cutout.
+const BUILDINGS = [
+    {
+        variant: 'BASIC',
+        name: 'Basic stay',
+        text: 'A bed in a big shared hall. Separate halls for men and women.',
+        src: '/home27/stay/layer-hall.webp',
+        size: [1162, 780],
+        alt: 'Miniature shared hall with five beds under string lights',
+        className: styles.hall,
+        bulbs: [[24.4, 8.1], [31.1, 11.7], [37.5, 12.4], [44.1, 14.4], [50.5, 18.1], [56.8, 18.8], [63.5, 20.8], [69.9, 24.5], [76.2, 25.2], [82.8, 27.3], [89.2, 30.9], [95.6, 31.7]],
+        lamp: [91.4, 68.6],
+    },
+    {
+        variant: 'PRO',
+        name: 'Pro stay',
+        text: 'A two-bed room, separate for men and women.',
+        src: '/home27/stay/layer-room.webp',
+        size: [746, 704],
+        alt: 'Miniature two-bed room with a bedside lamp and round rug',
+        className: styles.room,
+        bulbs: [[38.2, 8.8], [48.8, 13.2], [59.6, 14.2], [70.2, 16.6], [81.2, 20.8], [91.8, 21.5]],
+        lamp: [89.1, 67.8],
+    },
+]
+
+const soldOut = (entry) => bedsLeft(entry, 'MALE') + bedsLeft(entry, 'FEMALE') <= 0
+
+function Building({ item, offer }) {
+    return (
+        <article className={`${styles.building} ${item.className}`}>
+            {/* Three nested layers: scroll depth, entrance, then hover, so none fights another. */}
+            <div className={styles.model} data-stay-depth={item.variant === 'PRO' ? '-7' : '-3'}>
+                <div className={styles.modelLift} data-stay-building>
+                    <span className={styles.ground} aria-hidden="true" />
+                    <img
+                        src={item.src}
+                        width={item.size[0]}
+                        height={item.size[1]}
+                        alt={item.alt}
+                        className={styles.modelImg}
+                        loading="lazy"
+                    />
+                    <span className={styles.lights} aria-hidden="true">
+                        {item.bulbs.map(([x, y], i) => (
+                            <i
+                                key={x}
+                                className={styles.bulb}
+                                style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${(i * -0.7) % 3}s` }}
+                            />
+                        ))}
+                        <i className={styles.lamp} style={{ left: `${item.lamp[0]}%`, top: `${item.lamp[1]}%` }} />
+                    </span>
+                </div>
+            </div>
+            <div className={styles.callout} data-stay-copy>
+                <h3 className={styles.tierTitle}>{item.name}</h3>
+                <p className={styles.tierDesc}>{item.text}</p>
+                {offer && (
+                    <p className={styles.tierPrice}>
+                        {soldOut(offer) ? 'Sold out' : `${formatINR(offer.price)} for all 3 days`}
+                    </p>
+                )}
+            </div>
+        </article>
+    )
+}
+
 /**
- * Stay on Campus section with GSAP ScrollTrigger miniature-world reveal,
- * warm ambient dorm lighting pulse, scroll parallax depth, and Framer Motion interactions.
+ * Stay on Campus as a miniature night-time campus. Sky, skyline (two depths), grounds,
+ * each building and every light are separate layers that move at their own rate.
  */
 export default function StayOnCampus() {
     const sectionRef = useRef(null)
     const reduceMotion = useReducedMotion()
-    const { loading, stayOpen, stayStartingPrice } = useFestCatalog()
+    const { loading, stayOpen, stayVariants } = useFestCatalog()
+    // Only rooms that can still be booked may set the "from" price.
+    const openPrices = stayVariants
+        .filter((entry) => !soldOut(entry))
+        .map((entry) => Number(entry.price))
+        .filter(Number.isFinite)
+    const allSoldOut = stayOpen && stayVariants.every(soldOut)
 
     useEffect(() => {
-        if (reduceMotion || !sectionRef.current) return
+        if (reduceMotion) return undefined
         gsap.registerPlugin(ScrollTrigger)
-
-        const isMobile = window.matchMedia('(max-width: 768px)').matches
-        let hasPlayed = false
+        const section = sectionRef.current
+        let observer
 
         const ctx = gsap.context(() => {
-            const playReveal = () => {
-                if (hasPlayed) return
-                hasPlayed = true
+            const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } })
+            tl.from('[data-stay-header]', { y: 24, autoAlpha: 0, duration: 0.7 }, 0)
+                // The buildings are set down on the campus one after the other, then lit.
+                .from('[data-stay-building]', { y: -70, autoAlpha: 0, duration: 0.95, stagger: 0.22, ease: 'back.out(1.2)' }, 0.15)
+                .from(`.${styles.lights}`, { autoAlpha: 0, duration: 0.5, stagger: 0.22 }, 0.95)
+                .from('[data-stay-copy]', { y: 18, autoAlpha: 0, duration: 0.6, stagger: 0.12 }, 0.8)
+                .from('[data-stay-feature]', { y: 16, autoAlpha: 0, duration: 0.5, stagger: 0.08 }, 1.1)
 
-                const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
-                tl.from(
-                    '[data-stay-bg]',
-                    { scale: 1.06, opacity: 0.35, duration: 1.1 },
-                    0
+            // Nearer layers travel further as the page scrolls.
+            gsap.utils.toArray('[data-stay-depth]').forEach((layer) => {
+                const depth = Number(layer.dataset.stayDepth)
+                gsap.fromTo(
+                    layer,
+                    { yPercent: -depth / 2 },
+                    {
+                        yPercent: depth / 2,
+                        ease: 'none',
+                        scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: true },
+                    }
                 )
-                    .from(
-                        '[data-stay-header]',
-                        { y: 24, opacity: 0, duration: 0.7 },
-                        0.12
-                    )
-                    .from(
-                        '[data-stay-pro]',
-                        { x: isMobile ? 0 : 28, y: 16, opacity: 0, duration: 0.65 },
-                        0.28
-                    )
-                    .from(
-                        '[data-stay-basic]',
-                        { x: isMobile ? 0 : -28, y: 16, opacity: 0, duration: 0.65 },
-                        0.36
-                    )
-                    .from(
-                        '[data-stay-cta]',
-                        { scale: 0.92, opacity: 0, duration: 0.5 },
-                        0.46
-                    )
-                    .from(
-                        '[data-stay-feature]',
-                        { y: 16, opacity: 0, duration: 0.5, stagger: 0.08 },
-                        0.52
-                    )
-            }
-
-            // Warm pulsing lights over the 5-bed dorm hall & 2-bed room
-            gsap.fromTo(
-                '[data-stay-warm-light]',
-                { opacity: 0.28, scale: 0.95 },
-                {
-                    opacity: 0.88,
-                    scale: 1.08,
-                    duration: 3.2,
-                    repeat: -1,
-                    yoyo: true,
-                    stagger: 0.9,
-                    ease: 'sine.inOut',
-                }
-            )
-
-            // Separate wrapper for scroll-linked depth
-            gsap.to('[data-stay-parallax]', {
-                yPercent: isMobile ? -2 : -5,
-                ease: 'none',
-                scrollTrigger: {
-                    trigger: sectionRef.current,
-                    start: 'top bottom',
-                    end: 'bottom top',
-                    scrub: true,
-                },
             })
 
-            const rect = sectionRef.current.getBoundingClientRect()
-            if (rect.top < window.innerHeight * 0.95 && rect.bottom > 0) {
-                playReveal()
-                return
-            }
-
-            const observer = new IntersectionObserver(
-                (entries) => {
-                    if (entries.some((entry) => entry.isIntersecting)) {
-                        playReveal()
-                        observer.disconnect()
-                    }
+            observer = new IntersectionObserver(
+                ([entry]) => {
+                    if (!entry.isIntersecting) return
+                    tl.play()
+                    observer.disconnect()
                 },
-                { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
+                { threshold: 0.12 }
             )
-            observer.observe(sectionRef.current)
-
-            return () => observer.disconnect()
+            observer.observe(section)
         }, sectionRef)
 
-        return () => ctx.revert()
+        return () => {
+            observer?.disconnect()
+            ctx.revert()
+        }
     }, [reduceMotion])
 
     return (
-        <section
-            ref={sectionRef}
-            id="stay-on-campus"
-            className={styles.section}
-            aria-labelledby="stay-heading"
-        >
-            {/* Full-bleed Figma isometric 3D dorms background */}
-            <div className={styles.sceneParallax} data-stay-parallax aria-hidden="true">
-                <img
-                    src="/home27/stay/dorms-isometric.jpg"
-                    alt="Isometric view of Basic shared hall and Pro two-bed campus dormitories"
-                    data-stay-bg
-                    className={styles.sceneBg}
-                    loading="lazy"
-                />
+        <section ref={sectionRef} id="stay-on-campus" className={styles.section} aria-labelledby="stay-heading">
+            <div className={styles.sky} aria-hidden="true" />
+            <div className={styles.horizon}>
+                <CampusSkyline />
             </div>
-            <div className={styles.sceneVignette} aria-hidden="true" />
-
-            {/* Warm ambient room light pools synced to the dorm interiors */}
-            {!reduceMotion && (
-                <div className={styles.warmLightsLayer} aria-hidden="true">
-                    <span className={`${styles.roomGlow} ${styles.roomGlowBasic}`} data-stay-warm-light />
-                    <span className={`${styles.roomGlow} ${styles.roomGlowPro}`} data-stay-warm-light />
-                </div>
-            )}
+            <div className={styles.grounds} aria-hidden="true" />
+            <div className={styles.vignette} aria-hidden="true" />
 
             <div className={styles.inner}>
                 <header className={styles.header} data-stay-header>
                     <h2 id="stay-heading" className={styles.heading}>
                         STAY ON CAMPUS
                     </h2>
-                    <p className={styles.subtitle}>
-                        SLEEP WHERE THE FEST HAPPENS, ALL 3 DAYS
-                    </p>
+                    <p className={styles.subtitle}>SLEEP WHERE THE FEST HAPPENS, ALL 3 DAYS</p>
                 </header>
 
-                <div className={styles.stageArea}>
-                    <motion.div
-                        className={styles.proCallout}
-                        data-stay-pro
-                        whileHover={reduceMotion ? undefined : { y: -3 }}
-                        transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-                    >
-                        <h3 className={styles.tierTitle}>Pro stay</h3>
-                        <p className={styles.tierDesc}>
-                            A two-bed room, separate for men and women.
-                        </p>
-                    </motion.div>
-
-                    <div className={styles.bottomStageRow}>
-                        <motion.div
-                            className={styles.basicCallout}
-                            data-stay-basic
-                            whileHover={reduceMotion ? undefined : { y: -3 }}
-                            transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-                        >
-                            <h3 className={styles.tierTitle}>Basic stay</h3>
-                            <p className={styles.tierDesc}>
-                                A bed in a big shared hall. Separate halls for men and
-                                women.
-                            </p>
-                        </motion.div>
-
-                        <motion.div
-                            className={styles.ctaWrap}
-                            data-stay-cta
-                            whileHover={reduceMotion ? undefined : { scale: 1.04 }}
-                            whileTap={reduceMotion ? undefined : { scale: 0.96 }}
-                        >
-                            {loading ? (
-                                <span className={styles.statusBtn} aria-live="polite">
-                                    CHECKING AVAILABILITY
-                                </span>
-                            ) : stayOpen ? (
-                                <Link href="/anweshapass#stay" className={styles.liveBtn}>
-                                    BOOK WITH YOUR PASS
-                                    {stayStartingPrice !== null
-                                        ? ` · FROM ${formatINR(stayStartingPrice)}`
-                                        : ''}
-                                </Link>
-                            ) : (
-                                <Link href="/accommodation" className={styles.statusBtn}>
-                                    BOOKING OPENS SOON
-                                </Link>
-                            )}
-                        </motion.div>
-                    </div>
+                <div className={styles.diorama}>
+                    {BUILDINGS.map((item) => (
+                        <Building
+                            key={item.variant}
+                            item={item}
+                            offer={stayVariants.find((entry) => entry.variant === item.variant)}
+                        />
+                    ))}
                 </div>
 
-                {/* Bottom 4-column feature strip */}
-                <ul className={styles.featuresGrid}>
-                    {FEATURES.map((item) => {
-                        const Icon = item.icon
-                        return (
-                            <motion.li
-                                key={item.title}
-                                className={styles.featureItem}
-                                data-stay-feature
-                                whileHover={reduceMotion ? undefined : { y: -3 }}
-                                transition={{ type: 'spring', stiffness: 280, damping: 22 }}
-                            >
-                                <span className={styles.featureIcon} aria-hidden="true">
-                                    <Icon size={17} strokeWidth={1.8} />
-                                </span>
-                                <div>
-                                    <h4 className={styles.featureTitle}>{item.title}</h4>
-                                    <p className={styles.featureText}>{item.text}</p>
-                                </div>
-                            </motion.li>
-                        )
-                    })}
+                <div className={styles.ctaWrap} data-stay-copy>
+                    {loading ? (
+                        <span className={styles.statusBtn} aria-live="polite">
+                            CHECKING AVAILABILITY
+                        </span>
+                    ) : allSoldOut ? (
+                        <span className={styles.statusBtn}>ALL STAYS SOLD OUT</span>
+                    ) : stayOpen ? (
+                        <Link href="/anweshapass#stay" className={styles.liveBtn}>
+                            BOOK WITH YOUR PASS
+                            {openPrices.length ? ` · FROM ${formatINR(Math.min(...openPrices))}` : ''}
+                        </Link>
+                    ) : (
+                        <Link href="/accommodation" className={styles.statusBtn}>
+                            BOOKING OPENS SOON
+                        </Link>
+                    )}
+                </div>
+
+                <ul className={styles.features}>
+                    {FEATURES.map(({ icon: Icon, title, text }) => (
+                        <li key={title} className={styles.feature} data-stay-feature>
+                            <Icon size={20} strokeWidth={1.7} className={styles.featureIcon} aria-hidden="true" />
+                            <div>
+                                <h4 className={styles.featureTitle}>{title}</h4>
+                                <p className={styles.featureText}>{text}</p>
+                            </div>
+                        </li>
+                    ))}
                 </ul>
             </div>
         </section>
