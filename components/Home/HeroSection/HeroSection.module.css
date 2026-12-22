@@ -28,7 +28,6 @@
     position: absolute;
     inset: 0;
     z-index: 0;
-    will-change: transform;
 }
 
 .collageBase {
@@ -56,7 +55,6 @@
     mask-size: 86.81% 90.83%;
     -webkit-mask-position: right 22%;
     mask-position: right 22%;
-    will-change: transform, opacity;
 }
 
 .collageColor {
@@ -68,40 +66,26 @@
     user-select: none;
 }
 
-.ambientGlow {
+/* WebGL collage. Fades in over the static one, which then stops painting. */
+.scene {
     position: absolute;
     inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background:
-        radial-gradient(ellipse 48% 42% at 52% 46%, rgba(222, 178, 91, 0.16), transparent 72%),
-        radial-gradient(ellipse 38% 34% at 68% 38%, rgba(255, 114, 146, 0.12), transparent 74%);
-    mix-blend-mode: screen;
-    will-change: transform, opacity;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    /* Vertical swipes still scroll the page; sideways ones paint. */
+    touch-action: pan-y;
 }
 
-.motesLayer {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    overflow: hidden;
+.live .scene {
+    opacity: 1;
 }
 
-.mote {
-    position: absolute;
-    border-radius: 9999px;
-    will-change: transform, opacity;
-}
-
-.moteGold {
-    background: radial-gradient(circle, #f6dc9c 0%, rgba(222, 178, 91, 0) 72%);
-    box-shadow: 0 0 12px rgba(222, 178, 91, 0.65);
-}
-
-.moteRose {
-    background: radial-gradient(circle, #ffc2d4 0%, rgba(255, 114, 146, 0) 72%);
-    box-shadow: 0 0 12px rgba(255, 114, 146, 0.55);
+.live .collageWrap {
+    visibility: hidden;
+    transition: visibility 0s 0.35s;
 }
 
 .vignette {
@@ -121,14 +105,31 @@
     width: clamp(110px, 14.5vw, 278px);
     aspect-ratio: 278 / 199;
     z-index: 2;
+    padding: 0;
+    border: 0;
+    border-radius: 18px;
+    background: none;
+    transform-origin: 60% 90%;
     pointer-events: none;
-    will-change: transform;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.live .cameraWrap {
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.cameraWrap:focus-visible {
+    outline: 2px solid #deb25b;
+    outline-offset: 4px;
 }
 
 .cameraImg {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: contain;
+    user-select: none;
     filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.65));
 }
 
@@ -273,6 +274,10 @@
 }
 
 .ctaButton {
+    --mx: 50%;
+    --my: 50%;
+    position: relative;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -294,20 +299,62 @@
     text-decoration: none;
     cursor: pointer;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-    transition: background-color 0.2s ease, border-color 0.2s ease,
-        box-shadow 0.2s ease, transform 0.18s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.18s ease;
     white-space: nowrap;
 }
 
-.ctaButton:hover {
-    background: rgba(0, 0, 0, 0.9);
-    border-color: rgba(255, 255, 255, 0.6);
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7), 0 0 24px rgba(255, 255, 255, 0.18);
-    transform: translateY(-2px) scale(1.03);
+/* On hover the button becomes a length of the collage's film strip, running past. */
+.ctaButton::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        repeating-linear-gradient(90deg, #14102b 0 9px, #ffe9cf 9px 17px, #14102b 17px 22px) 0 3px / 100% 6px repeat-x,
+        repeating-linear-gradient(90deg, #14102b 0 9px, #ffe9cf 9px 17px, #14102b 17px 22px) 0 calc(100% - 3px) / 100% 6px repeat-x,
+        linear-gradient(#14102b, #14102b) 0 0 / 100% 12px no-repeat,
+        linear-gradient(#14102b, #14102b) 0 100% / 100% 12px no-repeat,
+        repeating-linear-gradient(90deg,
+            #ffa31a 0 84px, #14102b 84px 88px,
+            #ff5fa8 88px 172px, #14102b 172px 176px,
+            #2ccfe0 176px 260px, #14102b 260px 264px,
+            #ffd02e 264px 348px, #14102b 348px 352px,
+            #3ddc9a 352px 436px, #14102b 436px 440px);
+    /* 440px is one full run of frames and exactly 20 sprocket holes, so the loop is seamless. */
+    width: calc(100% + 440px);
+    clip-path: circle(0 at var(--mx) var(--my));
+    transition: clip-path 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ctaLabel {
+    position: relative;
+    transition: color 0.2s ease;
+}
+
+.ctaButton:hover,
+.ctaButton:focus-visible {
+    border-color: #ffe9cf;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7);
+}
+
+.ctaButton:hover::before,
+.ctaButton:focus-visible::before {
+    clip-path: circle(760px at var(--mx) var(--my));
+    animation: filmRun 5s linear infinite;
+}
+
+.ctaButton:hover .ctaLabel,
+.ctaButton:focus-visible .ctaLabel {
+    color: #14102b;
 }
 
 .ctaButton:active {
-    transform: translateY(0) scale(0.97);
+    transform: scale(0.97);
+}
+
+@keyframes filmRun {
+    to {
+        transform: translateX(-440px);
+    }
 }
 
 .ctaButton:focus-visible {
@@ -398,8 +445,11 @@
 
 @media (prefers-reduced-motion: reduce) {
     .ctaButton,
+    .ctaButton::before,
+    .ctaLabel,
     .profilePill,
     .chevron {
         transition: none;
+        animation: none !important;
     }
 }
