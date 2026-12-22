@@ -79,3 +79,35 @@
     background: rgba(222, 178, 91, 0.22);
     border-color: rgba(222, 178, 91, 0.75);
 }
+
+.navBtn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(10, 10, 18, 0.65);
+    backdrop-filter: blur(8px);
+    color: #ffffff;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.navBtn:hover {
+    background: rgba(222, 178, 91, 0.22);
+    border-color: rgba(222, 178, 91, 0.7);
+    transform: translateY(-50%) scale(1.06);
+}
+
+.navPrev {
+    left: clamp(10px, 2vw, 28px);
+}
+
+.navNext {
+    right: clamp(10px, 2vw, 28px);
+}
