@@ -51,55 +51,65 @@ export default function StayOnCampus() {
                 defaults: { ease: 'power3.out' },
                 scrollTrigger: {
                     trigger: sectionRef.current,
-                    start: 'top 76%',
+                    start: 'top 82%',
                     once: true,
                 },
             })
 
             tl.fromTo(
                 '[data-stay-bg]',
-                { scale: 1.06, opacity: 0.35 },
-                { scale: 1, opacity: 1, duration: 1.15 },
+                { scale: 1.08, opacity: 0.28 },
+                { scale: 1, opacity: 1, duration: 1.2 },
                 0
             )
                 .fromTo(
                     '[data-stay-header]',
-                    { y: 22, opacity: 0 },
-                    { y: 0, opacity: 1, duration: 0.7 },
+                    { y: 26, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 0.75 },
                     0.15
                 )
                 .fromTo(
-                    '[data-stay-callout]',
-                    { y: 20, opacity: 0 },
-                    { y: 0, opacity: 1, duration: 0.65, stagger: 0.14 },
+                    '[data-stay-pro]',
+                    { x: isMobile ? 0 : 32, y: 18, opacity: 0 },
+                    { x: 0, y: 0, opacity: 1, duration: 0.7 },
                     0.35
                 )
                 .fromTo(
+                    '[data-stay-basic]',
+                    { x: isMobile ? 0 : -32, y: 18, opacity: 0 },
+                    { x: 0, y: 0, opacity: 1, duration: 0.7 },
+                    0.45
+                )
+                .fromTo(
                     '[data-stay-cta]',
-                    { scale: 0.94, opacity: 0 },
+                    { scale: 0.9, opacity: 0 },
                     { scale: 1, opacity: 1, duration: 0.55 },
-                    0.5
+                    0.55
                 )
                 .fromTo(
                     '[data-stay-feature]',
-                    { y: 16, opacity: 0 },
-                    { y: 0, opacity: 1, duration: 0.5, stagger: 0.08 },
-                    0.58
+                    { y: 18, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 0.55, stagger: 0.09 },
+                    0.62
                 )
 
             // Warm pulsing lights over the 5-bed dorm hall & 2-bed room
-            gsap.to('[data-stay-warm-light]', {
-                opacity: 0.92,
-                scale: 1.06,
-                duration: 3.4,
-                repeat: -1,
-                yoyo: true,
-                stagger: 0.8,
-                ease: 'sine.inOut',
-            })
+            gsap.fromTo(
+                '[data-stay-warm-light]',
+                { opacity: 0.28, scale: 0.95 },
+                {
+                    opacity: 0.88,
+                    scale: 1.08,
+                    duration: 3.2,
+                    repeat: -1,
+                    yoyo: true,
+                    stagger: 0.9,
+                    ease: 'sine.inOut',
+                }
+            )
 
-            // Subtle scroll-linked depth on isometric diorama
-            gsap.to('[data-stay-bg]', {
+            // Separate wrapper for scroll-linked depth so it never conflicts with scale reveal
+            gsap.to('[data-stay-parallax]', {
                 yPercent: isMobile ? -2 : -5,
                 ease: 'none',
                 scrollTrigger: {
@@ -122,13 +132,15 @@ export default function StayOnCampus() {
             aria-labelledby="stay-heading"
         >
             {/* Full-bleed Figma isometric 3D dorms background */}
-            <img
-                src="/home27/stay/dorms-isometric.jpg"
-                alt="Isometric view of Basic shared hall and Pro two-bed campus dormitories"
-                data-stay-bg
-                className={styles.sceneBg}
-                loading="lazy"
-            />
+            <div className={styles.sceneParallax} data-stay-parallax aria-hidden="true">
+                <img
+                    src="/home27/stay/dorms-isometric.jpg"
+                    alt="Isometric view of Basic shared hall and Pro two-bed campus dormitories"
+                    data-stay-bg
+                    className={styles.sceneBg}
+                    loading="lazy"
+                />
+            </div>
             <div className={styles.sceneVignette} aria-hidden="true" />
 
             {/* Warm ambient room light pools synced to the dorm interiors */}
@@ -152,7 +164,7 @@ export default function StayOnCampus() {
                 <div className={styles.stageArea}>
                     <motion.div
                         className={styles.proCallout}
-                        data-stay-callout
+                        data-stay-pro
                         whileHover={reduceMotion ? undefined : { y: -3 }}
                         transition={{ type: 'spring', stiffness: 260, damping: 24 }}
                     >
@@ -165,7 +177,7 @@ export default function StayOnCampus() {
                     <div className={styles.bottomStageRow}>
                         <motion.div
                             className={styles.basicCallout}
-                            data-stay-callout
+                            data-stay-basic
                             whileHover={reduceMotion ? undefined : { y: -3 }}
                             transition={{ type: 'spring', stiffness: 260, damping: 24 }}
                         >

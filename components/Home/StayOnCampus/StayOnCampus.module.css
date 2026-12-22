@@ -10,15 +10,19 @@
     isolation: isolate;
 }
 
-.sceneBg {
+.sceneParallax {
     position: absolute;
     inset: -4% 0;
-    width: 100%;
-    height: 108%;
-    object-fit: cover;
-    object-position: center 42%;
     z-index: 0;
     pointer-events: none;
+    will-change: transform;
+}
+
+.sceneBg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 42%;
     will-change: transform, opacity;
 }
 

@@ -9,34 +9,35 @@
     isolation: isolate;
 }
 
-/* Theater velvet side curtains */
+/* Theater velvet side curtains (52% wide so they meet at center before parting) */
 .curtainLeft,
 .curtainRight {
     position: absolute;
     top: 0;
     bottom: 92px;
-    width: clamp(64px, 12vw, 190px);
-    z-index: 2;
+    width: 52%;
+    z-index: 6;
     pointer-events: none;
     background:
         repeating-linear-gradient(
             90deg,
-            rgba(72, 6, 12, 0.96) 0px,
-            rgba(128, 14, 24, 0.92) 14px,
-            rgba(46, 4, 8, 0.98) 28px
+            rgba(72, 6, 12, 0.98) 0px,
+            rgba(132, 14, 24, 0.95) 18px,
+            rgba(46, 4, 8, 0.99) 36px
         );
-    box-shadow: inset -24px 0 40px rgba(0, 0, 0, 0.85);
+    box-shadow: inset -28px 0 48px rgba(0, 0, 0, 0.88);
+    will-change: transform;
 }
 
 .curtainLeft {
     left: 0;
-    clip-path: polygon(0 0, 100% 0, 62% 52%, 82% 100%, 0 100%);
+    transform: translateX(-82%);
 }
 
 .curtainRight {
     right: 0;
-    box-shadow: inset 24px 0 40px rgba(0, 0, 0, 0.85);
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 18% 100%, 38% 52%);
+    box-shadow: inset 28px 0 48px rgba(0, 0, 0, 0.88);
+    transform: translateX(82%);
 }
 
 .valance {

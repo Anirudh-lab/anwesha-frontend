@@ -63,42 +63,44 @@ export default function FestPassesSection() {
         gsap.registerPlugin(ScrollTrigger)
 
         const isMobile = window.matchMedia('(max-width: 768px)').matches
-        const curtainOffset = isMobile ? 22 : 42
 
         const ctx = gsap.context(() => {
+            // Ensure ScrollTriggers below recalculate after FestPassesSection height settles
+            ScrollTrigger.refresh()
+
             const tl = gsap.timeline({
                 defaults: { ease: 'power3.out' },
                 scrollTrigger: {
                     trigger: sectionRef.current,
-                    start: 'top 78%',
+                    start: 'top 82%',
                     once: true,
                 },
             })
 
-            // 1. Theatrical curtains part smoothly from center
+            // 1. Closed curtains meet at center (xPercent: 0) and part smoothly outward
             tl.fromTo(
                 '[data-curtain-left]',
-                { xPercent: curtainOffset },
-                { xPercent: 0, duration: 1.15, ease: 'power3.inOut' },
-                0
+                { xPercent: 0 },
+                { xPercent: isMobile ? -86 : -82, duration: 1.35, ease: 'power3.inOut' },
+                0.05
             )
                 .fromTo(
                     '[data-curtain-right]',
-                    { xPercent: -curtainOffset },
-                    { xPercent: 0, duration: 1.15, ease: 'power3.inOut' },
-                    0
+                    { xPercent: 0 },
+                    { xPercent: isMobile ? 86 : 82, duration: 1.35, ease: 'power3.inOut' },
+                    0.05
                 )
                 .fromTo(
                     '[data-valance]',
-                    { y: -10, opacity: 0.4 },
+                    { y: -12, opacity: 0.5 },
                     { y: 0, opacity: 1, duration: 0.8 },
-                    0.1
+                    0.15
                 )
                 .fromTo(
                     '[data-passes-header]',
-                    { y: 20, opacity: 0 },
-                    { y: 0, opacity: 1, duration: 0.7 },
-                    0.28
+                    { y: 24, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 0.75 },
+                    0.45
                 )
 
             if (passesLive) {
