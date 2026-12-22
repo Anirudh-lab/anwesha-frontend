@@ -1,6 +1,8 @@
-import React from 'react'
+import React, { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { motion, useReducedMotion } from 'framer-motion'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/dist/ScrollTrigger'
 import { MapPin, ShieldCheck, Ticket, Users } from 'lucide-react'
 import { formatINR } from '../../../lib/fest'
 import { useFestCatalog } from '../../../lib/useFestCatalog'
@@ -30,27 +32,91 @@ const FEATURES = [
 ]
 
 /**
- * Stay on Campus section matching the exact Figma layout:
- * full-bleed isometric 3D dorms scene with overlaid STAY ON CAMPUS header,
- * Pro stay (upper-right), Basic stay (lower-left), Booking pill (lower-right),
- * and 4-column bottom feature strip.
+ * Stay on Campus section with GSAP ScrollTrigger miniature-world reveal,
+ * warm ambient dorm lighting pulse, scroll parallax depth, and Framer Motion interactions.
  */
 export default function StayOnCampus() {
+    const sectionRef = useRef(null)
     const reduceMotion = useReducedMotion()
     const { loading, stayOpen, stayStartingPrice } = useFestCatalog()
 
-    const reveal = (delay = 0) =>
-        reduceMotion
-            ? {}
-            : {
-                  initial: { opacity: 0, y: 18 },
-                  whileInView: { opacity: 1, y: 0 },
-                  viewport: { once: true, amount: 0.2 },
-                  transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] },
-              }
+    useEffect(() => {
+        if (reduceMotion || !sectionRef.current) return
+        gsap.registerPlugin(ScrollTrigger)
+
+        const isMobile = window.matchMedia('(max-width: 768px)').matches
+
+        const ctx = gsap.context(() => {
+            const tl = gsap.timeline({
+                defaults: { ease: 'power3.out' },
+                scrollTrigger: {
+                    trigger: sectionRef.current,
+                    start: 'top 76%',
+                    once: true,
+                },
+            })
+
+            tl.fromTo(
+                '[data-stay-bg]',
+                { scale: 1.06, opacity: 0.35 },
+                { scale: 1, opacity: 1, duration: 1.15 },
+                0
+            )
+                .fromTo(
+                    '[data-stay-header]',
+                    { y: 22, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 0.7 },
+                    0.15
+                )
+                .fromTo(
+                    '[data-stay-callout]',
+                    { y: 20, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 0.65, stagger: 0.14 },
+                    0.35
+                )
+                .fromTo(
+                    '[data-stay-cta]',
+                    { scale: 0.94, opacity: 0 },
+                    { scale: 1, opacity: 1, duration: 0.55 },
+                    0.5
+                )
+                .fromTo(
+                    '[data-stay-feature]',
+                    { y: 16, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 0.5, stagger: 0.08 },
+                    0.58
+                )
+
+            // Warm pulsing lights over the 5-bed dorm hall & 2-bed room
+            gsap.to('[data-stay-warm-light]', {
+                opacity: 0.92,
+                scale: 1.06,
+                duration: 3.4,
+                repeat: -1,
+                yoyo: true,
+                stagger: 0.8,
+                ease: 'sine.inOut',
+            })
+
+            // Subtle scroll-linked depth on isometric diorama
+            gsap.to('[data-stay-bg]', {
+                yPercent: isMobile ? -2 : -5,
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: sectionRef.current,
+                    start: 'top bottom',
+                    end: 'bottom top',
+                    scrub: true,
+                },
+            })
+        }, sectionRef)
+
+        return () => ctx.revert()
+    }, [reduceMotion])
 
     return (
         <section
+            ref={sectionRef}
             id="stay-on-campus"
             className={styles.section}
             aria-labelledby="stay-heading"
@@ -59,23 +125,37 @@ export default function StayOnCampus() {
             <img
                 src="/home27/stay/dorms-isometric.jpg"
                 alt="Isometric view of Basic shared hall and Pro two-bed campus dormitories"
+                data-stay-bg
                 className={styles.sceneBg}
                 loading="lazy"
             />
             <div className={styles.sceneVignette} aria-hidden="true" />
 
+            {/* Warm ambient room light pools synced to the dorm interiors */}
+            {!reduceMotion && (
+                <div className={styles.warmLightsLayer} aria-hidden="true">
+                    <span className={`${styles.roomGlow} ${styles.roomGlowBasic}`} data-stay-warm-light />
+                    <span className={`${styles.roomGlow} ${styles.roomGlowPro}`} data-stay-warm-light />
+                </div>
+            )}
+
             <div className={styles.inner}>
-                <motion.header className={styles.header} {...reveal(0)}>
+                <header className={styles.header} data-stay-header>
                     <h2 id="stay-heading" className={styles.heading}>
                         STAY ON CAMPUS
                     </h2>
                     <p className={styles.subtitle}>
                         SLEEP WHERE THE FEST HAPPENS, ALL 3 DAYS
                     </p>
-                </motion.header>
+                </header>
 
                 <div className={styles.stageArea}>
-                    <motion.div className={styles.proCallout} {...reveal(0.08)}>
+                    <motion.div
+                        className={styles.proCallout}
+                        data-stay-callout
+                        whileHover={reduceMotion ? undefined : { y: -3 }}
+                        transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+                    >
                         <h3 className={styles.tierTitle}>Pro stay</h3>
                         <p className={styles.tierDesc}>
                             A two-bed room, separate for men and women.
@@ -83,7 +163,12 @@ export default function StayOnCampus() {
                     </motion.div>
 
                     <div className={styles.bottomStageRow}>
-                        <motion.div className={styles.basicCallout} {...reveal(0.12)}>
+                        <motion.div
+                            className={styles.basicCallout}
+                            data-stay-callout
+                            whileHover={reduceMotion ? undefined : { y: -3 }}
+                            transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+                        >
                             <h3 className={styles.tierTitle}>Basic stay</h3>
                             <p className={styles.tierDesc}>
                                 A bed in a big shared hall. Separate halls for men and
@@ -91,7 +176,12 @@ export default function StayOnCampus() {
                             </p>
                         </motion.div>
 
-                        <motion.div className={styles.ctaWrap} {...reveal(0.14)}>
+                        <motion.div
+                            className={styles.ctaWrap}
+                            data-stay-cta
+                            whileHover={reduceMotion ? undefined : { scale: 1.04 }}
+                            whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+                        >
                             {loading ? (
                                 <span className={styles.statusBtn} aria-live="polite">
                                     CHECKING AVAILABILITY
@@ -113,11 +203,17 @@ export default function StayOnCampus() {
                 </div>
 
                 {/* Bottom 4-column feature strip */}
-                <motion.ul className={styles.featuresGrid} {...reveal(0.18)}>
+                <ul className={styles.featuresGrid}>
                     {FEATURES.map((item) => {
                         const Icon = item.icon
                         return (
-                            <li key={item.title} className={styles.featureItem}>
+                            <motion.li
+                                key={item.title}
+                                className={styles.featureItem}
+                                data-stay-feature
+                                whileHover={reduceMotion ? undefined : { y: -3 }}
+                                transition={{ type: 'spring', stiffness: 280, damping: 22 }}
+                            >
                                 <span className={styles.featureIcon} aria-hidden="true">
                                     <Icon size={17} strokeWidth={1.8} />
                                 </span>
@@ -125,10 +221,10 @@ export default function StayOnCampus() {
                                     <h4 className={styles.featureTitle}>{item.title}</h4>
                                     <p className={styles.featureText}>{item.text}</p>
                                 </div>
-                            </li>
+                            </motion.li>
                         )
                     })}
-                </motion.ul>
+                </ul>
             </div>
         </section>
     )

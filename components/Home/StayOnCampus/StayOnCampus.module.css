@@ -12,13 +12,14 @@
 
 .sceneBg {
     position: absolute;
-    inset: 0;
+    inset: -4% 0;
     width: 100%;
-    height: 100%;
+    height: 108%;
     object-fit: cover;
     object-position: center 42%;
     z-index: 0;
     pointer-events: none;
+    will-change: transform, opacity;
 }
 
 .sceneVignette {
@@ -27,7 +28,39 @@
     z-index: 1;
     pointer-events: none;
     background:
-        linear-gradient(180deg, rgba(4, 6, 16, 0.72) 0%, transparent 24%, transparent 72%, rgba(4, 6, 16, 0.92) 100%);
+        linear-gradient(180deg, #06060b 0%, rgba(4, 6, 16, 0.55) 14%, transparent 28%, transparent 72%, rgba(4, 6, 16, 0.94) 100%);
+}
+
+.warmLightsLayer {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.roomGlow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(36px);
+    opacity: 0.45;
+    mix-blend-mode: screen;
+    will-change: transform, opacity;
+}
+
+.roomGlowBasic {
+    left: 22%;
+    top: 38%;
+    width: 24%;
+    height: 22%;
+    background: radial-gradient(circle, rgba(255, 196, 110, 0.42), transparent 72%);
+}
+
+.roomGlowPro {
+    left: 60%;
+    top: 48%;
+    width: 18%;
+    height: 18%;
+    background: radial-gradient(circle, rgba(255, 165, 86, 0.46), transparent 72%);
 }
 
 .inner {
@@ -176,6 +209,17 @@
     display: flex;
     align-items: flex-start;
     gap: 10px;
+    padding: 6px;
+    border-radius: 10px;
+    transition: background-color 0.25s ease;
+}
+
+.featureItem:hover {
+    background: rgba(222, 178, 91, 0.06);
+}
+
+.featureItem:hover .featureIcon {
+    filter: drop-shadow(0 0 8px rgba(222, 178, 91, 0.75));
 }
 
 .featureIcon {
