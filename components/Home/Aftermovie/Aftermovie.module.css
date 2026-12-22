@@ -108,6 +108,13 @@
     border: 0;
     background: transparent;
     cursor: pointer;
+    overflow: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.posterBtn::-webkit-scrollbar {
+    display: none;
 }
 
 .posterImg {
