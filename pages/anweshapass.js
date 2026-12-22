@@ -7,7 +7,6 @@ import { SectionIntro, Skeleton } from '../components/Fest/festive'
 import { ErrorBlock, PageShell } from '../components/Fest/ui'
 import CheckoutStatus from '../components/Passes/CheckoutStatus'
 import DayTimeline from '../components/Passes/DayTimeline'
-import HubHero from '../components/Passes/HubHero'
 import PassPurchase from '../components/Passes/PassPurchase'
 import PassesFaq from '../components/Passes/PassesFaq'
 import TeamsSection from '../components/Passes/TeamsSection'
@@ -82,26 +81,23 @@ export default function AnweshaPassPage() {
                 <meta name="twitter:description" content={PAGE_DESCRIPTION} key="twitter:description" />
             </Head>
 
+            <div className="bg-[#06060b] pt-[70px]">
+                <FestPassesSection />
+                <StayOnCampus />
+            </div>
+
             <PageShell width="max-w-6xl">
-                <HubHero fest={fest} />
-
-                <div className="mt-10 space-y-16 sm:mt-14 sm:space-y-24">
+                <div className="space-y-16 sm:space-y-24">
                     <CheckoutStatus checkout={checkout} />
-
-                    <div className="overflow-hidden rounded-3xl border border-[rgba(231,193,101,0.2)]">
-                        <FestPassesSection />
-                    </div>
-
-                    <div className="overflow-hidden rounded-3xl border border-[rgba(231,193,101,0.2)]">
-                        <StayOnCampus />
-                    </div>
 
                     {failed ? (
                         <ErrorBlock title="Could not load passes" message={fest.error} onRetry={fest.refresh} />
                     ) : (
                         <>
                             <DaysSection fest={fest} />
-                            <PassPurchase checkout={checkout} fest={fest} />
+                            {(fest.passesLive || checkout.heldPass || checkout.stayStandalone) && (
+                                <PassPurchase checkout={checkout} fest={fest} />
+                            )}
                         </>
                     )}
 

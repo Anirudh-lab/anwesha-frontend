@@ -38,12 +38,12 @@ export default function AccommodationPage() {
                 />
             </Head>
 
-            <PageShell width="max-w-6xl">
-                <div className="overflow-hidden rounded-3xl border border-[rgba(231,193,101,0.2)]">
-                    <StayOnCampus />
-                </div>
+            <div className="bg-[#050712] pt-[70px]">
+                <StayOnCampus />
+            </div>
 
-                <div className="mt-12 space-y-16">
+            <PageShell width="max-w-6xl">
+                <div className="space-y-16">
                     {auth?.isAuth && (
                         <MyAccommodation
                             getAuthHeaders={auth?.getAuthHeaders}
