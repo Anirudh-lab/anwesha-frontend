@@ -1,12 +1,15 @@
 /**
  * Anwesha 2027 hero: a small WebGL2 scene that brings the festival collage to life.
- * No dependencies. Uses the two collage images the page already ships.
+ * No dependencies. The film ribbon, dancer and bird are separate layers that move over a
+ * clean background (made by make_layers.py), so nothing painted ever shows behind them.
  *
  * What it does
  *  1. Living ink   - the monochrome/colour border is a moving, halftone-printed edge.
  *  2. Painting     - the pointer (or finger) paints colour that bleeds, then dries.
- *  3. Origami bird - cut out of the collage at runtime, folded in 3D, flies and paints.
- *  4. Moving art   - vinyl spins, stage beams sweep, crowd jumps, dancer sways, etc.
+ *  3. Origami bird - a cutout folded in 3D, flies and paints.
+ *  4. Moving art   - vinyl spins, stage beams sweep, crowd jumps, masks nod, etc.
+ *     The film strip runs along its curve, and the dancer is a rigged cutout who performs
+ *     an eight-count routine with a ribbon spiralling round her.
  *  5. Bursts       - a camera flash or a click floods colour outward with paper confetti.
  *
  * Every coordinate below is in "art units": the collage is 1900 units wide, origin top-left.
@@ -14,6 +17,8 @@
  */
 
 const AW = 1900
+// How far the artwork file sits below the coordinates in ART. Raise it to push every moving part down.
+const ART_SHIFT_Y = 5
 
 const ART = {
     // Hero-box space (fractions of a 1900 x 816 hero): the Figma colour wipe.
@@ -33,7 +38,33 @@ const ART = {
         [215, [[0, 720], [440, 720], [555, 650], [680, 710], [1000, 700], [1117, 642], [1260, 706], [1386, 664], [1565, 590], [1665, 640], [1900, 690], [1900, 1100], [0, 1100]]],
     ],
     vinyl: { c: [1283, 686], r: 169, clip: [[1100, 500], [1460, 500], [1460, 640], [1386, 662], [1386, 740], [1354, 742], [1346, 699], [1250, 699], [1117, 640], [1100, 640]] },
-    film: [[1500, 432], [1600, 365], [1680, 310], [1760, 275], [1850, 260], [1905, 262], [1905, 365], [1800, 380], [1720, 415], [1640, 465], [1560, 510], [1510, 530]],
+    // Film strip edges, top and bottom, paired along the slant of the frame dividers.
+    film: {
+        top: [[1395, 480], [1440, 455], [1480, 433], [1517, 412], [1552, 391], [1585, 366], [1625, 334], [1663, 309], [1703, 288], [1743, 273], [1800, 261], [1855, 258], [1905, 264], [1945, 272]],
+        bottom: [[1425, 546], [1466, 538], [1505, 523], [1543, 505], [1575, 487], [1606, 463], [1650, 438], [1694, 413], [1730, 398], [1768, 386], [1820, 377], [1874, 377], [1925, 385], [1965, 395]],
+        // The pink hill the ribbon comes out from behind. Move these points if the overlap is off.
+        hill: [[1356, 456], [1376, 452], [1395, 449], [1420, 447], [1445, 448], [1471, 452], [1494, 459], [1517, 469], [1537, 483], [1521, 499], [1501, 512], [1478, 523], [1450, 533], [1420, 539], [1397, 541], [1356, 536]],
+        frame: 96, // one picture
+        speed: 62, // art units per second
+    },
+    dancer: {
+        box: [1624, 388, 270, 276],
+        axis: 1770,
+        roof: [1662, 643, 0.107], // she stands behind this tent edge: x, y, slope
+        hand: [1807, 404],
+        // Eight counts. Degrees: armL, elbowL, armR, elbowR, head, torso, leg, knee, lean; then sink (units).
+        moves: [
+            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [58, 14, 42, 16, 12, 7, -24, -8, 2, 9],
+            [-34, -14, -26, -12, -9, -11, 15, 6, -4, 0],
+            [-16, -30, 62, 24, 6, 5, -46, -22, 2, 15],
+            [74, 38, -14, -22, 4, 0, -34, -78, 0, 0],
+            [74, 38, -14, -22, 4, 0, -34, -78, 0, 0],
+            [14, 6, 22, 10, -8, -8, 19, 8, -3, 0],
+            [36, -18, 4, -14, 10, 6, -12, -14, 3, 8],
+        ],
+        spin: [3.55, 5.45], // counts during which she pirouettes, two turns
+    },
     stage: [[572, 452], [835, 432], [1058, 452], [1058, 700], [572, 700]],
     // The thread that runs from the lily, through the diamond, to the bird.
     wire: [[690, 125], [760, 92], [830, 65], [895, 47], [950, 43], [1000, 45], [1060, 60], [1110, 82], [1160, 118], [1210, 165], [1260, 195], [1310, 213], [1370, 222], [1440, 217], [1500, 193], [1560, 163]],
@@ -41,17 +72,19 @@ const ART = {
     bird: {
         box: [1484, 24, 336, 200],
         centre: [1640, 155],
-        outline: [[1490, 133], [1517, 88], [1570, 107], [1624, 127], [1635, 116], [1654, 128], [1736, 24], [1741, 34], [1705, 148], [1812, 119], [1810, 134], [1708, 186], [1719, 215], [1679, 202], [1590, 222], [1530, 130]],
-        verts: [[1496, 130], [1518, 95], [1532, 120], [1565, 112], [1626, 134], [1594, 212.5], [1611, 171], [1635, 123.5], [1661, 137], [1651, 134], [1732.5, 36], [1697, 157], [1621, 175.5], [1804, 128], [1679, 194.5], [1702, 183], [1710, 206]],
-        tris: [[8, 11, 12], [9, 10, 8], [10, 11, 8], [12, 14, 5], [14, 15, 16], [4, 7, 6], [7, 8, 12], [7, 12, 6], [6, 12, 5], [0, 1, 2], [1, 3, 2], [3, 4, 2], [2, 4, 6], [2, 6, 5], [12, 13, 14]],
+        verts: [[1496, 130], [1518, 95], [1532, 120], [1565, 112], [1626, 134], [1594, 212.5], [1611, 171], [1635, 123.5], [1661, 137], [1651, 134], [1732.5, 36], [1697, 157], [1621, 175.5], [1804, 128], [1679, 194.5], [1702, 183], [1710, 206],
+            // The body under the wing, seen only when the wing lifts.
+            [1621, 175.5], [1661, 137], [1697, 157], [1702, 183], [1679, 194.5]],
+        // Those five take their colour from a plain orange-red patch of the bird.
+        bodyFrom: 17,
+        bodyColour: [[1630, 196], [1640, 193], [1650, 191], [1662, 194], [1652, 197]],
+        tris: [[17, 18, 19], [17, 19, 21], [19, 20, 21], [8, 11, 12], [9, 10, 8], [10, 11, 8], [12, 14, 5], [14, 15, 16], [4, 7, 6], [7, 8, 12], [7, 12, 6], [6, 12, 5], [0, 1, 2], [1, 3, 2], [3, 4, 2], [2, 4, 6], [2, 6, 5], [12, 13, 14]],
         // Fold lines: which vertices swing around which edge, and how far.
         folds: [
             { verts: [0, 1, 2, 3], a: 4, b: 5, k: 1 },
             { verts: [13], a: 12, b: 14, k: -1.05 },
             { verts: [10], a: 9, b: 11, k: 0.35 },
         ],
-        // The bit of thread hidden behind the bird, redrawn after it is lifted off.
-        hiddenWire: { from: [1557, 164], ctrl: [1592, 145], to: [1622, 129], sample: [1546, 169], w: 4 },
         // Flight path in fractions of the hero box, between two visits to the perch.
         path: [[0.71, 0.33], [0.55, 0.16], [0.42, 0.1], [0.3, 0.3], [0.17, 0.52], [0.07, 0.34], [0.15, 0.13], [0.34, 0.17], [0.52, 0.36], [0.68, 0.42], [0.8, 0.3]],
     },
@@ -91,7 +124,7 @@ void main(){
 
 const MAIN_FS = `#version 300 es
 precision highp float;
-uniform sampler2D uColor,uBase,uRegion,uWipe,uInk;
+uniform sampler2D uColor,uBase,uRegion,uWipe,uInk,uActors;
 uniform vec2 uRes,uPtr,uOff;uniform vec3 uSpark;
 uniform float uW,uT,uDpr,uImgH,uBaseA,uSettle,uScroll,uEnergy,uBeat;
 uniform vec4 uBurst[4];uniform vec2 uBurstP[4];uniform vec3 uFlash;
@@ -128,8 +161,6 @@ void main(){
 
  // --- things inside the picture move ---------------------------------------
  float bt=uBeat;
- {vec2 r=q-vec2(1768.,655.);float up=clamp(-r.y/250.,0.,1.);float w=ell(q,vec2(1748.,520.),vec2(165.,190.));
-  q.x-=w*(sin(uT*1.5)*20.*pow(up,1.4)+sin(uT*2.6+q.x*.03)*3.*up);q.y-=w*sin(uT*1.5+1.)*5.*up;}
  {float up=clamp((455.-q.y)/370.,0.,1.);float w=ell(q,vec2(668.,265.),vec2(150.,215.));
   q.x-=w*up*(sin(uT*.9)*13.+sin(uT*1.7+q.y*.02)*3.);}
  q=spin(q,vec2(213.,552.),78.,sin(uT*1.1)*.11);
@@ -138,20 +169,22 @@ void main(){
  {float w=ell(q,vec2(840.,590.),vec2(62.,70.));q.x-=w*sin(bt*1.5708)*7.*clamp((640.-q.y)/90.,0.,1.);}
  {float w=smoothstep(622.,648.,q.y)*(1.-smoothstep(690.,712.,q.y))*smoothstep(585.,600.,q.x)*(1.-smoothstep(1050.,1090.,q.x));
   float hop=abs(sin(bt*3.14159+vn(vec2(q.x*.045,2.))*5.));q.y+=w*hop*(7.+uEnergy*8.);}
- {vec2 c=vec2(1464.,207.);float w=ell(q,c,vec2(62.));float s=1.+.28*sin(uT*2.1);q=mix(q,c+(q-c)*vec2(s,2.-s),w);}
- {vec2 c=vec2(895.,47.);float w=ell(q,c,vec2(24.));q=mix(q,c+rot(.5*sin(uT*1.3))*(q-c),w);}
+//  {vec2 c=vec2(1464.,207.);float w=ell(q,c,vec2(62.));float s=1.+.28*sin(uT*2.1);q=mix(q,c+(q-c)*vec2(s,2.-s),w);}
+//  {vec2 c=vec2(895.,47.);float w=ell(q,c,vec2(24.));q=mix(q,c+rot(.5*sin(uT*1.3))*(q-c),w);}
 
  vec4 reg=texture(uRegion,q/rs);
- vec2 st=vec2(q.x/${AW}.,q.y/uImgH);
+ vec2 st=vec2(q.x/${AW}.,(q.y+${ART_SHIFT_Y}.)/uImgH);
  vec2 vc=vec2(${ART.vinyl.c[0]}.,${ART.vinyl.c[1]}.),vd=q-vc;float vr=length(vd);
- float vin=smoothstep(.4,.6,reg.g)*(1.-smoothstep(${ART.vinyl.r - 4}.,${ART.vinyl.r - 2}.,vr));
+ // Only the grooves turn; the round label would look the same.
+ float vin=smoothstep(.4,.6,reg.g)*smoothstep(68.,70.,vr)*(1.-smoothstep(${ART.vinyl.r - 4}.,${ART.vinyl.r - 2}.,vr));
  vec3 c=texture(uColor,st).rgb,g=texture(uBase,st).rgb;
  // The record: only its upper half is drawn in the art, so that half is folded round the disc.
  {float a=mod(atan(-vd.y,vd.x)+uT*(1.15+uEnergy*2.),3.14159);float a0=max(.28,asin(min(25./vr,.95)));a=a0+a*(1.-2.*a0/3.14159);
-  vec2 vs=vc+vec2(cos(a),-sin(a))*vr;vs=vec2(vs.x/${AW}.,vs.y/uImgH);
+  vec2 vs=vc+vec2(cos(a),-sin(a))*vr;vs=vec2(vs.x/${AW}.,(vs.y+${ART_SHIFT_Y}.)/uImgH);
   c=mix(c,textureLod(uColor,vs,0.).rgb,vin);g=mix(g,textureLod(uBase,vs,0.).rgb,vin);}
- // Film strip: colour travels through the frames.
- c=mix(c,clamp(hue(c,sin(uT*.6-q.x*.012)*.95),0.,1.),reg.b*smoothstep(.12,.4,max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b))));
+ // Film strip, dancer and her ribbon are drawn as a separate layer that follows the same bends.
+ {vec2 a=(q/1900.*uW+uOff)/uRes;vec4 act=texture(uActors,vec2(a.x,1.-a.y))*(1.-smoothstep(.35,.65,reg.b));
+  c=c*(1.-act.a)+act.rgb;g=g*(1.-act.a)+vec3(dot(act.rgb,vec3(.3,.59,.11)));}
  // String lights twinkle.
  float lum=dot(c,vec3(.3,.59,.11));
  float warm=smoothstep(.62,.85,lum)*smoothstep(.22,.42,c.r-c.b)*smoothstep(640.,650.,q.y)*(1.-smoothstep(690.,720.,q.y))*smoothstep(1390.,1410.,q.x);
@@ -210,6 +243,36 @@ void main(){vUv=aUv;vS=aS;vec2 p=(aP+uShift)/uRes*2.-1.;gl_Position=vec4(p.x,-p.
 const BIRD_FS = `#version 300 es
 precision highp float;in vec2 vUv;in float vS;uniform sampler2D uTex;uniform float uShadow;out vec4 o;
 void main(){if(uShadow>0.){o=vec4(0.,0.,0.,uShadow);return;}o=vec4(texture(uTex,vUv).rgb*vS,1.);}`
+
+const ACT_VS = `#version 300 es
+in vec2 aP;in vec3 aD;uniform vec2 uRes,uOff;uniform float uW;out vec3 vD;out vec2 vQ;
+void main(){vD=aD;vQ=(aP-uOff)/uW*1900.;vec2 p=aP/uRes*2.-1.;gl_Position=vec4(p.x,-p.y,0.,1.);}`
+// vD: distance along the film, position across it (-1..1), light.
+const FILM_FS = `#version 300 es
+precision highp float;in vec3 vD;in vec2 vQ;uniform float uRun,uFrame;out vec4 o;
+${NOISE}
+float box(float x,float h,float e){return 1.-smoothstep(h-e,h+e,abs(x));}
+void main(){
+ float s=vD.x+uRun,t=vD.y,es=fwidth(vD.x),et=fwidth(t);
+ vec3 c=mix(vec3(.075,.06,.19),vec3(.13,.10,.27),vn(vQ*.5));
+ float n=floor(s/uFrame),f=(fract(s/uFrame)-.5)*uFrame;int i=int(mod(n,5.));
+ vec3 p=i==0?vec3(1.,.60,.06):i==1?vec3(.95,.07,.50):i==2?vec3(.07,.42,.80):i==3?vec3(1.,.74,.08):vec3(.05,.76,.64);
+ p*=.90+.2*vn(vQ*.35)+.12*(t*-.6+f/uFrame);
+ c=mix(c,p,box(f,uFrame*.5-4.5,es)*box(t,.60,et));
+ float pitch=uFrame/4.,h=(fract(s/pitch)-.5)*pitch;
+ c=mix(c,vec3(.98,.89,.79),box(h,7.2,es)*box(abs(t)-.80,.088,et));
+ c*=vD.z;
+ float a=box(t,1.-et,et);o=vec4(clamp(c,0.,1.)*a,a);
+}`
+const DANCE_FS = `#version 300 es
+precision highp float;in vec3 vD;in vec2 vQ;uniform sampler2D uTex;uniform vec3 uRoof;out vec4 o;
+void main(){vec4 c=texture(uTex,vD.xy);float r=uRoof.y+(vQ.x-uRoof.x)*uRoof.z;
+ float a=c.a*(1.-smoothstep(r-.7,r+.7,vQ.y));o=vec4(c.rgb*a,a);}`
+// vD: across (-1..1), half width in pixels, light.
+const RIBBON_FS = `#version 300 es
+precision highp float;in vec3 vD;in vec2 vQ;out vec4 o;
+void main(){float a=clamp((1.-abs(vD.x))*vD.y,0.,1.);
+ vec3 c=mix(vec3(.78,.20,.05),vec3(1.,.42,.04),vD.z)+vec3(.16,.14,.06)*smoothstep(.1,-.9,vD.x)*vD.z;o=vec4(c*a,a);}`
 
 const CHIP_VS = `#version 300 es
 in vec4 aR;uniform vec2 uRes,uO;uniform float uAge,uDpr,uPow;out vec3 vC;out vec2 vK;
@@ -292,80 +355,6 @@ function rasterise(w, h, sx, sy, shapes, blur) {
     return blur ? boxBlur(one, w, h, blur) : one
 }
 
-// Lift the bird off the artwork: fill the hole it leaves from the surrounding paper.
-function liftBird(img) {
-    const s = img.naturalWidth / AW
-    const full = makeCanvas(img.naturalWidth, img.naturalHeight)
-    const fg = full.getContext('2d', { willReadFrequently: true })
-    fg.drawImage(img, 0, 0)
-    const [bx, by, bw, bh] = ART.bird.box.map((v) => Math.round(v * s))
-    const cut = makeCanvas(bw, bh)
-    cut.getContext('2d').drawImage(full, bx, by, bw, bh, 0, 0, bw, bh)
-
-    const area = fg.getImageData(bx, by, bw, bh)
-    const mask = rasterise(bw, bh, s, s, [[255, ART.bird.outline.map(([x, y]) => [x - ART.bird.box[0], y - ART.bird.box[1]])]], 0)
-    // Pull known pixels down a pyramid, then push them back up into the hole.
-    const levels = [{ w: bw, h: bh, d: new Float32Array(bw * bh * 4) }]
-    for (let i = 0; i < bw * bh; i++) {
-        const k = mask[i] > 8 ? 0 : 1
-        for (let c = 0; c < 3; c++) levels[0].d[i * 4 + c] = area.data[i * 4 + c] * k
-        levels[0].d[i * 4 + 3] = k
-    }
-    while (Math.min(levels.at(-1).w, levels.at(-1).h) > 2) {
-        const p = levels.at(-1)
-        const w = Math.ceil(p.w / 2)
-        const h = Math.ceil(p.h / 2)
-        const d = new Float32Array(w * h * 4)
-        for (let y = 0; y < p.h; y++)
-            for (let x = 0; x < p.w; x++)
-                for (let c = 0; c < 4; c++) d[((y >> 1) * w + (x >> 1)) * 4 + c] += p.d[(y * p.w + x) * 4 + c]
-        for (let i = 0; i < w * h; i++) {
-            const a = d[i * 4 + 3]
-            if (a > 1) for (let c = 0; c < 4; c++) d[i * 4 + c] /= a
-        }
-        levels.push({ w, h, d })
-    }
-    for (let l = levels.length - 2; l >= 0; l--) {
-        const f = levels[l]
-        const q = levels[l + 1]
-        for (let y = 0; y < f.h; y++)
-            for (let x = 0; x < f.w; x++) {
-                const o = (y * f.w + x) * 4
-                const a = f.d[o + 3]
-                if (a >= 1) continue
-                const u = clamp(x / 2 - 0.25, 0, q.w - 1)
-                const v = clamp(y / 2 - 0.25, 0, q.h - 1)
-                const x0 = u | 0
-                const y0 = v | 0
-                const x1 = Math.min(x0 + 1, q.w - 1)
-                const y1 = Math.min(y0 + 1, q.h - 1)
-                const fx = u - x0
-                const fy = v - y0
-                for (let c = 0; c < 4; c++) {
-                    const m =
-                        (q.d[(y0 * q.w + x0) * 4 + c] * (1 - fx) + q.d[(y0 * q.w + x1) * 4 + c] * fx) * (1 - fy) +
-                        (q.d[(y1 * q.w + x0) * 4 + c] * (1 - fx) + q.d[(y1 * q.w + x1) * 4 + c] * fx) * fy
-                    f.d[o + c] += m * (1 - a)
-                }
-            }
-    }
-    for (let i = 0; i < bw * bh; i++) {
-        if (mask[i] <= 8) continue
-        const grain = (Math.random() - 0.5) * 7
-        for (let c = 0; c < 3; c++) area.data[i * 4 + c] = levels[0].d[i * 4 + c] / (levels[0].d[i * 4 + 3] || 1) + grain
-    }
-    fg.putImageData(area, bx, by)
-    const w = ART.bird.hiddenWire
-    const tone = fg.getImageData(Math.round(w.sample[0] * s), Math.round(w.sample[1] * s), 1, 1).data
-    fg.strokeStyle = `rgb(${tone[0]},${tone[1]},${tone[2]})`
-    fg.lineWidth = w.w * s
-    fg.beginPath()
-    fg.moveTo(w.from[0] * s, w.from[1] * s)
-    fg.quadraticCurveTo(w.ctrl[0] * s, w.ctrl[1] * s, w.to[0] * s, w.to[1] * s)
-    fg.stroke()
-    return { clean: full, cut }
-}
-
 function catmull(pts, u) {
     const n = pts.length - 1
     const f = clamp(u, 0, 0.99999) * n
@@ -384,15 +373,16 @@ function catmull(pts, u) {
 
 /**
  * @param {HTMLCanvasElement} canvas  sized by CSS to cover the hero
- * @param {{ colorSrc: string, baseSrc: string }} opts
+ * @param {{ colorSrc: string, baseSrc: string, birdSrc: string, dancerSrc: string }} opts
+ *        clean colour and grey backgrounds, plus the two transparent cutouts
  * @returns {Promise<object|null>} scene API, or null when WebGL2 is unavailable
  */
-export async function createHeroScene(canvas, { colorSrc, baseSrc }) {
-    const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' })
+export async function createHeroScene(canvas, { colorSrc, baseSrc, birdSrc, dancerSrc }) {
+    const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, stencil: true, premultipliedAlpha: true, powerPreference: 'high-performance' })
     if (!gl) return null
     if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) return null
 
-    const [colorImg, baseImg] = await Promise.all([loadImage(colorSrc), loadImage(baseSrc)])
+    const [colorImg, baseImg, birdImg, dancerImg] = await Promise.all([colorSrc, baseSrc, birdSrc, dancerSrc].map(loadImage))
 
     const program = (vs, fs) => {
         const p = gl.createProgram()
@@ -429,21 +419,24 @@ export async function createHeroScene(canvas, { colorSrc, baseSrc }) {
     const birdP = program(BIRD_VS, BIRD_FS)
     const chipP = program(CHIP_VS, CHIP_FS)
 
-    const color = liftBird(colorImg)
-    const base = liftBird(baseImg)
-    const colorT = texture(color.clean, { mip: true, wrap: gl.MIRRORED_REPEAT })
-    const baseT = texture(base.clean, { mip: true, wrap: gl.MIRRORED_REPEAT })
-    const birdT = texture(color.cut, { mip: true })
+    const filmP = program(ACT_VS, FILM_FS)
+    const danceP = program(ACT_VS, DANCE_FS)
+    const ribbonP = program(ACT_VS, RIBBON_FS)
+
+    const colorT = texture(colorImg, { mip: true, wrap: gl.MIRRORED_REPEAT })
+    const baseT = texture(baseImg, { mip: true, wrap: gl.MIRRORED_REPEAT })
+    const birdT = texture(birdImg, { mip: true })
+    const dancerT = texture(dancerImg, { mip: true })
     const imgAspect = colorImg.naturalHeight / colorImg.naturalWidth
 
-    // Region map: r depth, g vinyl, b film strip, a stage.
+    // Region map: r depth, g vinyl, b hill in front of the film, a stage.
     const RW = 760
     const RH = 428
     const k = RW / AW
     const channels = [
         rasterise(RW, RH, k, k, ART.depth, 14),
         rasterise(RW, RH, k, k, [[255, ART.vinyl.clip]], 1),
-        rasterise(RW, RH, k, k, [[255, ART.film]], 2),
+        rasterise(RW, RH, k, k, [[255, ART.film.hill]], 1),
         rasterise(RW, RH, k, k, [[255, ART.stage]], 5),
     ]
     const regionData = new Uint8Array(RW * RH * 4)
@@ -486,6 +479,56 @@ export async function createHeroScene(canvas, { colorSrc, baseSrc }) {
         gl.vertexAttribPointer(l, size, gl.FLOAT, false, 20, off)
     }
 
+    // Film, dancer and ribbon meshes: x, y in pixels, then three values for the shader.
+    const actorMesh = (prog, floats, indices) => {
+        const vao = gl.createVertexArray()
+        const buf = gl.createBuffer()
+        gl.bindVertexArray(vao)
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf)
+        const data = new Float32Array(floats)
+        gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW)
+        for (const [name, size, off] of [['aP', 2, 0], ['aD', 3, 8]]) {
+            const l = gl.getAttribLocation(prog.p, name)
+            gl.enableVertexAttribArray(l)
+            gl.vertexAttribPointer(l, size, gl.FLOAT, false, 20, off)
+        }
+        let ibo = null
+        if (indices) {
+            ibo = gl.createBuffer()
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo)
+            gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW)
+        }
+        gl.bindVertexArray(null)
+        return { vao, buf, ibo, data, count: indices ? indices.length : 0 }
+    }
+    const FILM_N = 110
+    const filmMesh = actorMesh(filmP, (FILM_N + 1) * 10)
+    const filmRest = Array.from({ length: FILM_N + 1 }, (_, i) => [catmull(ART.film.top, i / FILM_N), catmull(ART.film.bottom, i / FILM_N)])
+    const filmDist = [0]
+    for (let i = 1; i <= FILM_N; i++) {
+        const mid = (c) => [(c[0][0] + c[1][0]) / 2, (c[0][1] + c[1][1]) / 2]
+        const [a, b] = [mid(filmRest[i - 1]), mid(filmRest[i])]
+        filmDist.push(filmDist[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1]))
+    }
+
+    const DX = 50
+    const DY = 54
+    const danceIdx = []
+    const danceRest = []
+    {
+        const [bx, by, bw, bh] = [ART.dancer.box[0], ART.dancer.box[1], 206, ART.dancer.box[3]]
+        for (let y = 0; y <= DY; y++) for (let x = 0; x <= DX; x++) danceRest.push([bx + (bw * x) / DX, by + (bh * y) / DY])
+        for (let y = 0; y < DY; y++)
+            for (let x = 0; x < DX; x++) {
+                const a = y * (DX + 1) + x
+                danceIdx.push(a, a + 1, a + DX + 1, a + 1, a + DX + 2, a + DX + 1)
+            }
+    }
+    const danceMesh = actorMesh(danceP, danceRest.length * 5, danceIdx)
+
+    const RIB_N = 90
+    const ribbonMesh = actorMesh(ribbonP, RIB_N * 6 * 5)
+
     const N_CHIPS = 150
     const chipVao = gl.createVertexArray()
     const chipBuf = gl.createBuffer()
@@ -504,6 +547,7 @@ export async function createHeroScene(canvas, { colorSrc, baseSrc }) {
     let dpr = 1
     let art = { x: 0, y: 0, w: 1 }
     let ink = null
+    let actors = null
 
     const freeInk = () => {
         ink?.forEach((b) => {
@@ -511,6 +555,11 @@ export async function createHeroScene(canvas, { colorSrc, baseSrc }) {
             gl.deleteTexture(b.t)
         })
         ink = null
+        if (actors) {
+            gl.deleteFramebuffer(actors.f)
+            gl.deleteTexture(actors.t)
+            actors = null
+        }
     }
     const resize = () => {
         const cw = canvas.clientWidth
@@ -526,7 +575,7 @@ export async function createHeroScene(canvas, { colorSrc, baseSrc }) {
         buildWipe(mobile)
         // Same maths as object-fit: cover with object-position: center top (42% top on phones).
         const aw = Math.max(W, H / imgAspect)
-        art = { x: (W - aw) * (mobile ? 0.42 : 0.5), y: 0, w: aw }
+        art = { x: (W - aw) * (mobile ? 0.42 : 0.5), y: (ART_SHIFT_Y / AW) * aw, w: aw }
         freeInk()
         const iw = Math.max(64, Math.round(cw / 5))
         const ih = Math.max(48, Math.round(ch / 5))
@@ -543,6 +592,15 @@ export async function createHeroScene(canvas, { colorSrc, baseSrc }) {
             gl.clear(gl.COLOR_BUFFER_BIT)
             return { t, f, w: iw, h: ih }
         })
+        const at = gl.createTexture()
+        gl.bindTexture(gl.TEXTURE_2D, at)
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
+        for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]])
+            gl.texParameteri(gl.TEXTURE_2D, a, b)
+        const af = gl.createFramebuffer()
+        gl.bindFramebuffer(gl.FRAMEBUFFER, af)
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, at, 0)
+        actors = { t: at, f: af }
         gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     }
     const toScreen = ([x, y]) => [art.x + (x / AW) * art.w, art.y + (y / AW) * art.w]
@@ -648,7 +706,7 @@ export async function createHeroScene(canvas, { colorSrc, baseSrc }) {
             const per = 900 / (900 - Z)
             return [pos[0] + X * per * scale, pos[1] + Y * per * scale, Z * scale]
         })
-        const order = B.tris.map((t, i) => ({ t, i, z: (P[t[0]][2] + P[t[1]][2] + P[t[2]][2]) / 3 }))
+        const order = B.tris.map((t, i) => ({ t, i, z: t[0] >= B.bodyFrom ? -1e6 : (P[t[0]][2] + P[t[1]][2] + P[t[2]][2]) / 3 }))
         if (g > 0) order.sort((a, b) => a.z - b.z || a.i - b.i)
         let o = 0
         for (const { t } of order) {
@@ -664,16 +722,179 @@ export async function createHeroScene(canvas, { colorSrc, baseSrc }) {
             nz /= l
             const shade = 0.6 + 0.4 * nz - 0.38 * ny - 0.16 * nx
             t.forEach((i) => {
+                const skin = B.bodyColour[i - B.bodyFrom] || B.verts[i]
                 birdData[o++] = P[i][0]
                 birdData[o++] = P[i][1]
-                birdData[o++] = (B.verts[i][0] - B.box[0]) / B.box[2]
-                birdData[o++] = (B.verts[i][1] - B.box[1]) / B.box[3]
+                birdData[o++] = (skin[0] - B.box[0]) / B.box[2]
+                birdData[o++] = (skin[1] - B.box[1]) / B.box[3]
                 birdData[o++] = shade
             })
         }
         bird.x = pos[0]
         bird.y = pos[1]
         return g
+    }
+
+    /* ----- film strip ----- */
+    let filmRun = 0
+    const poseFilm = (dt) => {
+        filmRun = (filmRun + dt * ART.film.speed * (1 + energy * 1.6)) % (ART.film.frame * 5)
+        const d = filmMesh.data
+        for (let i = 0; i <= FILM_N; i++) {
+            const s = filmDist[i]
+            const loose = smooth(110, 280, s)
+            const wave = Math.sin(s * 0.019 + time * 2.1) * 7 * loose
+            const curl = Math.sin(s * 0.027 + time * 1.5 + 1) * 3 * loose
+            const light = 1 + 0.2 * loose * Math.cos(s * 0.019 + time * 2.1)
+            for (const j of [0, 1]) {
+                const p = filmRest[i][j]
+                const [x, y] = toScreen([p[0] + wave * 0.25, p[1] + wave + (j ? curl : -curl)])
+                d.set([x, y, s, j ? 1 : -1, light], (i * 2 + j) * 5)
+            }
+        }
+    }
+
+    /* ----- dancer ----- */
+    const pose = new Float32Array(10)
+    let yaw = 0
+    let ribbonTurn = 0
+    const turn = (p, cx, cy, a) => {
+        if (!a) return
+        const c = Math.cos(a)
+        const s = Math.sin(a)
+        const x = p[0] - cx
+        const y = p[1] - cy
+        p[0] = cx + x * c - y * s
+        p[1] = cy + x * s + y * c
+    }
+    // Bend one point of the cutout: limbs first, then torso, then the whole body.
+    const bend = (x, y) => {
+        const p = [x, y]
+        const R = (i) => (pose[i] * Math.PI) / 180
+        const above = 1 - smooth(470, 486, y)
+        const armR = above * smooth(-3, 5, x - (1770 + (470 - y) * 0.22))
+        const armL = (1 - smooth(1734, 1752, x)) * smooth(474, 479, y) * (1 - smooth(510, 518, y))
+        const head = above * (1 - armR) * (1 - armL)
+        const leg = (1 - smooth(1698, 1748, x)) * smooth(536, 550, y)
+        if (armR) {
+            turn(p, 1793, 437, R(3) * armR * (1 - smooth(429, 445, y)))
+            turn(p, 1776, 472, R(2) * armR)
+        }
+        if (armL) {
+            turn(p, 1700, 494, R(1) * (1 - smooth(1692, 1708, x)))
+            turn(p, 1750, 488, R(0) * armL)
+        }
+        if (head) turn(p, 1756, 476, R(4) * head)
+        if (leg) {
+            turn(p, 1700, 568, R(7) * (1 - smooth(1688, 1712, x)))
+            turn(p, 1745, 560, R(6) * leg)
+        }
+        // Skirt hem flutters, and flares out in the pirouette.
+        const hem = smooth(545, 600, y) * (1 - smooth(604, 611, y))
+        p[0] += hem * (Math.sin(time * 5 + y * 0.09 + x * 0.05) * 2.6 + (x - ART.dancer.axis) * 0.22 * flare)
+        p[1] += hem * Math.sin(time * 4.2 + x * 0.11) * 1.8 - hem * flare * 5
+        turn(p, 1772, 532, R(5) * (1 - smooth(498, 556, y)))
+        turn(p, 1770, 655, R(8))
+        const c = Math.cos(yaw)
+        // A flat cutout would vanish edge-on, so her body keeps some width as she turns.
+        const least = 0.66 - 0.36 * smooth(12, 55, Math.abs(p[0] - ART.dancer.axis))
+        const wide = c < 0 ? Math.min(c, -least) : Math.max(c, least)
+        p[0] = ART.dancer.axis + (p[0] - ART.dancer.axis) * wide
+        p[1] += pose[9]
+        return p
+    }
+    let flare = 0
+    const poseDancer = (dt) => {
+        const D = ART.dancer
+        const n = D.moves.length
+        const count = (beat * 0.5) % n
+        const i = Math.floor(count)
+        const f = count - i
+        const M = (k) => D.moves[(k + n) % n]
+        for (let k = 0; k < 10; k++) {
+            const [a, b, c, d] = [M(i - 1)[k], M(i)[k], M(i + 1)[k], M(i + 2)[k]]
+            pose[k] = 0.5 * (2 * b + (c - a) * f + (2 * a - 5 * b + 4 * c - d) * f * f + (3 * b - a - 3 * c + d) * f * f * f)
+        }
+        pose[9] = Math.max(0, pose[9]) // Never lifts off: her foot is hidden behind the tent.
+        pose[0] += Math.sin(time * 2.3) * 4
+        pose[2] += Math.sin(time * 2.1 + 1) * 4
+        const spin = smooth(D.spin[0], D.spin[1], count)
+        yaw = spin * Math.PI * 4
+        flare = Math.sin(Math.PI * clamp((count - D.spin[0]) / (D.spin[1] - D.spin[0] + 0.3), 0, 1))
+        ribbonTurn += dt * (2.5 + flare * 4 + energy)
+
+        const data = danceMesh.data
+        danceRest.forEach(([x, y], k) => {
+            const [X, Y] = toScreen(bend(x, y))
+            data.set([X, Y, (x - D.box[0]) / D.box[2], (y - D.box[1]) / D.box[3], 0], k * 5)
+        })
+
+        // Ribbon: starts in her raised hand and winds down round her. z decides front or back.
+        const hand = bend(...D.hand)
+        const unit = art.w / AW
+        const pts = Array.from({ length: RIB_N + 1 }, (_, k) => {
+            const u = k / RIB_N
+            const a = ribbonTurn - u * 8.2
+            const r = (34 + 66 * Math.sin(Math.PI * Math.min(1, u * 0.92 + 0.08)) ** 0.8) * (1 + flare * 0.12)
+            const w = smooth(0, 0.26, u)
+            const hx = D.axis + 2 + Math.cos(a) * r
+            const hy = 425 + 165 * u + Math.sin(a) * 15 + Math.sin(time * 1.9 - u * 9) * 7
+            const wide = 0.9 + 5.4 * (0.3 + 0.7 * Math.abs(Math.sin(a * 0.5 + u * 2.4 + 0.6))) * Math.sin(Math.PI * clamp(u * 0.9 + 0.06, 0, 1)) ** 0.7
+            const [x, y] = toScreen([hand[0] + (hx - hand[0]) * w, hand[1] + (hy - hand[1]) * w])
+            return { x, y, z: Math.sin(a) * w + (1 - w) * 0.2, h: (wide * unit + 0.8) * (1 - 0.75 * smooth(0.86, 1, u)) }
+        })
+        pts.forEach((p, k) => {
+            const a = pts[Math.max(0, k - 1)]
+            const b = pts[Math.min(RIB_N, k + 1)]
+            const l = Math.hypot(b.x - a.x, b.y - a.y) || 1
+            p.nx = -(b.y - a.y) / l
+            p.ny = (b.x - a.x) / l
+        })
+        const back = []
+        const front = []
+        for (let k = 0; k < RIB_N; k++) {
+            const [a, b] = [pts[k], pts[k + 1]]
+            const v = (p, e) => [p.x + p.nx * p.h * e, p.y + p.ny * p.h * e, e, p.h, 0.62 + 0.38 * clamp(p.z, -1, 1)]
+            ;(a.z + b.z > 0 ? front : back).push(...v(a, -1), ...v(a, 1), ...v(b, -1), ...v(b, -1), ...v(a, 1), ...v(b, 1))
+        }
+        ribbonMesh.data.set(back, 0)
+        ribbonMesh.data.set(front, back.length)
+        ribbonMesh.back = back.length / 5
+        ribbonMesh.front = front.length / 5
+    }
+
+    const drawActors = () => {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, actors.f)
+        gl.viewport(0, 0, W, H)
+        gl.clearColor(0, 0, 0, 0)
+        gl.clear(gl.COLOR_BUFFER_BIT)
+        gl.enable(gl.BLEND)
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+        const use = (prog, mesh, upload = true) => {
+            gl.useProgram(prog.p)
+            gl.bindVertexArray(mesh.vao)
+            if (upload) {
+                gl.bindBuffer(gl.ARRAY_BUFFER, mesh.buf)
+                gl.bufferSubData(gl.ARRAY_BUFFER, 0, mesh.data)
+            }
+            gl.uniform2f(prog.u('uRes'), W, H)
+            gl.uniform2f(prog.u('uOff'), art.x, art.y)
+            gl.uniform1f(prog.u('uW'), art.w)
+        }
+        use(filmP, filmMesh)
+        gl.uniform1f(filmP.u('uRun'), filmRun)
+        gl.uniform1f(filmP.u('uFrame'), ART.film.frame)
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, (FILM_N + 1) * 2)
+        use(ribbonP, ribbonMesh)
+        gl.drawArrays(gl.TRIANGLES, 0, ribbonMesh.back)
+        use(danceP, danceMesh)
+        bind(0, dancerT, danceP, 'uTex')
+        gl.uniform3f(danceP.u('uRoof'), ...ART.dancer.roof)
+        gl.drawElements(gl.TRIANGLES, danceMesh.count, gl.UNSIGNED_SHORT, 0)
+        use(ribbonP, ribbonMesh, false)
+        gl.drawArrays(gl.TRIANGLES, ribbonMesh.back, ribbonMesh.front)
+        gl.disable(gl.BLEND)
+        gl.bindVertexArray(quadVao)
     }
 
     /* ----- one frame ----- */
@@ -766,6 +987,10 @@ export async function createHeroScene(canvas, { colorSrc, baseSrc }) {
         gl.drawArrays(gl.TRIANGLES, 0, 3)
         ink.reverse()
 
+        poseFilm(dt)
+        poseDancer(dt)
+        drawActors()
+
         gl.bindFramebuffer(gl.FRAMEBUFFER, null)
         gl.viewport(0, 0, W, H)
         gl.useProgram(mainP.p)
@@ -774,6 +999,7 @@ export async function createHeroScene(canvas, { colorSrc, baseSrc }) {
         bind(2, regionT, mainP, 'uRegion')
         bind(3, wipeT, mainP, 'uWipe')
         bind(4, ink[0].t, mainP, 'uInk')
+        bind(5, actors.t, mainP, 'uActors')
         bursts.forEach((b, i) => {
             burstA.set([b.x, b.y, b.age, b.r], i * 4)
             burstB.set([b.hold, b.dry], i * 2)
@@ -808,8 +1034,14 @@ export async function createHeroScene(canvas, { colorSrc, baseSrc }) {
             if (g > 0.01) {
                 // Soft paper shadow, dropped further the higher it flies.
                 gl.uniform2f(birdP.u('uShift'), 16 * g * dpr, 44 * g * dpr)
-                gl.uniform1f(birdP.u('uShadow'), 0.16 * g)
+                gl.uniform1f(birdP.u('uShadow'), 0.13 * g)
+                // The stencil lets each pixel darken once, so folds do not show through the shadow.
+                gl.clear(gl.STENCIL_BUFFER_BIT)
+                gl.enable(gl.STENCIL_TEST)
+                gl.stencilFunc(gl.EQUAL, 0, 0xff)
+                gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR)
                 gl.drawArrays(gl.TRIANGLES, 0, nTri * 3)
+                gl.disable(gl.STENCIL_TEST)
             }
             gl.uniform2f(birdP.u('uShift'), 0, 0)
             gl.uniform1f(birdP.u('uShadow'), 0)
@@ -897,10 +1129,15 @@ export async function createHeroScene(canvas, { colorSrc, baseSrc }) {
             ro.disconnect()
             canvas.removeEventListener('webglcontextlost', onLost)
             freeInk()
-            ;[colorT, baseT, birdT, regionT, wipeT].forEach((t) => gl.deleteTexture(t))
+            ;[colorT, baseT, birdT, dancerT, regionT, wipeT].forEach((t) => gl.deleteTexture(t))
+            ;[filmMesh, danceMesh, ribbonMesh].forEach((m) => {
+                gl.deleteVertexArray(m.vao)
+                gl.deleteBuffer(m.buf)
+                if (m.ibo) gl.deleteBuffer(m.ibo)
+            })
             ;[birdBuf, chipBuf].forEach((b) => gl.deleteBuffer(b))
             ;[quadVao, birdVao, chipVao].forEach((v) => gl.deleteVertexArray(v))
-            ;[inkP, mainP, birdP, chipP].forEach((p) => gl.deleteProgram(p.p))
+            ;[inkP, mainP, birdP, chipP, filmP, danceP, ribbonP].forEach((p) => gl.deleteProgram(p.p))
             lost = true
         },
     }
