@@ -134,6 +134,8 @@ export default function ThemeSection() {
 
             tl.fromTo(ring, { progress: 0, scale: narrow ? 0.95 : 0.98 }, { progress: 1, duration: 0.42, ease: 'power1.inOut' }, 0.13)
                 .fromTo(ring, { spin: -1.6 }, { spin: 1.6, duration: 1 }, 0)
+                .fromTo('[data-theme-heading]', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.14, ease: 'power2.out' }, 0)
+                .fromTo('[data-theme-subtitle]', { y: 10, opacity: 0, letterSpacing: '0.22em' }, { y: 0, opacity: 1, letterSpacing: '0.08em', duration: 0.18, ease: 'power2.out' }, 0.04)
                 .fromTo('[data-theme-halo]', { opacity: 0.15, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.5 }, 0.05)
                 // Step aside for the words
                 .to(ring, { x: narrow ? 0 : -0.46, y: narrow ? 0.34 : 0, scale: narrow ? 0.66 : 0.92, duration: 0.13, ease: 'power2.inOut' }, 0.54)
@@ -169,9 +171,14 @@ export default function ThemeSection() {
         <section ref={sectionRef} id="theme" className={styles.section} data-failed={failed || undefined} aria-labelledby="theme-heading">
             <div ref={stageRef} className={styles.stage}>
                 <div className={styles.dawn} aria-hidden="true" />
-                <h2 id="theme-heading" className={styles.heading}>
-                    THIS YEAR&apos;S THEME
-                </h2>
+                <div className={styles.header}>
+                    <h2 id="theme-heading" className={styles.heading} data-theme-heading>
+                        THIS YEAR&apos;S THEME
+                    </h2>
+                    <p className={styles.subtitle} data-theme-subtitle>
+                        MUNDANE &Agrave; MERVEILLE
+                    </p>
+                </div>
 
                 <div className={styles.halo} data-theme-halo aria-hidden="true" />
                 <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
