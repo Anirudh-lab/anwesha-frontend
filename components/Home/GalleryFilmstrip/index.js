@@ -44,10 +44,10 @@ export default function GalleryFilmstrip() {
         setActiveIndex((prev) => (prev + 1) % total)
     }, [total])
 
-    // Auto-slide every 4.5s; resets whenever activeIndex changes so manual clicks never conflict.
+    // Auto-slide one by one every 2.8s; resets whenever activeIndex changes so manual clicks never conflict.
     useEffect(() => {
         if (paused) return
-        const id = setInterval(goNext, 4500)
+        const id = setInterval(goNext, 2800)
         return () => clearInterval(id)
     }, [paused, activeIndex, goNext])
 
@@ -164,12 +164,12 @@ export default function GalleryFilmstrip() {
                                     reduceMotion
                                         ? false
                                         : {
-                                              x: direction > 0 ? 48 : -48,
-                                              opacity: 0.72,
+                                              x: direction > 0 ? 160 : -160,
+                                              opacity: 0.6,
                                           }
                                 }
                                 animate={{ x: 0, opacity: 1 }}
-                                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
                                 onClick={() => {
                                     if (slot === 'left') goPrev()
                                     if (slot === 'right') goNext()

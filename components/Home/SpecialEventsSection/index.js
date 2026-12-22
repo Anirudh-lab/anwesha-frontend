@@ -12,8 +12,8 @@ import styles from './SpecialEventsSection.module.css'
 export default function SpecialEventsSection() {
     const { featured, loading, error, refresh } = useSpecialEvents()
 
-    // Hide completely when confirmed there are no active special events.
-    if (!loading && !error && !featured) {
+    // Show the section only while loading or when an active special event exists.
+    if (!loading && (error || !featured)) {
         return null
     }
 

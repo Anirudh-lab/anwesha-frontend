@@ -167,8 +167,8 @@ export default function EventsSpotlight({
         if (e.key === 'ArrowRight') stepNext()
     }
 
-    // Hide the entire Explore the Events section when confirmed empty.
-    if (!loading && !error && items.length === 0) {
+    // Show the section only while loading or when actual event data exists.
+    if (!loading && (error || items.length === 0)) {
         return null
     }
 
