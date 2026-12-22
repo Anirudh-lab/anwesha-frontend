@@ -18,7 +18,7 @@ body {
 }
 
 button {
-    overflow-y: hidden;
+    overflow: hidden;
 }
 
 h1,

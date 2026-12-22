@@ -1,130 +1,134 @@
-"use client";
+'use client'
 
-import Image from "next/image";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import clsx from "clsx";
-import { Mail, MapPin, Phone } from "lucide-react";
-import { FaFacebookF, FaInstagram, FaXTwitter, FaYoutube } from "react-icons/fa6";
-import styles from "./Footer.module.css";
-import { useFestCatalog } from "../../lib/useFestCatalog";
-import { LiveBadge } from "../Fest/festive";
+import Image from 'next/image'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import clsx from 'clsx'
+import { FaFacebookF, FaInstagram, FaXTwitter, FaYoutube } from 'react-icons/fa6'
+import styles from './Footer.module.css'
 
-const socials = [
-  { label: "Instagram", href: "https://www.instagram.com/anwesha_iitpatna/", Icon: FaInstagram },
-  { label: "Facebook", href: "https://www.facebook.com/anwesha.iitpatna/", Icon: FaFacebookF },
-  { label: "X (Twitter)", href: "https://twitter.com/anweshaiitpat/", Icon: FaXTwitter },
-  { label: "YouTube", href: "https://www.youtube.com/@AnweshaIITP", Icon: FaYoutube },
-];
+const SOCIALS = [
+    { label: 'Instagram', href: 'https://www.instagram.com/anwesha_iitpatna/', Icon: FaInstagram },
+    { label: 'Facebook', href: 'https://www.facebook.com/anwesha.iitpatna/', Icon: FaFacebookF },
+    { label: 'X (Twitter)', href: 'https://twitter.com/anweshaiitpat/', Icon: FaXTwitter },
+    { label: 'YouTube', href: 'https://www.youtube.com/@AnweshaIITP', Icon: FaYoutube },
+]
 
-const linkGroups = [
-  {
-    title: "Explore",
-    links: [
-      { label: "Events", href: "/events" },
-      { label: "Multicity", href: "/all-multicity" },
-      { label: "Gallery", href: "/gallery" },
-      { label: "Get Passes", href: "/anweshapass", live: true },
-      { label: "College Contingents", href: "/anweshapass#teams" },
-    ],
-  },
-  {
-    title: "Fest",
-    links: [
-      { label: "About Us", href: "/aboutus" },
-      { label: "Our Team", href: "/ourteam" },
-      { label: "Sponsors", href: "/oursponsors" },
-      { label: "Contact Us", href: "/contact" },
-    ],
-  },
-];
+// Exact Figma Frame 239505 horizontal link order wired to real project routes.
+const FOOTER_LINKS = [
+    { label: 'Events', href: '/events' },
+    { label: 'Merch', href: '/merch' },
+    { label: 'Gallery', href: '/gallery' },
+    { label: 'Teams', href: '/ourteam' },
+    { label: 'Sponsors', href: '/oursponsors' },
+    { label: 'Contact Us', href: '/contact' },
+    { label: 'Profile', href: '/profile' },
+    { label: 'Get Passes', href: '/anweshapass' },
+]
 
+/**
+ * Site footer matching Figma Frame 239505 (4032:104427):
+ * #151415 background, combined geometric triangle pattern at 8% opacity,
+ * oversized left Anwesha logo, right-aligned real office address & contacts,
+ * centered Cormorant Garamond navigation links, glowing divider line,
+ * and Privacy Policy / Terms & Conditions bottom row.
+ */
 const Footer = () => {
-  const pathname = usePathname();
-  const isCA_page = pathname === "/campusambassador" || pathname === "/social-icon";
-  const { passesLive } = useFestCatalog();
+    const pathname = usePathname()
+    const isCA_page = pathname === '/campusambassador' || pathname === '/social-icon'
 
-  return (
-    <footer className={clsx(styles.footer, isCA_page && "w-[100vw]")}>
-      <div className={styles.flower} aria-hidden="true">
-        <Image src="/footer/flower.svg" alt="" width={180} height={120} />
-      </div>
+    return (
+        <footer className={clsx(styles.footer, isCA_page && 'w-[100vw]')}>
+            {/* Subtle geometric triangle pattern extracted from Figma Frame 239505 */}
+            <div className={styles.patternLayer} aria-hidden="true">
+                <img
+                    src="/home27/footer/pattern.svg"
+                    alt=""
+                    className={styles.patternImg}
+                />
+            </div>
 
-      <div className={styles.inner}>
-        <div className={styles.grid}>
-          <div className={styles.brand}>
-            <Link href="/" aria-label="Anwesha home">
-              <Image src="/navbar/logo.svg" alt="Anwesha logo" width={200} height={72} />
-            </Link>
-            <p className={styles.tagline}>The annual socio-cultural fest of IIT Patna.</p>
-            <ul className={styles.socials}>
-              {socials.map(({ label, href, Icon }) => (
-                <li key={label}>
-                  <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
-                    <Icon size={18} />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
+            <div className={styles.inner}>
+                <div className={styles.topRow}>
+                    <div className={styles.brandCol}>
+                        <Link href="/" aria-label="Anwesha home" className={styles.logoLink}>
+                            <Image
+                                src="/navbar/logo.svg"
+                                alt="Anwesha IIT Patna — Palingenesis Reverie"
+                                width={693}
+                                height={247}
+                                className={styles.logoImg}
+                            />
+                        </Link>
 
-          {linkGroups.map((group) => (
-            <nav key={group.title} className={styles.column} aria-label={group.title}>
-              <h3>{group.title}</h3>
-              <ul>
-                {group.links.map((link) => (
-                  <li key={link.href}>
-                    <Link href={link.href}>
-                      {link.label}
-                      {link.live && passesLive && <LiveBadge className="ml-2 align-middle" />}
+                        <ul className={styles.socials} aria-label="Anwesha social links">
+                            {SOCIALS.map(({ label, href, Icon }) => (
+                                <li key={label}>
+                                    <a
+                                        href={href}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        aria-label={label}
+                                    >
+                                        <Icon size={17} />
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+
+                    <address className={styles.addressCol}>
+                        <p>Anwesha Office,</p>
+                        <p>Indian Institute of Technology Patna,</p>
+                        <p>Bihta, Patna - 801106</p>
+                        <p className={styles.contactLine}>
+                            Technical:{' '}
+                            <a href="tel:+918789445978" className={styles.phoneLink}>
+                                +91 87894 45978
+                            </a>
+                        </p>
+                        <p className={styles.contactLine}>
+                            Payments:{' '}
+                            <a href="tel:+918467989069" className={styles.phoneLink}>
+                                +91 84679 89069
+                            </a>
+                        </p>
+                        <p className={styles.contactLine}>
+                            <a href="mailto:anwesha@iitp.ac.in">anwesha@iitp.ac.in</a>
+                        </p>
+                    </address>
+                </div>
+
+                <nav className={styles.navRow} aria-label="Footer navigation">
+                    {FOOTER_LINKS.map((link) => (
+                        <Link key={link.label} href={link.href} className={styles.navLink}>
+                            {link.label}
+                        </Link>
+                    ))}
+                </nav>
+
+                <div className={styles.dividerWrap} aria-hidden="true">
+                    <img
+                        src="/home27/footer/divider-line.svg"
+                        alt=""
+                        className={styles.dividerImg}
+                    />
+                </div>
+
+                <div className={styles.bottomRow}>
+                    <Link href="/privacy" className={styles.legalLink}>
+                        Privacy Policy
                     </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ))}
+                    <span className={styles.copyright}>
+                        © {new Date().getFullYear()} Anwesha, IIT Patna
+                    </span>
+                    <Link href="/terms" className={styles.legalLink}>
+                        Terms and conditions
+                    </Link>
+                </div>
+            </div>
+        </footer>
+    )
+}
 
-          <div className={styles.column}>
-            <h3>Reach us</h3>
-            <ul className={styles.contact}>
-              <li>
-                <MapPin size={18} aria-hidden="true" />
-                <span>
-                  Anwesha Office, IIT Patna,
-                  <br />
-                  Bihta, Patna - 801106
-                </span>
-              </li>
-              <li>
-                <Phone size={18} aria-hidden="true" />
-                <span>
-                  Technical: <a href="tel:+918789445978">+91 87894 45978</a>
-                  <br />
-                  Payments: <a href="tel:+918467989069">+91 84679 89069</a>
-                </span>
-              </li>
-              <li>
-                <Mail size={18} aria-hidden="true" />
-                <a href="mailto:anwesha@iitp.ac.in">anwesha@iitp.ac.in</a>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <p className={styles.note}>
-          Site not loading properly? Clear the site data or try an incognito window.
-        </p>
-
-        <div className={styles.bottom}>
-          <span>© {new Date().getFullYear()} Anwesha, IIT Patna</span>
-          <div className={styles.legal}>
-            <Link href="/privacy">Privacy Policy</Link>
-            <Link href="/terms">Terms &amp; Conditions</Link>
-          </div>
-        </div>
-      </div>
-    </footer>
-  );
-};
-
-export default Footer;
+export default Footer

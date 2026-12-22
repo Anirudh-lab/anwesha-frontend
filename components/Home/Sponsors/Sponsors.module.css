@@ -1,0 +1,151 @@
+.section {
+    position: relative;
+    scroll-margin-top: 70px;
+    width: 100%;
+    height: auto;
+    padding: clamp(28px, 2.8vw, 44px) 0;
+    background-color: #08080b;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    isolation: isolate;
+}
+
+.marqueeViewport {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    overflow: hidden;
+}
+
+.marqueeTrack {
+    display: flex;
+    align-items: center;
+    gap: clamp(18px, 1.9vw, 36px);
+    width: max-content;
+    padding-left: clamp(20px, 2vw, 40px);
+    animation: sponsorsScroll 34s linear infinite;
+}
+
+.section:hover .marqueeTrack {
+    animation-play-state: paused;
+}
+
+@keyframes sponsorsScroll {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+.logoCard {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(118px, 10vw, 191px);
+    height: clamp(118px, 10vw, 191px);
+    flex-shrink: 0;
+    padding: clamp(10px, 1vw, 16px);
+    background: #ffffff;
+    border-radius: 6px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.logoCard:hover {
+    transform: translateY(-4px) scale(1.03);
+    box-shadow: 0 14px 34px rgba(255, 255, 255, 0.16);
+}
+
+.logoImg {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+/* Left gradient scrim panel matching Figma I4032:104427;4032:91695 */
+.overlay {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    padding: clamp(12px, 1.5vw, 24px) clamp(96px, 16vw, 300px) clamp(12px, 1.5vw, 24px)
+        clamp(24px, 5vw, 96px);
+    background: linear-gradient(
+        90deg,
+        #1e1e20 0%,
+        #1e1e20 62%,
+        rgba(30, 30, 32, 0.92) 76%,
+        rgba(30, 30, 32, 0) 100%
+    );
+    pointer-events: none;
+}
+
+.textBlock {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(8px, 1vw, 18px);
+    color: #ffffff;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8);
+}
+
+.heading {
+    margin: 0;
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(26px, 3.2vw, 60px);
+    font-weight: 400;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+.subtitle {
+    margin: 0;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(12px, 1.55vw, 30px);
+    line-height: 1.2;
+    color: rgba(255, 255, 255, 0.92);
+    text-transform: uppercase;
+}
+
+@media (max-width: 900px) {
+    .section {
+        height: auto;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 24px 0 28px;
+        gap: 20px;
+    }
+
+    .overlay {
+        position: static;
+        order: -1;
+        padding: 0 20px;
+        background: transparent;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .heading {
+        white-space: normal;
+        font-size: clamp(26px, 6.8vw, 40px);
+    }
+
+    .subtitle {
+        font-size: clamp(12px, 3vw, 18px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .marqueeTrack {
+        animation: none;
+        flex-wrap: wrap;
+        justify-content: center;
+        width: 100%;
+    }
+}
