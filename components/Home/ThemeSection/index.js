@@ -9,10 +9,12 @@ const NARROW = '(max-width: 900px)'
 
 const STORY = [
     [
-        "From the hush of winter's wane, Anwesha blooms when all seemed finished. Rising from the abyss, broken threads come together, and what once fractured begins to heal. Where the dark once called us, we now move toward the light, dreaming of becoming again.",
+        'Meet',
+        { gold: 'Grimmy,' },
+        'a lone skeleton wandering the Abyss, where whispers of forgotten souls linger. In this realm of shadows and echoes, he unravels haunting secrets, braving eerie landscapes and unseen terrors. Join Grimmy as he dares to uncover the mysteries buried in the depths of the Abyss!',
     ],
     [
-        'Anwesha returns not as an ending, but as a rebirth — a quiet renewal, a sacred remembering, and a promise that even after everything, we rise again.',
+        'Join Grimmy on this fun adventure and let your imagination soar beyond the ordinary!',
     ],
 ]
 
