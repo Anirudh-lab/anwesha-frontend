@@ -8,16 +8,19 @@ import styles from './ThemeSection.module.css'
 /**
  * This Year's Theme section matching Figma Frame 239568 (4032:91660):
  * obsidian textured backdrop, DM Serif Display heading + Cinzel Decorative subtitle,
- * golden interlocking Mobius sculpture on the left, and Lisu Bosa body copy with
- * #deb25b gold highlight using the approved Anwesha '27 Palingenesis Reverie theme.
+ * continuously levitating & interactive 3D-tilting golden Mobius sculpture, and
+ * Lisu Bosa body copy with #deb25b gold highlight.
  */
 export default function ThemeSection() {
     const sectionRef = useRef(null)
+    const sculptureWrapRef = useRef(null)
     const reduceMotion = useReducedMotion()
 
     useEffect(() => {
         if (reduceMotion) return
         gsap.registerPlugin(ScrollTrigger)
+
+        let cleanupPointer = () => {}
 
         const ctx = gsap.context(() => {
             gsap.fromTo(
@@ -37,21 +40,67 @@ export default function ThemeSection() {
                 }
             )
 
-            // Subtle scroll-linked rotation/drift on the golden Mobius sculpture.
+            // Continuous slow 360° rotation on the golden Mobius sculpture
             gsap.to('[data-theme-sculpture]', {
-                rotation: 12,
-                y: -18,
+                rotation: 360,
+                duration: 34,
                 ease: 'none',
-                scrollTrigger: {
-                    trigger: sectionRef.current,
-                    start: 'top bottom',
-                    end: 'bottom top',
-                    scrub: true,
-                },
+                repeat: -1,
             })
+
+            // Continuous gentle levitation + breathing gold halo
+            gsap.to('[data-theme-float]', {
+                y: -14,
+                duration: 3.6,
+                repeat: -1,
+                yoyo: true,
+                ease: 'sine.inOut',
+            })
+
+            gsap.to('[data-theme-halo]', {
+                scale: 1.12,
+                opacity: 0.95,
+                duration: 3.6,
+                repeat: -1,
+                yoyo: true,
+                ease: 'sine.inOut',
+            })
+
+            // Interactive 3D tilt on desktop pointer hover
+            if (window.matchMedia('(pointer: fine)').matches && sculptureWrapRef.current) {
+                const el = sculptureWrapRef.current
+                const rotX = gsap.quickTo(el, 'rotateX', { duration: 0.5, ease: 'power2.out' })
+                const rotY = gsap.quickTo(el, 'rotateY', { duration: 0.5, ease: 'power2.out' })
+                const scaleTo = gsap.quickTo(el, 'scale', { duration: 0.45, ease: 'power2.out' })
+
+                const onMove = (e) => {
+                    const rect = el.getBoundingClientRect()
+                    const nx = (e.clientX - rect.left) / rect.width - 0.5
+                    const ny = (e.clientY - rect.top) / rect.height - 0.5
+                    rotY(nx * 20)
+                    rotX(ny * -20)
+                    scaleTo(1.04)
+                }
+
+                const onLeave = () => {
+                    rotX(0)
+                    rotY(0)
+                    scaleTo(1)
+                }
+
+                el.addEventListener('mousemove', onMove)
+                el.addEventListener('mouseleave', onLeave)
+                cleanupPointer = () => {
+                    el.removeEventListener('mousemove', onMove)
+                    el.removeEventListener('mouseleave', onLeave)
+                }
+            }
         }, sectionRef)
 
-        return () => ctx.revert()
+        return () => {
+            cleanupPointer()
+            ctx.revert()
+        }
     }, [reduceMotion])
 
     return (
@@ -79,13 +128,17 @@ export default function ThemeSection() {
 
                 <div className={styles.grid}>
                     <div className={styles.sculptureCol} data-theme-reveal>
-                        <div className={styles.goldHalo} aria-hidden="true" />
-                        <img
-                            data-theme-sculpture
-                            src="/home27/theme/mobius-gold.webp"
-                            alt="Golden interlocking Mobius sculpture representing Palingenesis Reverie"
-                            className={styles.sculpture}
-                        />
+                        <div className={styles.goldHalo} data-theme-halo aria-hidden="true" />
+                        <div ref={sculptureWrapRef} className={styles.sculptureTilt}>
+                            <div data-theme-float className={styles.sculptureFloat}>
+                                <img
+                                    data-theme-sculpture
+                                    src="/home27/theme/mobius-gold.webp"
+                                    alt="Golden interlocking Mobius sculpture representing Palingenesis Reverie"
+                                    className={styles.sculpture}
+                                />
+                            </div>
+                        </div>
                     </div>
 
                     <div className={styles.copyCol} data-theme-reveal>

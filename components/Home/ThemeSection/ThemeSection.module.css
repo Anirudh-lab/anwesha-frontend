@@ -70,6 +70,19 @@
     position: relative;
     display: grid;
     place-items: center;
+    perspective: 950px;
+}
+
+.sculptureTilt {
+    position: relative;
+    z-index: 1;
+    transform-style: preserve-3d;
+    will-change: transform;
+    cursor: grab;
+}
+
+.sculptureFloat {
+    will-change: transform;
 }
 
 .goldHalo {
