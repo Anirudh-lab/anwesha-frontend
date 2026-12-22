@@ -13,6 +13,13 @@ const host = process.env.NEXT_PUBLIC_HOST || '/api/backend'
 
 const COLLAGE_COLOR = '/home27/hero/festival-collage-color.webp'
 const COLLAGE_BASE = '/home27/hero/festival-collage-base.webp'
+// Clean backgrounds (no ribbon, girl or bird) and the cutouts that move over them.
+const LAYERS = {
+    colorSrc: '/home27/hero/bg-clean-color.webp',
+    baseSrc: '/home27/hero/bg-clean-base.webp',
+    birdSrc: '/home27/hero/layer-bird.webp',
+    dancerSrc: '/home27/hero/layer-dancer.webp',
+}
 const CAMERA = '/home27/hero/camera-cutout.webp'
 
 /**
@@ -86,10 +93,7 @@ export default function HeroSection() {
         const start = async () => {
             let scene = null
             try {
-                scene = await createHeroScene(canvasRef.current, {
-                    colorSrc: COLLAGE_COLOR,
-                    baseSrc: COLLAGE_BASE,
-                })
+                scene = await createHeroScene(canvasRef.current, LAYERS)
             } catch (err) {
                 console.error(err)
             }
