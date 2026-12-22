@@ -185,7 +185,6 @@ export default function HeroSection() {
                         },
                         '-=0.75'
                     )
-                    .fromTo('[data-hero-meta]', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 }, '-=0.3')
                     .fromTo(
                         '[data-hero-pill]',
                         { autoAlpha: 0 },
@@ -195,7 +194,6 @@ export default function HeroSection() {
 
                 const leaving = { trigger: section, start: 'top top+=70', end: 'bottom top+=70', scrub: true }
                 gsap.fromTo('[data-hero-dim]', { opacity: 0 }, { opacity: 0.92, ease: 'power1.in', scrollTrigger: leaving })
-                gsap.to('[data-hero-title]', { yPercent: 46, ease: 'none', scrollTrigger: { ...leaving } })
 
                 ScrollTrigger.create({
                     trigger: section,
@@ -282,15 +280,6 @@ export default function HeroSection() {
             {/* Living collage */}
             <canvas ref={canvasRef} className={styles.scene} aria-hidden="true" />
             <div className={styles.vignette} aria-hidden="true" />
-
-            {/* Date / location over the sun; theme title removed until Anwesha '27 theme is announced */}
-            <div className={styles.titleBox} aria-hidden="true">
-                <div className={styles.sunTitle} data-hero-title>
-                    <span className={styles.sunMeta} data-hero-meta>
-                        {dateRange ? `${dateRange} · IIT Patna` : 'IIT Patna'}
-                    </span>
-                </div>
-            </div>
 
             {/* Foreground lighting: warm pool behind the CTAs, shade under the camera */}
             <div className={styles.stagePool} aria-hidden="true" />

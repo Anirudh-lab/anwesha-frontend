@@ -17,25 +17,24 @@ const FILMSTRIP_IMAGES = [
 
 // Duplicate slides for seamless infinite horizontal filmstrip loop
 const LOOP_SLIDES = [...FILMSTRIP_IMAGES, ...FILMSTRIP_IMAGES]
-const negativeOf = (src) => src.replace('.webp', '-negative.webp')
 const LOOP_DURATION = 26
 const STEP = LOOP_DURATION / FILMSTRIP_IMAGES.length
 // Start many loops in, so stepping back never reaches the beginning of the tween.
 const LOOP_OFFSET = LOOP_DURATION * 1000
 
-/** One run of film. The strip is drawn twice: as negatives, and in colour inside the gate. */
-const Film = forwardRef(function Film({ developed, near }, ref) {
+/** Full-color continuous filmstrip with sprocket holes. */
+const Film = forwardRef(function Film({ near }, ref) {
     return (
-        <div ref={ref} className={`${styles.marqueeTrack} ${developed ? styles.developed : ''}`}>
+        <div ref={ref} className={`${styles.marqueeTrack} ${styles.developed}`}>
             {LOOP_SLIDES.map((data, idx) => (
                 <div
                     key={`${data.src}-${idx}`}
-                    aria-hidden={!developed || idx >= FILMSTRIP_IMAGES.length || undefined}
+                    aria-hidden={idx >= FILMSTRIP_IMAGES.length || undefined}
                     className={`${styles.frameCard} ${idx % 2 === 1 ? styles.frameWide : styles.frameStandard}`}
                 >
                     <img
-                        src={developed ? data.src : negativeOf(data.src)}
-                        alt={developed ? data.alt : ''}
+                        src={data.src}
+                        alt={idx < FILMSTRIP_IMAGES.length ? data.alt : ''}
                         className={styles.frameImg}
                         draggable={false}
                         loading={near ? 'eager' : 'lazy'}
@@ -47,8 +46,7 @@ const Film = forwardRef(function Film({ developed, near }, ref) {
 })
 
 /**
- * Anwesha Through the Lens, in the darkroom. Film runs past as red-lit negatives and each
- * frame develops into full colour while it crosses the lit gate in the middle.
+ * Anwesha Through the Lens. Full-color filmstrip sliding continuously.
  *
  * The strip slides by itself on every screen size. It rests while hovered, focused or off
  * screen, and the arrows and swipes step one frame.
@@ -57,7 +55,6 @@ const Film = forwardRef(function Film({ developed, near }, ref) {
 export default function GalleryFilmstrip() {
     const sectionRef = useRef(null)
     const trackRef = useRef(null)
-    const gateTrackRef = useRef(null)
     const loopTweenRef = useRef(null)
     const stepTargetRef = useRef(null)
     const pointerStartX = useRef(null)
@@ -83,8 +80,6 @@ export default function GalleryFilmstrip() {
         (dir) => {
             const tween = loopTweenRef.current
             if (!tween) return
-            // Each step is a new exposure: the gate brightens once and settles.
-            if (!reduceMotion) gsap.fromTo('[data-gallery-exposure]', { opacity: 0.4 }, { opacity: 0, duration: 0.7, ease: 'power2.out', overwrite: true })
             // Quick clicks add up instead of restarting from wherever the strip happens to be.
             const target = (stepTargetRef.current ?? tween.totalTime()) + dir * STEP
             if (reduceMotion) {
@@ -113,7 +108,7 @@ export default function GalleryFilmstrip() {
         let observer
 
         const ctx = gsap.context(() => {
-            const loop = gsap.to([trackRef.current, gateTrackRef.current], {
+            const loop = gsap.to(trackRef.current, {
                 xPercent: -50,
                 duration: LOOP_DURATION,
                 ease: 'none',
@@ -211,13 +206,6 @@ export default function GalleryFilmstrip() {
                 >
                     <div className={styles.marqueeViewport}>
                         <Film ref={trackRef} near={near} />
-                        <div className={styles.gate}>
-                            <div className={styles.gateFilm}>
-                                <Film ref={gateTrackRef} developed near={near} />
-                            </div>
-                            <span className={styles.exposure} data-gallery-exposure aria-hidden="true" />
-                        </div>
-                        <span className={styles.gateFrame} aria-hidden="true" />
                     </div>
                 </div>
             </div>
