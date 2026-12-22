@@ -2,34 +2,38 @@ import React from 'react'
 import Link from 'next/link'
 import { motion, useReducedMotion } from 'framer-motion'
 import { MapPin, ShieldCheck, Ticket, Users } from 'lucide-react'
-import { MarbleButton, SectionFrameMarks } from '../shared/HomePrimitives'
 import { formatINR } from '../../../lib/fest'
 import { useFestCatalog } from '../../../lib/useFestCatalog'
 import styles from './StayOnCampus.module.css'
 
-const HIGHLIGHTS = [
-    {
-        icon: Users,
-        title: 'Separate Men & Women Wings',
-        text: 'Dedicated hostel wings allotted by gender for comfort and privacy.',
-    },
+const FEATURES = [
     {
         icon: Ticket,
-        title: 'Booked With Fest Passes',
-        text: 'Pair your 3-day campus stay directly alongside your Anwesha pass.',
+        title: 'Book with your pass',
+        text: 'Or add it later if you already have one.',
+    },
+    {
+        icon: Users,
+        title: 'Separate hostels',
+        text: 'Allotted by the gender on your profile.',
     },
     {
         icon: ShieldCheck,
-        title: '24/7 Campus Security',
-        text: 'Round-the-clock IIT Patna security and on-ground hospitality desks.',
+        title: '24/7 security',
+        text: 'With a hospitality help desk on campus.',
     },
     {
         icon: MapPin,
-        title: 'Walking Distance to Venues',
-        text: 'Stay steps away from pronite grounds, stages, and workshops.',
+        title: 'Walk to every venue',
+        text: 'Stages, arenas and food courts are close.',
     },
 ]
 
+/**
+ * Stay on Campus section matching the Figma isometric dorms design:
+ * centered heading + subtitle, isometric Basic (shared hall) & Pro (two-bed)
+ * room illustration with callouts, Booking Opens Soon / Open pill, and 4-column bar.
+ */
 export default function StayOnCampus() {
     const reduceMotion = useReducedMotion()
     const { loading, stayOpen, stayStartingPrice } = useFestCatalog()
@@ -38,10 +42,10 @@ export default function StayOnCampus() {
         reduceMotion
             ? {}
             : {
-                  initial: { opacity: 0, y: 22 },
+                  initial: { opacity: 0, y: 20 },
                   whileInView: { opacity: 1, y: 0 },
                   viewport: { once: true, amount: 0.2 },
-                  transition: { duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] },
+                  transition: { duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] },
               }
 
     return (
@@ -50,96 +54,83 @@ export default function StayOnCampus() {
             className={styles.section}
             aria-labelledby="stay-heading"
         >
-            <img
-                src="/home27/common/obsidian-bg.webp"
-                alt=""
-                aria-hidden="true"
-                className={styles.bgTexture}
-            />
-            <div className={styles.ambientGlow} aria-hidden="true" />
-            <SectionFrameMarks />
+            <div className={styles.bgGlow} aria-hidden="true" />
 
             <div className={styles.inner}>
-                <motion.div className={styles.header} {...reveal(0)}>
-                    <span className={styles.statusPill}>
-                        <span
-                            className={`${styles.statusDot} ${
-                                stayOpen ? styles.statusDotLive : ''
-                            }`}
-                            aria-hidden="true"
-                        />
-                        {loading
-                            ? 'Checking Stay Availability'
-                            : stayOpen
-                            ? `Booking Open${
-                                  stayStartingPrice !== null
-                                      ? ` · From ${formatINR(stayStartingPrice)}`
-                                      : ''
-                              }`
-                            : 'Opens Soon'}
-                    </span>
-
+                <motion.header className={styles.header} {...reveal(0)}>
                     <h2 id="stay-heading" className={styles.heading}>
                         STAY ON CAMPUS
                     </h2>
                     <p className={styles.subtitle}>
-                        Three Days Inside IIT Patna
+                        SLEEP WHERE THE FEST HAPPENS, ALL 3 DAYS
                     </p>
-                </motion.div>
+                </motion.header>
 
-                {/* Editorial tier comparison without generic boxed cards */}
-                <motion.div className={styles.tiersRow} {...reveal(0.08)}>
-                    <div className={styles.tierCol}>
-                        <span className={styles.tierEyebrow}>Tier 01 · Essential</span>
-                        <h3 className={styles.tierTitle}>Basic Stay</h3>
+                {/* Isometric dorms stage with Basic & Pro callouts */}
+                <motion.div className={styles.stage} {...reveal(0.08)}>
+                    <div className={styles.proCallout}>
+                        <h3 className={styles.tierTitle}>Pro stay</h3>
                         <p className={styles.tierDesc}>
-                            All-3-days on-campus hostel accommodation designed for
-                            participants seeking convenient, budget-friendly rest right
-                            inside the IIT Patna campus.
+                            A two-bed room, separate for men and women.
                         </p>
                     </div>
 
-                    <div className={styles.tierDivider} aria-hidden="true" />
+                    <div className={styles.artWrap}>
+                        <img
+                            src="/home27/stay/dorms-isometric.jpg"
+                            alt="Isometric view of Basic shared hall and Pro two-bed campus dormitories"
+                            className={styles.artImg}
+                            loading="lazy"
+                        />
+                    </div>
 
-                    <div className={styles.tierCol}>
-                        <span className={styles.tierEyebrow}>Tier 02 · Elevated</span>
-                        <h3 className={styles.tierTitle}>Pro Stay</h3>
-                        <p className={styles.tierDesc}>
-                            Upgraded 3-day residential comfort with enhanced campus
-                            hostel amenities, priority check-in support, and seamless
-                            access across all festival days.
-                        </p>
+                    <div className={styles.bottomStageRow}>
+                        <div className={styles.basicCallout}>
+                            <h3 className={styles.tierTitle}>Basic stay</h3>
+                            <p className={styles.tierDesc}>
+                                A bed in a big shared hall. Separate halls for men and
+                                women.
+                            </p>
+                        </div>
+
+                        <div className={styles.ctaWrap}>
+                            {loading ? (
+                                <span className={styles.statusBtn} aria-live="polite">
+                                    CHECKING AVAILABILITY
+                                </span>
+                            ) : stayOpen ? (
+                                <Link href="/anweshapass#stay" className={styles.liveBtn}>
+                                    BOOK WITH YOUR PASS
+                                    {stayStartingPrice !== null
+                                        ? ` · FROM ${formatINR(stayStartingPrice)}`
+                                        : ''}
+                                </Link>
+                            ) : (
+                                <Link href="/accommodation" className={styles.statusBtn}>
+                                    BOOKING OPENS SOON
+                                </Link>
+                            )}
+                        </div>
                     </div>
                 </motion.div>
 
-                <hr className={styles.goldRule} />
-
-                {/* Four-column editorial highlights */}
-                <motion.ul className={styles.highlightsGrid} {...reveal(0.14)}>
-                    {HIGHLIGHTS.map((item) => {
+                {/* Bottom 4-column feature strip */}
+                <motion.ul className={styles.featuresGrid} {...reveal(0.16)}>
+                    {FEATURES.map((item) => {
                         const Icon = item.icon
                         return (
-                            <li key={item.title} className={styles.highlightItem}>
-                                <span className={styles.highlightIcon} aria-hidden="true">
-                                    <Icon size={18} strokeWidth={1.8} />
+                            <li key={item.title} className={styles.featureItem}>
+                                <span className={styles.featureIcon} aria-hidden="true">
+                                    <Icon size={17} strokeWidth={1.8} />
                                 </span>
                                 <div>
-                                    <h4 className={styles.highlightTitle}>{item.title}</h4>
-                                    <p className={styles.highlightText}>{item.text}</p>
+                                    <h4 className={styles.featureTitle}>{item.title}</h4>
+                                    <p className={styles.featureText}>{item.text}</p>
                                 </div>
                             </li>
                         )
                     })}
                 </motion.ul>
-
-                <motion.div className={styles.actions} {...reveal(0.2)}>
-                    <MarbleButton href="/accommodation">
-                        EXPLORE STAYS
-                    </MarbleButton>
-                    <Link href="/anweshapass#stay" className={styles.secondaryLink}>
-                        Book with Fest Pass
-                    </Link>
-                </motion.div>
             </div>
         </section>
     )
