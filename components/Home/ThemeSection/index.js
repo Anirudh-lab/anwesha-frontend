@@ -134,12 +134,15 @@ export default function ThemeSection() {
 
             tl.fromTo(ring, { progress: 0, scale: narrow ? 0.95 : 0.98 }, { progress: 1, duration: 0.42, ease: 'power1.inOut' }, 0.13)
                 .fromTo(ring, { spin: -1.6 }, { spin: 1.6, duration: 1 }, 0)
+                .fromTo('[data-theme-title="a"]', { xPercent: -14 }, { xPercent: 0, duration: 0.42, ease: 'power2.out' }, 0)
+                .fromTo('[data-theme-title="b"]', { xPercent: 14 }, { xPercent: 0, duration: 0.42, ease: 'power2.out' }, 0)
                 .fromTo('[data-theme-heading]', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.14, ease: 'power2.out' }, 0)
                 .fromTo('[data-theme-subtitle]', { y: 10, opacity: 0, letterSpacing: '0.22em' }, { y: 0, opacity: 1, letterSpacing: '0.08em', duration: 0.18, ease: 'power2.out' }, 0.04)
                 .fromTo('[data-theme-halo]', { opacity: 0.15, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.5 }, 0.05)
                 // Step aside for the words
                 .to(ring, { x: narrow ? 0 : -0.46, y: narrow ? 0.34 : 0, scale: narrow ? 0.66 : 0.92, duration: 0.13, ease: 'power2.inOut' }, 0.54)
                 .to('[data-theme-halo]', { xPercent: narrow ? 0 : -46, yPercent: narrow ? -34 : 0, duration: 0.13, ease: 'power2.inOut' }, 0.54)
+                .to('[data-theme-title]', { opacity: 0, duration: 0.09 }, 0.53)
 
             if (narrow) {
                 // One verse at a time: both together would not fit a phone.
@@ -179,6 +182,11 @@ export default function ThemeSection() {
                         MUNDANE &Agrave; MERVEILLE
                     </p>
                 </div>
+
+                <p className={styles.title} aria-hidden="true">
+                    <span data-theme-title="a">MUNDANE</span>{' '}
+                    <span data-theme-title="b">&Agrave; MERVEILLE</span>
+                </p>
 
                 <div className={styles.halo} data-theme-halo aria-hidden="true" />
                 <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
