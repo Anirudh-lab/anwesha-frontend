@@ -3,7 +3,8 @@
     scroll-margin-top: 70px;
     width: 100%;
     min-height: clamp(640px, 54vw, 1040px);
-    background: #05040a;
+    background:
+        radial-gradient(ellipse 88% 72% at 50% 34%, #11224d 0%, #09132e 48%, #040713 100%);
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -34,14 +35,13 @@
     position: absolute;
     inset: 0;
     z-index: 0;
-    opacity: 0.22;
+    opacity: 0.36;
     pointer-events: none;
-    background-image:
-        radial-gradient(rgba(255, 255, 255, 0.16) 0.7px, transparent 0.7px),
-        radial-gradient(rgba(0, 0, 0, 0.45) 0.9px, transparent 0.9px);
-    background-size: 6px 6px, 9px 9px;
-    background-position: 0 0, 3px 4px;
-    mix-blend-mode: overlay;
+    background:
+        url('/home27/common/obsidian-bg.webp') center / cover no-repeat,
+        radial-gradient(rgba(255, 255, 255, 0.16) 0.7px, transparent 0.7px);
+    background-size: cover, 6px 6px;
+    mix-blend-mode: soft-light;
 }
 
 /* Five overhead spotlights matching Figma 4017:38584 */
@@ -107,17 +107,17 @@
 
 .spotlightCenter .lampLens {
     width: clamp(92px, 12.5vw, 236px);
-    background: radial-gradient(ellipse, #ffffff 0%, #ffeccb 50%, rgba(255, 190, 104, 0.48) 76%, transparent 100%);
-    box-shadow: 0 0 70px 24px rgba(255, 196, 120, 0.62);
+    background: radial-gradient(ellipse, #ffffff 0%, #ffd8e4 46%, rgba(255, 104, 140, 0.56) 76%, transparent 100%);
+    box-shadow: 0 0 80px 28px rgba(255, 108, 144, 0.58);
 }
 
 .spotlightCenter .lampCone {
     width: 225%;
     background: linear-gradient(
         180deg,
-        rgba(255, 240, 214, 0.8) 0%,
-        rgba(255, 205, 140, 0.32) 34%,
-        rgba(255, 180, 100, 0.08) 72%,
+        rgba(255, 245, 248, 0.84) 0%,
+        rgba(255, 132, 162, 0.38) 36%,
+        rgba(220, 74, 124, 0.14) 72%,
         transparent 100%
     );
 }
@@ -517,9 +517,9 @@
     top: calc(50% + clamp(230px, 22vw, 396px) * 0.55);
     height: 90vh;
     background:
-        radial-gradient(ellipse 34% 100px at 50% 0, rgba(255, 220, 160, 0.3), transparent),
-        linear-gradient(180deg, rgba(16, 13, 22, 0.72) 0%, #06050a 46%);
-    border-top: 1px solid rgba(255, 226, 180, 0.28);
+        radial-gradient(ellipse 40% 110px at 50% 0, rgba(255, 178, 202, 0.26), transparent),
+        linear-gradient(180deg, rgba(164, 182, 216, 0.28) 0%, rgba(44, 56, 88, 0.46) 24%, #060812 72%);
+    border-top: 1px solid rgba(214, 228, 255, 0.34);
 }
 
 @media (max-width: 1024px) {

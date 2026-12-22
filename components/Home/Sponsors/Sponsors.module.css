@@ -5,6 +5,11 @@
     height: auto;
     padding: clamp(44px, 4.8vw, 84px) 0;
     background-color: #08080b;
+    background-image:
+        linear-gradient(180deg, rgba(8, 8, 11, 0.88) 0%, rgba(8, 8, 11, 0.76) 50%, rgba(8, 8, 11, 0.92) 100%),
+        url('/home27/common/obsidian-bg.webp');
+    background-size: cover;
+    background-position: center;
     overflow: hidden;
     display: flex;
     flex-direction: row;
