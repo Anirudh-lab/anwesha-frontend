@@ -10,6 +10,20 @@ import styles from './HeroSection.module.css'
 
 const host = process.env.NEXT_PUBLIC_HOST || '/api/backend'
 
+// Subtle floating festival light motes for cinematic stage atmosphere
+const HERO_MOTES = [
+    { left: '12%', top: '72%', size: 4, tone: 'gold', dur: 5.2, delay: 0.1 },
+    { left: '21%', top: '34%', size: 3, tone: 'rose', dur: 6.4, delay: 0.6 },
+    { left: '29%', top: '78%', size: 5, tone: 'gold', dur: 5.8, delay: 1.1 },
+    { left: '38%', top: '24%', size: 3, tone: 'gold', dur: 4.9, delay: 0.4 },
+    { left: '47%', top: '66%', size: 4, tone: 'rose', dur: 6.1, delay: 1.4 },
+    { left: '56%', top: '30%', size: 4, tone: 'gold', dur: 5.5, delay: 0.3 },
+    { left: '64%', top: '74%', size: 3, tone: 'rose', dur: 6.8, delay: 0.9 },
+    { left: '72%', top: '42%', size: 5, tone: 'gold', dur: 5.3, delay: 1.6 },
+    { left: '81%', top: '68%', size: 3, tone: 'gold', dur: 6.0, delay: 0.5 },
+    { left: '88%', top: '28%', size: 4, tone: 'rose', dur: 5.7, delay: 1.2 },
+]
+
 /**
  * Hero section matching Figma Frame 239569 (3782:875):
  * monochrome-to-color festival collage, camera cutout parallax,
@@ -91,7 +105,7 @@ export default function HeroSection() {
                     '-=0.5'
                 )
 
-            // Subtle ambient breathing on hero spotlight glow and camera cutout
+            // Subtle ambient breathing on hero spotlight glow, camera cutout, and light motes
             gsap.to('[data-hero-glow]', {
                 opacity: 0.92,
                 scale: 1.04,
@@ -108,6 +122,23 @@ export default function HeroSection() {
                 yoyo: true,
                 ease: 'sine.inOut',
                 delay: 0.9,
+            })
+
+            gsap.utils.toArray('[data-hero-mote]').forEach((mote, i) => {
+                const cfg = HERO_MOTES[i] || { dur: 5.5, delay: 0 }
+                gsap.fromTo(
+                    mote,
+                    { y: 12, opacity: 0.15 },
+                    {
+                        y: -26,
+                        opacity: 0.78,
+                        duration: cfg.dur,
+                        delay: cfg.delay,
+                        repeat: -1,
+                        yoyo: true,
+                        ease: 'sine.inOut',
+                    }
+                )
             })
 
             // Upward scale/drift avoids pulling the top edge down beneath the fixed navbar.
@@ -222,8 +253,25 @@ export default function HeroSection() {
                 </div>
             </div>
 
-            {/* Subtle warm festival ambient glow + top/bottom vignette */}
+            {/* Subtle warm festival ambient glow + drifting motes + vignette */}
             <div className={styles.ambientGlow} data-hero-glow aria-hidden="true" />
+            <div className={styles.motesLayer} aria-hidden="true">
+                {HERO_MOTES.map((mote, idx) => (
+                    <span
+                        key={idx}
+                        data-hero-mote
+                        className={`${styles.mote} ${
+                            mote.tone === 'rose' ? styles.moteRose : styles.moteGold
+                        }`}
+                        style={{
+                            left: mote.left,
+                            top: mote.top,
+                            width: `${mote.size}px`,
+                            height: `${mote.size}px`,
+                        }}
+                    />
+                ))}
+            </div>
             <div className={styles.vignette} aria-hidden="true" />
 
             {/* Decorative vintage camera cutout from Figma bottom-left */}

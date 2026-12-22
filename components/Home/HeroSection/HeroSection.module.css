@@ -80,6 +80,30 @@
     will-change: transform, opacity;
 }
 
+.motesLayer {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.mote {
+    position: absolute;
+    border-radius: 9999px;
+    will-change: transform, opacity;
+}
+
+.moteGold {
+    background: radial-gradient(circle, #f6dc9c 0%, rgba(222, 178, 91, 0) 72%);
+    box-shadow: 0 0 12px rgba(222, 178, 91, 0.65);
+}
+
+.moteRose {
+    background: radial-gradient(circle, #ffc2d4 0%, rgba(255, 114, 146, 0) 72%);
+    box-shadow: 0 0 12px rgba(255, 114, 146, 0.55);
+}
+
 .vignette {
     position: absolute;
     inset: 0;
