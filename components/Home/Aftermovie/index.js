@@ -24,33 +24,33 @@ export default function AftermovieSection() {
         gsap.registerPlugin(ScrollTrigger)
 
         const ctx = gsap.context(() => {
-            gsap.fromTo(
+            gsap.from(
                 '[data-after-reveal]',
-                { y: 30, opacity: 0 },
                 {
-                    y: 0,
-                    opacity: 1,
+                    y: 30,
+                    opacity: 0,
                     duration: 0.9,
                     stagger: 0.12,
                     ease: 'power3.out',
+                    immediateRender: false,
                     scrollTrigger: {
                         trigger: sectionRef.current,
-                        start: 'top 76%',
+                        start: 'top 92%',
                         once: true,
                     },
                 }
             )
-            gsap.fromTo(
+            gsap.from(
                 '[data-after-wave]',
-                { opacity: 0, x: -24 },
                 {
-                    opacity: 1,
-                    x: 0,
+                    opacity: 0,
+                    x: -24,
                     duration: 1.1,
                     ease: 'power2.out',
+                    immediateRender: false,
                     scrollTrigger: {
                         trigger: sectionRef.current,
-                        start: 'top 74%',
+                        start: 'top 92%',
                         once: true,
                     },
                 }
