@@ -235,15 +235,15 @@
 }
 
 .hall .callout {
-    left: 0;
+    left: 14%;
     bottom: 0;
     max-width: 300px;
 }
 
 .room .callout {
-    right: 0;
-    top: 0;
-    max-width: 250px;
+    left: 54%;
+    bottom: 0;
+    max-width: 300px;
 }
 
 .tierTitle {
