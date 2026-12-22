@@ -6,28 +6,24 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/dist/ScrollTrigger'
 import { ChevronDown, LogOut, Ticket, User, UserPlus } from 'lucide-react'
 import { AuthContext } from '../../authContext'
+import { createHeroScene } from './heroScene'
 import styles from './HeroSection.module.css'
 
 const host = process.env.NEXT_PUBLIC_HOST || '/api/backend'
 
-// Subtle floating festival light motes for cinematic stage atmosphere
-const HERO_MOTES = [
-    { left: '12%', top: '72%', size: 4, tone: 'gold', dur: 5.2, delay: 0.1 },
-    { left: '21%', top: '34%', size: 3, tone: 'rose', dur: 6.4, delay: 0.6 },
-    { left: '29%', top: '78%', size: 5, tone: 'gold', dur: 5.8, delay: 1.1 },
-    { left: '38%', top: '24%', size: 3, tone: 'gold', dur: 4.9, delay: 0.4 },
-    { left: '47%', top: '66%', size: 4, tone: 'rose', dur: 6.1, delay: 1.4 },
-    { left: '56%', top: '30%', size: 4, tone: 'gold', dur: 5.5, delay: 0.3 },
-    { left: '64%', top: '74%', size: 3, tone: 'rose', dur: 6.8, delay: 0.9 },
-    { left: '72%', top: '42%', size: 5, tone: 'gold', dur: 5.3, delay: 1.6 },
-    { left: '81%', top: '68%', size: 3, tone: 'gold', dur: 6.0, delay: 0.5 },
-    { left: '88%', top: '28%', size: 4, tone: 'rose', dur: 5.7, delay: 1.2 },
-]
+const COLLAGE_COLOR = '/home27/hero/festival-collage-color.webp'
+const COLLAGE_BASE = '/home27/hero/festival-collage-base.webp'
+const CAMERA = '/home27/hero/camera-cutout.webp'
 
 /**
- * Hero section matching Figma Frame 239569 (3782:875):
- * monochrome-to-color festival collage, camera cutout parallax,
- * top-right account dropdown pill, and stacked Jaro CTA buttons.
+ * Anwesha 2027 hero, "Palingenesis": a grey world is photographed back into colour.
+ *
+ * The camera fires, its flash floods the collage with colour, the colour dries back to the
+ * Figma composition, then a spark runs down the thread and wakes the origami bird, which
+ * flies and paints as it goes. Visitors paint too: move, tap, or press the camera.
+ *
+ * The plain <img> collage underneath stays as the fallback for reduced motion, missing
+ * WebGL2 and image errors, so the hero never depends on the scene to look right.
  */
 export default function HeroSection() {
     const router = useRouter()
@@ -37,7 +33,11 @@ export default function HeroSection() {
     const reduceMotion = useReducedMotion()
 
     const sectionRef = useRef(null)
+    const canvasRef = useRef(null)
+    const cameraRef = useRef(null)
     const menuRef = useRef(null)
+    const sceneRef = useRef(null)
+    const [live, setLive] = useState(false)
     const [menuOpen, setMenuOpen] = useState(false)
     const [loggingOut, setLoggingOut] = useState(false)
 
@@ -60,149 +60,152 @@ export default function HeroSection() {
         }
     }, [menuOpen])
 
-    // Cinematic GSAP entrance timeline, subtle scroll parallax, and gentle desktop pointer depth.
+    // Where the flash comes from: the camera lens, or the stage when the camera is hidden.
+    const lensPoint = () => {
+        const cam = cameraRef.current?.getBoundingClientRect()
+        const box = sectionRef.current.getBoundingClientRect()
+        if (cam?.width) {
+            return [cam.left - box.left + cam.width * 0.79, cam.top - box.top + cam.height * 0.63]
+        }
+        return sceneRef.current.stagePoint()
+    }
+
+    // The scene, its input, and the entrance. GSAP's ticker drives both, so they share a clock.
     useEffect(() => {
         if (reduceMotion) return
         gsap.registerPlugin(ScrollTrigger)
 
-        let cleanupPointer = () => {}
+        const section = sectionRef.current
+        const cleanups = []
+        let cancelled = false
+        const listen = (target, type, fn) => {
+            target.addEventListener(type, fn, { passive: true })
+            cleanups.push(() => target.removeEventListener(type, fn))
+        }
 
-        const ctx = gsap.context(() => {
-            const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
-            tl.fromTo(
-                '[data-hero-base]',
-                { opacity: 0.15 },
-                { opacity: 0.56, duration: 0.85 }
-            )
-                .fromTo(
-                    '[data-hero-color]',
-                    { opacity: 0, scale: 1.07 },
-                    { opacity: 1, scale: 1, duration: 1.15 },
-                    '-=0.65'
-                )
-                .fromTo(
-                    '[data-hero-glow]',
-                    { opacity: 0 },
-                    { opacity: 0.72, duration: 1.0 },
-                    '-=0.9'
-                )
-                .fromTo(
-                    '[data-hero-camera]',
-                    { y: 36, rotation: -3, opacity: 0 },
-                    { y: 0, rotation: 0, opacity: 1, duration: 0.85 },
-                    '-=0.75'
-                )
-                .fromTo(
-                    '[data-hero-pill]',
-                    { y: -12, opacity: 0 },
-                    { y: 0, opacity: 1, duration: 0.55 },
-                    '-=0.65'
-                )
-                .fromTo(
-                    '[data-hero-cta]',
-                    { y: 22, scale: 0.97, opacity: 0 },
-                    { y: 0, scale: 1, opacity: 1, duration: 0.6, stagger: 0.12 },
-                    '-=0.5'
-                )
-
-            // Subtle ambient breathing on hero spotlight glow, camera cutout, and light motes
-            gsap.to('[data-hero-glow]', {
-                opacity: 0.92,
-                scale: 1.04,
-                duration: 4.2,
-                repeat: -1,
-                yoyo: true,
-                ease: 'sine.inOut',
-            })
-
-            gsap.to('[data-hero-camera]', {
-                y: -6,
-                duration: 3.4,
-                repeat: -1,
-                yoyo: true,
-                ease: 'sine.inOut',
-                delay: 0.9,
-            })
-
-            gsap.utils.toArray('[data-hero-mote]').forEach((mote, i) => {
-                const cfg = HERO_MOTES[i] || { dur: 5.5, delay: 0 }
-                gsap.fromTo(
-                    mote,
-                    { y: 12, opacity: 0.15 },
-                    {
-                        y: -26,
-                        opacity: 0.78,
-                        duration: cfg.dur,
-                        delay: cfg.delay,
-                        repeat: -1,
-                        yoyo: true,
-                        ease: 'sine.inOut',
-                    }
-                )
-            })
-
-            // Upward scale/drift avoids pulling the top edge down beneath the fixed navbar.
-            gsap.to('[data-hero-parallax="collage"]', {
-                scale: 1.06,
-                yPercent: -4,
-                transformOrigin: 'center top',
-                ease: 'none',
-                scrollTrigger: {
-                    trigger: sectionRef.current,
-                    start: 'top top',
-                    end: 'bottom top',
-                    scrub: true,
-                },
-            })
-
-            gsap.to('[data-hero-camera]', {
-                yPercent: -16,
-                ease: 'none',
-                scrollTrigger: {
-                    trigger: sectionRef.current,
-                    start: 'top top',
-                    end: 'bottom top',
-                    scrub: true,
-                },
-            })
-
-            // Gentle pointer-driven parallax on desktop (skipped on touch devices)
-            if (window.matchMedia('(pointer: fine)').matches && sectionRef.current) {
-                const colorX = gsap.quickTo('[data-hero-color]', 'x', { duration: 0.6, ease: 'power2.out' })
-                const colorY = gsap.quickTo('[data-hero-color]', 'y', { duration: 0.6, ease: 'power2.out' })
-                const camX = gsap.quickTo('[data-hero-camera]', 'x', { duration: 0.65, ease: 'power2.out' })
-
-                const onMove = (e) => {
-                    const rect = sectionRef.current?.getBoundingClientRect()
-                    if (!rect) return
-                    const nx = (e.clientX - rect.left) / rect.width - 0.5
-                    const ny = (e.clientY - rect.top) / rect.height - 0.5
-                    colorX(nx * 10)
-                    colorY(ny * 8)
-                    camX(nx * -16)
-                }
-
-                const onLeave = () => {
-                    colorX(0)
-                    colorY(0)
-                    camX(0)
-                }
-
-                const el = sectionRef.current
-                el.addEventListener('mousemove', onMove)
-                el.addEventListener('mouseleave', onLeave)
-                cleanupPointer = () => {
-                    el.removeEventListener('mousemove', onMove)
-                    el.removeEventListener('mouseleave', onLeave)
-                }
+        const start = async () => {
+            let scene = null
+            try {
+                scene = await createHeroScene(canvasRef.current, {
+                    colorSrc: COLLAGE_COLOR,
+                    baseSrc: COLLAGE_BASE,
+                })
+            } catch (err) {
+                console.error(err)
             }
-        }, sectionRef)
+            if (!scene) return // The static collage is already on screen.
+            if (cancelled) {
+                scene.destroy()
+                return
+            }
+            sceneRef.current = scene
+            cleanups.push(() => {
+                scene.destroy()
+                sceneRef.current = null
+            })
+            scene.onLost = () => setLive(false)
+            setLive(true)
+
+            // Only draw while the hero is on screen.
+            let visible = true
+            const io = new IntersectionObserver(([entry]) => {
+                visible = entry.isIntersecting
+            })
+            io.observe(section)
+            const tick = (_, deltaMs) => {
+                if (visible) scene.tick(deltaMs / 1000)
+            }
+            gsap.ticker.add(tick)
+            cleanups.push(() => {
+                io.disconnect()
+                gsap.ticker.remove(tick)
+            })
+
+            const at = (e) => {
+                const r = section.getBoundingClientRect()
+                return [e.clientX - r.left, e.clientY - r.top]
+            }
+            listen(section, 'pointermove', (e) => scene.pointer(...at(e)))
+            listen(section, 'pointerleave', () => scene.pointerEnd())
+            listen(section, 'pointercancel', () => scene.pointerEnd())
+            listen(section, 'pointerup', (e) => {
+                if (e.pointerType !== 'mouse') scene.pointerEnd()
+            })
+            listen(section, 'click', (e) => {
+                if (!e.target.closest('a, button, [role="menu"]')) scene.splash(...at(e))
+            })
+
+            const ctx = gsap.context(() => {
+                // Entrance: wind the camera, fire, and let the flash reveal the controls.
+                gsap.timeline()
+                    .fromTo(
+                        '[data-hero-camera]',
+                        { yPercent: 60, rotation: -9, autoAlpha: 0 },
+                        { yPercent: 0, rotation: 0, autoAlpha: 1, duration: 0.7, ease: 'back.out(1.5)' }
+                    )
+                    .to('[data-hero-camera]', { scale: 0.95, duration: 0.14, ease: 'power2.in' })
+                    .add(() => scene.flash(...lensPoint(), { first: true }))
+                    .to('[data-hero-camera]', { scale: 1.07, rotation: -3, duration: 0.09, ease: 'power3.out' })
+                    .to('[data-hero-camera]', { scale: 1, rotation: 0, duration: 0.9, ease: 'elastic.out(1, 0.45)' })
+                    .fromTo(
+                        '[data-hero-cta]',
+                        { clipPath: 'inset(0% 50% 0% 50% round 18px)', autoAlpha: 0 },
+                        {
+                            clipPath: 'inset(0% 0% 0% 0% round 18px)',
+                            autoAlpha: 1,
+                            duration: 0.75,
+                            ease: 'expo.out',
+                            stagger: 0.13,
+                            clearProps: 'clipPath',
+                        },
+                        '-=0.75'
+                    )
+                    .fromTo(
+                        '[data-hero-pill]',
+                        { autoAlpha: 0 },
+                        { autoAlpha: 1, duration: 0.5 },
+                        '<0.2'
+                    )
+
+                ScrollTrigger.create({
+                    trigger: section,
+                    start: 'top top+=70',
+                    end: 'bottom top+=70',
+                    onUpdate: (self) => scene.setScroll(self.progress),
+                    onRefresh: (self) => scene.setScroll(self.progress),
+                })
+            }, sectionRef)
+            cleanups.push(() => ctx.revert())
+        }
+        start()
 
         return () => {
-            cleanupPointer()
-            ctx.revert()
+            cancelled = true
+            setLive(false)
+            // Newest first: animations stop before the scene they drive is destroyed.
+            cleanups.reverse().forEach((fn) => fn())
         }
     }, [reduceMotion])
+
+    const takePhoto = () => {
+        const scene = sceneRef.current
+        if (!scene) return
+        scene.flash(...lensPoint())
+        gsap.timeline({ overwrite: 'auto' })
+            .to(cameraRef.current, { scale: 1.07, rotation: -3, duration: 0.08, ease: 'power3.out' })
+            .to(cameraRef.current, { scale: 1, rotation: 0, duration: 0.9, ease: 'elastic.out(1, 0.45)' })
+    }
+
+    // Hovering or focusing a CTA turns the stage up; the film fill grows from the pointer.
+    const excite = (e) => {
+        sceneRef.current?.setEnergy(1)
+        if (e.type !== 'pointerenter') return
+        const r = e.currentTarget.getBoundingClientRect()
+        e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`)
+        e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`)
+    }
+    const calm = () => sceneRef.current?.setEnergy(0)
+    const ctaEvents = { onPointerEnter: excite, onPointerLeave: calm, onFocus: excite, onBlur: calm }
 
     const handleLogout = () => {
         if (loggingOut) return
@@ -228,60 +231,40 @@ export default function HeroSection() {
     }
 
     return (
-        <section ref={sectionRef} className={styles.hero} aria-label="Anwesha 2027 Hero">
+        <section
+            ref={sectionRef}
+            className={`${styles.hero} ${live ? styles.live : ''}`}
+            aria-label="Anwesha 2027 Hero"
+        >
             {/* Hidden semantic title for accessibility and SEO */}
             <h1 className={styles.srOnly}>
                 Anwesha 2027 — Palingenesis Reverie, Annual Socio-Cultural Festival of IIT Patna
             </h1>
 
-            {/* Layered monochrome base + masked full-color festival collage */}
-            <div className={styles.collageWrap} data-hero-parallax="collage" aria-hidden="true">
-                <img
-                    src="/home27/hero/festival-collage-base.webp"
-                    alt=""
-                    data-hero-base
-                    className={styles.collageBase}
-                    loading="eager"
-                />
-                <div className={styles.collageColorMask} data-hero-color>
-                    <img
-                        src="/home27/hero/festival-collage-color.webp"
-                        alt=""
-                        className={styles.collageColor}
-                        loading="eager"
-                    />
+            {/* Static collage: first paint, and the fallback when the scene cannot run */}
+            <div className={styles.collageWrap} aria-hidden="true">
+                <img src={COLLAGE_BASE} alt="" className={styles.collageBase} loading="eager" />
+                <div className={styles.collageColorMask}>
+                    <img src={COLLAGE_COLOR} alt="" className={styles.collageColor} loading="eager" />
                 </div>
             </div>
 
-            {/* Subtle warm festival ambient glow + drifting motes + vignette */}
-            <div className={styles.ambientGlow} data-hero-glow aria-hidden="true" />
-            <div className={styles.motesLayer} aria-hidden="true">
-                {HERO_MOTES.map((mote, idx) => (
-                    <span
-                        key={idx}
-                        data-hero-mote
-                        className={`${styles.mote} ${
-                            mote.tone === 'rose' ? styles.moteRose : styles.moteGold
-                        }`}
-                        style={{
-                            left: mote.left,
-                            top: mote.top,
-                            width: `${mote.size}px`,
-                            height: `${mote.size}px`,
-                        }}
-                    />
-                ))}
-            </div>
+            {/* Living collage */}
+            <canvas ref={canvasRef} className={styles.scene} aria-hidden="true" />
             <div className={styles.vignette} aria-hidden="true" />
 
-            {/* Decorative vintage camera cutout from Figma bottom-left */}
-            <div className={styles.cameraWrap} data-hero-camera aria-hidden="true">
-                <img
-                    src="/home27/hero/camera-cutout.webp"
-                    alt=""
-                    className={styles.cameraImg}
-                />
-            </div>
+            {/* The camera is a real button: press it to flood the artwork with colour */}
+            <button
+                type="button"
+                ref={cameraRef}
+                className={styles.cameraWrap}
+                data-hero-camera
+                onClick={takePhoto}
+                aria-label="Fire the camera flash and fill the artwork with colour"
+                disabled={!live}
+            >
+                <img src={CAMERA} alt="" className={styles.cameraImg} draggable={false} />
+            </button>
 
             {/* Top-right floating profile pill matching Group 48095874 */}
             <div className={styles.profileControl} data-hero-pill ref={menuRef}>
@@ -399,21 +382,11 @@ export default function HeroSection() {
 
             {/* Stacked centered hero CTAs using Next.js Link for instant prefetching */}
             <div className={styles.ctaStack}>
-                <Link
-                    href="/userRegister"
-                    prefetch
-                    data-hero-cta
-                    className={styles.ctaButton}
-                >
-                    REGISTER
+                <Link href="/userRegister" prefetch data-hero-cta className={styles.ctaButton} {...ctaEvents}>
+                    <span className={styles.ctaLabel}>REGISTER</span>
                 </Link>
-                <Link
-                    href="/anweshapass"
-                    prefetch
-                    data-hero-cta
-                    className={styles.ctaButton}
-                >
-                    GET PASSES
+                <Link href="/anweshapass" prefetch data-hero-cta className={styles.ctaButton} {...ctaEvents}>
+                    <span className={styles.ctaLabel}>GET PASSES</span>
                 </Link>
             </div>
         </section>
