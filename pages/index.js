@@ -1,9 +1,11 @@
 'use client'
 
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Head from 'next/head'
 import ScrollThread from '../components/Home/shared/ScrollThread'
 import useFreshScrollTriggers from '../components/Home/shared/useFreshScrollTriggers'
+import useSectionReveal from '../components/Home/shared/useSectionReveal'
+import SectionSeam from '../components/Home/shared/SectionSeam'
 import HeroSection from '../components/Home/HeroSection'
 import EventsSpotlight from '../components/Home/EventsSpotlight'
 import SpecialEventsSection from '../components/Home/SpecialEventsSection'
@@ -54,6 +56,8 @@ const makePosterUrl = (url) => {
  */
 const IndexPage = () => {
     useFreshScrollTriggers()
+    const pageRef = useRef(null)
+    useSectionReveal(pageRef)
     const [events, setEvents] = useState([])
     const [eventsLoading, setEventsLoading] = useState(true)
     const [eventsError, setEventsError] = useState(null)
@@ -119,9 +123,11 @@ const IndexPage = () => {
                 <link rel="canonical" href="https://anwesha.iitp.ac.in" />
             </Head>
 
-            <div style={{ backgroundColor: '#000000', width: '100%', overflowX: 'clip' }}>
+            <div ref={pageRef} style={{ backgroundColor: '#04040a', width: '100%', overflowX: 'clip' }}>
                 <ScrollThread />
                 <HeroSection />
+                {/* Seams fade each boundary through the night so no two backgrounds meet in a line */}
+                <SectionSeam above={120} below={28} />
                 <EventsSpotlight
                     events={events}
                     loading={eventsLoading}
@@ -129,13 +135,21 @@ const IndexPage = () => {
                     onRetry={fetchEvents}
                     makePosterUrl={makePosterUrl}
                 />
+                <SectionSeam above={70} below={40} />
                 <SpecialEventsSection />
+                <SectionSeam above={60} below={40} />
                 <FestPassesSection />
+                <SectionSeam above={90} below={90} />
                 <StayOnCampus />
+                <SectionSeam above={90} below={70} />
                 <MerchandiseSection />
+                <SectionSeam above={70} below={60} />
                 <GalleryFilmstrip />
+                <SectionSeam above={100} below={90} />
                 <AftermovieSection />
+                <SectionSeam above={90} below={60} />
                 <ThemeSection />
+                <SectionSeam above={140} below={70} />
                 <SponsorsSection />
             </div>
         </>
