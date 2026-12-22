@@ -68,6 +68,18 @@
     user-select: none;
 }
 
+.ambientGlow {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 48% 42% at 52% 46%, rgba(222, 178, 91, 0.16), transparent 72%),
+        radial-gradient(ellipse 38% 34% at 68% 38%, rgba(255, 114, 146, 0.12), transparent 74%);
+    mix-blend-mode: screen;
+    will-change: transform, opacity;
+}
+
 .vignette {
     position: absolute;
     inset: 0;

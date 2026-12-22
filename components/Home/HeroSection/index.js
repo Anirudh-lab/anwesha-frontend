@@ -46,30 +46,69 @@ export default function HeroSection() {
         }
     }, [menuOpen])
 
-    // Snappy GSAP entrance timeline + subtle scroll parallax (never exposes top gap under navbar).
+    // Cinematic GSAP entrance timeline, subtle scroll parallax, and gentle desktop pointer depth.
     useEffect(() => {
         if (reduceMotion) return
         gsap.registerPlugin(ScrollTrigger)
 
+        let cleanupPointer = () => {}
+
         const ctx = gsap.context(() => {
             const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
             tl.fromTo(
-                '[data-hero-color]',
-                { opacity: 0.25, scale: 1.03 },
-                { opacity: 1, scale: 1, duration: 0.9 }
+                '[data-hero-base]',
+                { opacity: 0.15 },
+                { opacity: 0.56, duration: 0.85 }
             )
                 .fromTo(
+                    '[data-hero-color]',
+                    { opacity: 0, scale: 1.07 },
+                    { opacity: 1, scale: 1, duration: 1.15 },
+                    '-=0.65'
+                )
+                .fromTo(
+                    '[data-hero-glow]',
+                    { opacity: 0 },
+                    { opacity: 0.72, duration: 1.0 },
+                    '-=0.9'
+                )
+                .fromTo(
                     '[data-hero-camera]',
-                    { y: 28, opacity: 0 },
-                    { y: 0, opacity: 1, duration: 0.7 },
-                    '-=0.6'
+                    { y: 36, rotation: -3, opacity: 0 },
+                    { y: 0, rotation: 0, opacity: 1, duration: 0.85 },
+                    '-=0.75'
+                )
+                .fromTo(
+                    '[data-hero-pill]',
+                    { y: -12, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 0.55 },
+                    '-=0.65'
                 )
                 .fromTo(
                     '[data-hero-cta]',
-                    { y: 18, opacity: 0 },
-                    { y: 0, opacity: 1, duration: 0.5, stagger: 0.08 },
+                    { y: 22, scale: 0.97, opacity: 0 },
+                    { y: 0, scale: 1, opacity: 1, duration: 0.6, stagger: 0.12 },
                     '-=0.5'
                 )
+
+            // Subtle ambient breathing on hero spotlight glow and camera cutout
+            gsap.to('[data-hero-glow]', {
+                opacity: 0.92,
+                scale: 1.04,
+                duration: 4.2,
+                repeat: -1,
+                yoyo: true,
+                ease: 'sine.inOut',
+            })
+
+            gsap.to('[data-hero-camera]', {
+                y: -6,
+                duration: 3.4,
+                repeat: -1,
+                yoyo: true,
+                ease: 'sine.inOut',
+                delay: 0.9,
+            })
 
             // Upward scale/drift avoids pulling the top edge down beneath the fixed navbar.
             gsap.to('[data-hero-parallax="collage"]', {
@@ -95,9 +134,43 @@ export default function HeroSection() {
                     scrub: true,
                 },
             })
+
+            // Gentle pointer-driven parallax on desktop (skipped on touch devices)
+            if (window.matchMedia('(pointer: fine)').matches && sectionRef.current) {
+                const colorX = gsap.quickTo('[data-hero-color]', 'x', { duration: 0.6, ease: 'power2.out' })
+                const colorY = gsap.quickTo('[data-hero-color]', 'y', { duration: 0.6, ease: 'power2.out' })
+                const camX = gsap.quickTo('[data-hero-camera]', 'x', { duration: 0.65, ease: 'power2.out' })
+
+                const onMove = (e) => {
+                    const rect = sectionRef.current?.getBoundingClientRect()
+                    if (!rect) return
+                    const nx = (e.clientX - rect.left) / rect.width - 0.5
+                    const ny = (e.clientY - rect.top) / rect.height - 0.5
+                    colorX(nx * 10)
+                    colorY(ny * 8)
+                    camX(nx * -16)
+                }
+
+                const onLeave = () => {
+                    colorX(0)
+                    colorY(0)
+                    camX(0)
+                }
+
+                const el = sectionRef.current
+                el.addEventListener('mousemove', onMove)
+                el.addEventListener('mouseleave', onLeave)
+                cleanupPointer = () => {
+                    el.removeEventListener('mousemove', onMove)
+                    el.removeEventListener('mouseleave', onLeave)
+                }
+            }
         }, sectionRef)
 
-        return () => ctx.revert()
+        return () => {
+            cleanupPointer()
+            ctx.revert()
+        }
     }, [reduceMotion])
 
     const handleLogout = () => {
@@ -135,6 +208,7 @@ export default function HeroSection() {
                 <img
                     src="/home27/hero/festival-collage-base.webp"
                     alt=""
+                    data-hero-base
                     className={styles.collageBase}
                     loading="eager"
                 />
@@ -148,7 +222,8 @@ export default function HeroSection() {
                 </div>
             </div>
 
-            {/* Subtle top/bottom vignette to blend navbar and Events stage smoothly */}
+            {/* Subtle warm festival ambient glow + top/bottom vignette */}
+            <div className={styles.ambientGlow} data-hero-glow aria-hidden="true" />
             <div className={styles.vignette} aria-hidden="true" />
 
             {/* Decorative vintage camera cutout from Figma bottom-left */}
@@ -161,7 +236,7 @@ export default function HeroSection() {
             </div>
 
             {/* Top-right floating profile pill matching Group 48095874 */}
-            <div className={styles.profileControl} ref={menuRef}>
+            <div className={styles.profileControl} data-hero-pill ref={menuRef}>
                 <button
                     type="button"
                     className={styles.profilePill}

@@ -4,6 +4,9 @@ import React, { useCallback, useEffect, useState } from 'react'
 import Head from 'next/head'
 import HeroSection from '../components/Home/HeroSection'
 import EventsSpotlight from '../components/Home/EventsSpotlight'
+import SpecialEventsSection from '../components/Home/SpecialEventsSection'
+import FestPassesSection from '../components/Home/FestPassesSection'
+import StayOnCampus from '../components/Home/StayOnCampus'
 import MerchandiseSection from '../components/Home/Merchandise'
 import GalleryFilmstrip from '../components/Home/GalleryFilmstrip'
 import AftermovieSection from '../components/Home/Aftermovie'
@@ -126,6 +129,9 @@ const IndexPage = () => {
                     onRetry={fetchEvents}
                     makePosterUrl={makePosterUrl}
                 />
+                <SpecialEventsSection />
+                <FestPassesSection />
+                <StayOnCampus />
                 <MerchandiseSection />
                 <GalleryFilmstrip />
                 <AftermovieSection />
