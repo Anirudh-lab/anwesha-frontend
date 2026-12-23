@@ -469,10 +469,12 @@
 }
 
 @media (max-width: 768px) {
-    /* Phone composition: stage on top, camera on the ground in front of it, CTAs below.
-       --cta-block is the space the two buttons take, so the camera always sits just above. */
+    /* Small-screen composition: stage on top, CTAs below, camera on the ground at the left as on
+       desktop. Tablets have room for it beside the CTAs; phones stand it just above them.
+       Either way the two edges of the colour beam meet at the lens.
+       --cta-block is the space the two buttons take. */
     .hero {
-        --cta-block: 164px;
+        --cta-block: 150px;
         aspect-ratio: auto;
         height: clamp(480px, min(82svh, 100svh - 90px), 740px);
         min-height: 480px;
@@ -496,11 +498,8 @@
     }
 
     .cameraShade {
-        left: 50%;
-        transform: translateX(-50%);
-        bottom: 70px;
-        width: 180px;
-        height: 90px;
+        width: 220px;
+        height: 130px;
     }
 
     .collageBase,
@@ -508,19 +507,12 @@
         object-position: 42% top;
     }
 
-    .collageColorMask {
-        -webkit-mask-size: 96% 88%;
-        mask-size: 96% 88%;
-        -webkit-mask-position: right 26%;
-        mask-position: right 26%;
-    }
-
     .cameraWrap {
         z-index: 4;
-        width: clamp(96px, 28vw, 140px);
-        left: 50%;
-        transform: translateX(-50%);
-        bottom: 92px;
+        /* Narrower than the gap left of the 300px buttons */
+        width: 18vw;
+        left: 4.48%;
+        bottom: 26px;
     }
 
     .ctaStack {
@@ -534,6 +526,27 @@
         background: rgba(0, 0, 0, 0.8);
         border-radius: 14px;
         font-size: 28px;
+    }
+}
+
+@media (max-width: 559px) {
+    .cameraShade {
+        bottom: calc(var(--cta-block) - 10px);
+    }
+
+    .cameraWrap {
+        width: clamp(96px, 27vw, 120px);
+        left: 16px;
+        bottom: calc(var(--cta-block) + 12px);
+    }
+
+    /* Beam box: 87px from the left, 20px from the top, 180px from the bottom, which puts its
+       point on the lens. PHONE_BEAM in heroScene.js holds the same numbers for the live scene. */
+    .collageColorMask {
+        -webkit-mask-size: calc(100% - 87px) calc(100% - 200px);
+        mask-size: calc(100% - 87px) calc(100% - 200px);
+        -webkit-mask-position: right 0 top 20px;
+        mask-position: right 0 top 20px;
     }
 }
 

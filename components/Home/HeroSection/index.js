@@ -12,14 +12,19 @@ import styles from './HeroSection.module.css'
 
 const host = process.env.NEXT_PUBLIC_HOST || '/api/backend'
 
-const COLLAGE_COLOR = '/home27/hero/festival-collage-color.webp'
-const COLLAGE_BASE = '/home27/hero/festival-collage-base.webp'
+const COLLAGE_COLOR = '/home27/hero/festival-collage-color-md.webp'
+const COLLAGE_BASE = '/home27/hero/festival-collage-base-md.webp'
 // Clean backgrounds (no ribbon, girl or bird) and the cutouts that move over them.
-const LAYERS = {
-    colorSrc: '/home27/hero/bg-clean-color.webp',
-    baseSrc: '/home27/hero/bg-clean-base.webp',
-    birdSrc: '/home27/hero/layer-bird.webp',
-    dancerSrc: '/home27/hero/layer-dancer.webp',
+// Backgrounds come 1920 wide (md) and 2880 wide (hd); hd only where the scene draws enough pixels to use it.
+const layersFor = ({ clientWidth, clientHeight }) => {
+    const drawn = Math.max(clientWidth, (clientHeight * 16) / 9) * Math.min(window.devicePixelRatio || 1, 1.5)
+    const size = drawn > 2000 ? 'hd' : 'md'
+    return {
+        colorSrc: `/home27/hero/bg-clean-color-${size}.webp`,
+        baseSrc: `/home27/hero/bg-clean-base-${size}.webp`,
+        birdSrc: '/home27/hero/layer-bird.webp',
+        dancerSrc: '/home27/hero/layer-dancer.webp',
+    }
 }
 const CAMERA = '/home27/hero/camera-cutout.webp'
 
@@ -95,7 +100,7 @@ export default function HeroSection() {
         const start = async () => {
             let scene = null
             try {
-                scene = await createHeroScene(canvasRef.current, LAYERS)
+                scene = await createHeroScene(canvasRef.current, layersFor(section))
             } catch (err) {
                 console.error(err)
             }
