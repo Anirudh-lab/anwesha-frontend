@@ -1,7 +1,9 @@
 import Head from 'next/head'
 
-// The map is a self-contained document (public/map.html). It is framed so its
+// The map is a self-contained document (public/campus-map-embed.html). It is framed so its
 // global styles and scripts stay isolated from the rest of the site.
+// Keep its name different from this page: on Vercel, public/map.html collides
+// with the prerendered /map page and returns 404.
 export default function CampusMap() {
     return (
         <>
@@ -15,7 +17,7 @@ export default function CampusMap() {
             </Head>
             <iframe
                 className="map-frame"
-                src="/map.html"
+                src="/campus-map-embed.html"
                 title="IIT Patna campus map"
                 allow="geolocation; fullscreen"
             />
