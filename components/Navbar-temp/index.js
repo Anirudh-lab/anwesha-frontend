@@ -18,7 +18,7 @@ const INPUT_NAME = 'Switch'
 const LEFT_LINKS = [
     { label: 'Events', href: '/events', match: ['/events', '/events/[eventId]'] },
     { label: 'Schedule', href: '/events', match: ['/schedule'] },
-    { label: 'Merch', href: '/merch', match: ['/merch', '/merchandise'] },
+    { label: 'Map', href: '/map', match: ['/map'] },
     { label: 'Gallery', href: '/gallery', match: ['/gallery'] },
 ]
 
@@ -33,6 +33,7 @@ const DRAWER_LINKS = [
     { label: 'Home', href: '/', match: ['/'] },
     { label: 'Events', href: '/events', match: ['/events', '/events/[eventId]'] },
     { label: 'Workshops', href: '/workshops', match: ['/workshops'] },
+    { label: 'Map', href: '/map', match: ['/map'] },
     { label: 'Merch', href: '/merch', match: ['/merch', '/merchandise'] },
     { label: 'Gallery', href: '/gallery', match: ['/gallery'] },
     { label: 'Teams', href: '/ourteam', match: ['/ourteam'] },

@@ -86,7 +86,8 @@ function MyApp({ Component, pageProps }) {
                             <Analytics />
                         </PrivateRoute>
                     </div>
-                    <Footer />
+                    {/* The map fills the screen, so it has no footer */}
+                    {router.pathname !== '/map' && <Footer />}
 
                     <ToastContainer
                         position="top-right"
