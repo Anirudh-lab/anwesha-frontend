@@ -20,6 +20,10 @@ const AW = 1900
 // How far the artwork file sits below the coordinates in ART. Raise it to push every moving part down.
 const ART_SHIFT_Y = 5
 
+// Phones: box of the colour beam in CSS pixels from the hero's edges. Its point has to land on the
+// camera lens, so this matches .collageColorMask and .cameraWrap in the phone media query.
+const PHONE_BEAM = { left: 87, top: 20, bottom: 180 }
+
 const ART = {
     // Hero-box space (fractions of a 1900 x 816 hero): the Figma colour wipe.
     wipeTop: [[318, 640], [345, 606], [385, 578], [440, 545], [500, 533], [560, 531], [620, 532], [680, 522], [740, 505], [800, 478], [860, 448], [920, 412], [980, 365], [1040, 310], [1100, 262], [1170, 226], [1250, 197], [1340, 170], [1440, 141], [1540, 118], [1640, 95], [1740, 70], [1820, 44], [1910, 8]],
@@ -443,16 +447,19 @@ export async function createHeroScene(canvas, { colorSrc, baseSrc, birdSrc, danc
     channels.forEach((ch, c) => ch.forEach((v, i) => (regionData[i * 4 + c] = v)))
     const regionT = texture({ data: regionData, w: RW, h: RH })
 
-    // Colour wipe in hero space; phones use the wider Figma-mobile placement.
+    // Colour wipe in hero space; phones move it so it still starts at the camera lens.
     let wipeT = null
-    let wipeMobile = null
-    const buildWipe = (mobile) => {
-        if (wipeMobile === mobile) return
-        wipeMobile = mobile
+    let wipeKey = null
+    const buildWipe = (heroW, heroH) => {
+        const phone = window.matchMedia('(max-width: 559px)').matches
+        const key = phone ? `${heroW}x${heroH}` : 'wide'
+        if (wipeKey === key) return
+        wipeKey = key
         const W = 512
         const H = 256
         const from = { x: 0.1319, y: 0.0202, w: 0.8681, h: 0.9083 }
-        const to = mobile ? { x: 0.04, y: 0.0312, w: 0.96, h: 0.88 } : from
+        const b = PHONE_BEAM
+        const to = phone ? { x: b.left / heroW, y: b.top / heroH, w: 1 - b.left / heroW, h: 1 - (b.top + b.bottom) / heroH } : from
         const pts = [...ART.wipeTop, ...ART.wipeBottom].map(([x, y]) => [
             (x / 1900 - from.x) * (to.w / from.w) + to.x,
             (y / 816 - from.y) * (to.h / from.h) + to.y,
@@ -572,7 +579,7 @@ export async function createHeroScene(canvas, { colorSrc, baseSrc, birdSrc, danc
         W = canvas.width = w
         H = canvas.height = h
         const mobile = cw <= 768
-        buildWipe(mobile)
+        buildWipe(cw, ch)
         // Same maths as object-fit: cover with object-position: center top (42% top on phones).
         const aw = Math.max(W, H / imgAspect)
         art = { x: (W - aw) * (mobile ? 0.42 : 0.5), y: (ART_SHIFT_Y / AW) * aw, w: aw }

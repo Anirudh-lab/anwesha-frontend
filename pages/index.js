@@ -138,7 +138,7 @@ const IndexPage = () => {
                 <SectionSeam above={70} below={40} />
                 <SpecialEventsSection />
                 <SectionSeam above={60} below={40} />
-                <FestPassesSection />
+                <FestPassesSection  />
                 <SectionSeam above={90} below={90} />
                 <StayOnCampus />
                 <SectionSeam above={90} below={70} />
