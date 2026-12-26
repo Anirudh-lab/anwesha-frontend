@@ -1,12 +1,8 @@
 import Head from 'next/head'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import styles from '../styles/ourteam.module.css'
-import {
-    COMMITTEE_DEFINITIONS,
-    fetchTeamSectionsFromSheet,
-    getMemberImageStyle,
-} from '../lib/teamSheet'
+import { fetchTeamSectionsFromSheet } from '../lib/teamSheet'
 
 const LANTERNS = [
     { id: 1, src: '/ourteam/lantern-1.svg', className: styles.lantern1, delay: 0.05, floatY: -10, duration: 4.6 },
@@ -88,16 +84,6 @@ function TeamMemberCard({ item, defaultRole }) {
                             src={imgSrc}
                             alt={item.name}
                             className={styles.memberPhoto}
-                            style={
-                                item.imageFit || item.imagePosition || item.imageTransform
-                                    ? {
-                                          objectFit: item.imageFit,
-                                          objectPosition: item.imagePosition,
-                                          transform: item.imageTransform,
-                                          transformOrigin: item.imageOrigin,
-                                      }
-                                    : undefined
-                            }
                             onError={() => {
                                 if (imgSrc !== '/ourteam/member-placeholder.png') {
                                     setImgSrc('/ourteam/member-placeholder.png')
@@ -201,190 +187,40 @@ function CommitteeSection({ data, titleLine1, titleLine2, defaultRole }) {
     )
 }
 
-const TEAM_DATA = {
-    festcoord: [
-        {
-            name: 'Saksham Thakur',
-            role: 'Fest Coordinator',
-            image: 'https://drive.google.com/thumbnail?id=10hNpulQasKN9CmBD0Xe52c0Z8LAJPj09&sz=w1000',
-            instagram: 'https://www.instagram.com/im_fanatic9',
-            linkedin: 'https://www.linkedin.com/in/saksham-thakur-192826321',
-            phone: '8825253741',
-        },
-    ],
-    mpr: [
-        {
-            name: 'Disha Mulchandani',
-            role: 'Media & Public Relations',
-            image: '/team/disha-mulchandani.jpg',
-            instagram:
-                'https://www.instagram.com/dishamulchandani01?gwpx=MTA0bGpxdWNweHlhNQ==',
-            linkedin:
-                'https://www.linkedin.com/in/disha-mulchandani-b79323321?utm_source=share_via&utm_content=profile&utm_medium=member_android',
-            phone: '9322367747',
-        },
-        {
-            name: 'Mayank',
-            role: 'Media & Public Relations',
-            image: '/team/mayank.png',
-            instagram:
-                'https://www.instagram.com/_mayank_0710?dmpr=MTY1dzA5ZzZvY3NyOA==',
-            linkedin:
-                'https://www.linkedin.com/in/mayank-9a64053b1?utm_source=share_via&utm_content=profile&utm_medium=member_android',
-            phone: '7858951200',
-        },
-        {
-            name: 'Sanjeev Degra',
-            role: 'Media & Public Relations',
-            image: 'https://drive.google.com/thumbnail?id=1dawvDCwESw-424mFp3EgTkvPSuOQX6KH&sz=w1000',
-            instagram: 'https://www.instagram.com/Sanjeevdegra',
-            linkedin:
-                'https://www.linkedin.com/in/sanjeev-degra-63618b24a?trk=contact-info',
-            phone: '8306515896',
-        },
-    ],
-    spons: [
-        {
-            name: 'Mahi Shrivastava',
-            role: 'Marketing and Sponsorship',
-            image: '/team/mahi-shrivastava.jpeg',
-            instagram: 'https://www.instagram.com/mahii_shrivastava11',
-            linkedin:
-                'https://www.linkedin.com/in/mahi821?utm_source=share_via&utm_content=profile&utm_medium=member_ios',
-            phone: '8210402613',
-        },
-        {
-            name: 'Sanath Halburgi',
-            role: 'Marketing and Sponsorship',
-            image: '/team/sanath-halburgi.jpg',
-            instagram:
-                'https://www.instagram.com/sanath_halburgi24?fqnt=eDIxNWlsMjBvZHYw',
-            linkedin:
-                'https://www.linkedin.com/in/sanath-halburgi-750743347?utm_source=share_via&utm_content=profile&utm_medium=member_android',
-            phone: '6360025966',
-        },
-        {
-            name: 'Aryan Jain',
-            role: 'Marketing and Sponsorship',
-            image: 'https://drive.google.com/thumbnail?id=1jOW7lLThozHfvogA-MrZaxci5TarnULN&sz=w1000',
-            instagram: 'https://www.instagram.com/aimzsmthidk',
-            linkedin: 'https://www.linkedin.com/in/aryan-jain-357129219/',
-            phone: '8078641007',
-        },
-    ],
-    events: [
-        {
-            name: 'Vishmith Shetty',
-            role: 'Events & Planning',
-            image: '/team/vishmith-shetty.jpg',
-            instagram:
-                'https://www.instagram.com/vishmith_shetty_13?bqrl=d2gxZjh5OXB5NHE=',
-            linkedin:
-                'https://www.linkedin.com/in/vishmith-shetty-a16873313?utm_source=share_via&utm_content=profile&utm_medium=member_android',
-            phone: '9632733406',
-        },
-        {
-            name: 'Piyush kumar',
-            role: 'Events & Planning',
-            image: 'https://drive.google.com/thumbnail?id=1gbiAP7su39jZNZ6cK-KpDMmXNHz8w1fH&sz=w1000',
-            instagram:
-                'https://www.instagram.com/piyush_k436?cnvx=MWZucnJ2cGduN2FiNQ%3D%3D&utm_source=qr',
-            linkedin: 'https://www.linkedin.com/in/piyush-kumar-440a23331/',
-            phone: '8000101831',
-        },
-        {
-            name: 'Aryan Gomashe',
-            role: 'Events & Planning',
-            image: 'https://drive.google.com/thumbnail?id=1H8Se2bpewEflDNKyrf37nIq_PF_zoyEg&sz=w1000',
-            instagram:
-                'https://www.instagram.com/aryangomashe?bqrl=YmVvNnp2cWRmM281',
-            linkedin:
-                'https://www.linkedin.com/in/aryan-gomashe-09572736a?utm_source=share_via&utm_content=profile&utm_medium=member_android',
-            phone: '7387823842',
-        },
-    ],
-    rsp: [
-        {
-            name: 'Shankhadeep Das',
-            role: 'Registrations, Planning & Security',
-            image: 'https://drive.google.com/thumbnail?id=1y2oWqBcn-HFHARWi9CQtQybYXlWW55d3&sz=w1000',
-            instagram:
-                'https://www.instagram.com/shankha.005__?jplx=MWFiNG9rZWprcGFidA==',
-            linkedin:
-                'https://www.linkedin.com/in/shankhadeep-das-47a69231a?utm_source=share_via&utm_content=profile&utm_medium=member_android',
-            phone: '8159826878',
-        },
-        {
-            name: 'Saketh Mittapalli',
-            role: 'Registrations, Planning & Security',
-            image: 'https://drive.google.com/thumbnail?id=1711mIk_TzZgP5-FWKAwXqmyD0YInlslc&sz=w1000',
-            instagram: 'https://www.instagram.com/m_saketh_2006',
-            linkedin: 'https://www.linkedin.com/in/saketh-mittapalli-6a7668313',
-            phone: '7993616078',
-        },
-    ],
-    hospi: [
-        {
-            name: 'K Sanjay',
-            role: 'Hospitality & Logistics',
-            image: '/team/k-sanjay.jpg',
-            instagram: 'https://www.instagram.com/k_sanjay_06/#',
-            linkedin: 'https://www.linkedin.com/in/ksanjay23',
-            phone: '8867919294',
-        },
-        {
-            name: 'Ashmit Malik',
-            role: 'Hospitality & Logistics',
-            image: '/team/ashmit-malik.jpg',
-            instagram:
-                'https://www.instagram.com/ashmit17._._?jplx=MWJhZzJxMXR6MTVwMg==',
-            linkedin: 'https://www.linkedin.com/in/ashmit-malik-3b891924a/',
-            phone: '9927229205',
-        },
-        {
-            name: 'Riddhesh Dalal',
-            role: 'Hospitality & Logistics',
-            image: '/team/riddhesh-dalal.jpg',
-            instagram: 'https://www.instagram.com/artignite3',
-            linkedin: 'https://www.linkedin.com/in/riddhesh-dalal',
-            phone: '8982094147',
-        },
-    ],
-}
-
-const FALLBACK_SECTIONS = COMMITTEE_DEFINITIONS.filter(
-    (committee) => TEAM_DATA[committee.key]?.length > 0
-).map((committee) => ({
-    key: committee.key,
-    titleLine1: committee.titleLine1,
-    titleLine2: committee.titleLine2,
-    defaultRole: committee.defaultRole,
-    members: TEAM_DATA[committee.key].map((member) => ({
-        ...member,
-        ...getMemberImageStyle(member.name),
-    })),
-}))
-
 export async function getStaticProps() {
     try {
-        const sections = await fetchTeamSectionsFromSheet()
-        if (sections.length > 0) {
-            return {
-                props: { sections },
-                revalidate: 60,
-            }
+        const initialSections = await fetchTeamSectionsFromSheet()
+        return {
+            props: { initialSections },
+            revalidate: 60,
         }
     } catch (error) {
         console.error('Failed to fetch team data from Google Sheet:', error)
-    }
-
-    return {
-        props: { sections: FALLBACK_SECTIONS },
-        revalidate: 60,
+        return {
+            props: { initialSections: [] },
+            revalidate: 60,
+        }
     }
 }
 
-export default function Ourteam({ sections = FALLBACK_SECTIONS }) {
+export default function Ourteam({ initialSections = [] }) {
+    const [sections, setSections] = useState(initialSections)
+
+    useEffect(() => {
+        let active = true
+        fetchTeamSectionsFromSheet()
+            .then((freshSections) => {
+                if (active && freshSections.length > 0) {
+                    setSections(freshSections)
+                }
+            })
+            .catch((error) => {
+                console.error('Live team sheet refresh failed:', error)
+            })
+        return () => {
+            active = false
+        }
+    }, [])
     return (
         <div className={styles.parentContainer}>
             <Head>
