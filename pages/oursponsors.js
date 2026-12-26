@@ -1,5 +1,5 @@
 import Head from 'next/head'
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import styles from '../styles/oursponsors.module.css'
 import {
     YEAR_OPTIONS,
@@ -7,6 +7,23 @@ import {
     getSponsorImageCandidates,
     normalizeSponsorLink,
 } from '../lib/sponsorsData'
+
+function groupSponsorsByPartner(sponsors) {
+    const groups = []
+    const byPartner = new Map()
+
+    for (const sponsor of sponsors) {
+        const partner = sponsor.partner || 'Partners'
+        if (!byPartner.has(partner)) {
+            const entry = { partner, sponsors: [] }
+            byPartner.set(partner, entry)
+            groups.push(entry)
+        }
+        byPartner.get(partner).sponsors.push(sponsor)
+    }
+
+    return groups
+}
 
 function SponsorCard({ sponsor, variant }) {
     const candidates = useMemo(() => getSponsorImageCandidates(sponsor), [sponsor])
@@ -26,7 +43,7 @@ function SponsorCard({ sponsor, variant }) {
 
     const content = (
         <>
-            <div className={isTitle ? styles.titleLogoBox : styles.otherLogoBox}>
+            <div className={isTitle ? styles.titleLogoBox : styles.logoBox}>
                 {imgSrc ? (
                     <img
                         src={imgSrc}
@@ -41,18 +58,14 @@ function SponsorCard({ sponsor, variant }) {
                     </span>
                 )}
             </div>
-            <div className={styles.cardText}>
-                <p className={isTitle ? styles.titleName : styles.otherName}>
-                    {sponsor.name}
-                </p>
-                {sponsor.partner && (
-                    <p className={isTitle ? styles.titleRole : styles.otherRole}>
-                        {sponsor.partner}
-                    </p>
-                )}
+            <div className={isTitle ? styles.titleSponsorText : styles.sponsorText}>
+                <h3>{sponsor.name}</h3>
+                {sponsor.partner && <p>{sponsor.partner}</p>}
             </div>
         </>
     )
+
+    const cardClass = isTitle ? styles.titleSponsorCard : styles.sponsorCard
 
     if (href) {
         return (
@@ -60,23 +73,40 @@ function SponsorCard({ sponsor, variant }) {
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={isTitle ? styles.titleCard : styles.otherCard}
+                className={cardClass}
             >
                 {content}
             </a>
         )
     }
 
-    return (
-        <div className={isTitle ? styles.titleCard : styles.otherCard}>
-            {content}
-        </div>
-    )
+    return <div className={cardClass}>{content}</div>
 }
 
 export default function Oursponsors() {
     const [year, setYear] = useState('spons26')
+    const [isOpen, setIsOpen] = useState(false)
+    const dropdownRef = useRef(null)
+
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (
+                dropdownRef.current &&
+                !dropdownRef.current.contains(event.target)
+            ) {
+                setIsOpen(false)
+            }
+        }
+        document.addEventListener('mousedown', handleClickOutside)
+        return () => document.removeEventListener('mousedown', handleClickOutside)
+    }, [])
+
     const current = SPONSORS_BY_YEAR[year] || SPONSORS_BY_YEAR.spons26
+    const isGroupedYear = year !== 'spons23'
+    const groupedSponsors = useMemo(
+        () => (isGroupedYear ? groupSponsorsByPartner(current.otherSponsors) : []),
+        [isGroupedYear, current.otherSponsors]
+    )
 
     return (
         <div className={styles.pageContainer}>
@@ -97,30 +127,46 @@ export default function Oursponsors() {
                 </div>
             </div>
 
-            <main className={styles.contentWrapper}>
-                <h1 className={styles.pageTitle}>OUR SPONSORS</h1>
+            <main className={styles.container}>
+                <h1 className={styles.teamHeader}>OUR SPONSORS</h1>
 
-                <div className={styles.yearTabs} role="tablist" aria-label="Sponsor year">
-                    {YEAR_OPTIONS.map((opt) => (
-                        <button
-                            key={opt.key}
-                            type="button"
-                            role="tab"
-                            aria-selected={year === opt.key}
-                            className={`${styles.yearTab} ${year === opt.key ? styles.yearTabActive : ''}`}
-                            onClick={() => setYear(opt.key)}
+                <div className={styles.dropdownContainer} ref={dropdownRef}>
+                    <button
+                        type="button"
+                        onClick={() => setIsOpen((prev) => !prev)}
+                        className={styles.dropdownButton}
+                        aria-expanded={isOpen}
+                    >
+                        Previous Years Sponsors
+                        <span
+                            className={`${styles.arrow} ${isOpen ? styles.arrowOpen : ''}`}
                         >
-                            {opt.label}
-                        </button>
-                    ))}
+                            ▼
+                        </span>
+                    </button>
+                    {isOpen && (
+                        <div className={styles.dropdownContent}>
+                            {YEAR_OPTIONS.map((opt) => (
+                                <button
+                                    key={opt.key}
+                                    type="button"
+                                    onClick={() => {
+                                        setYear(opt.key)
+                                        setIsOpen(false)
+                                    }}
+                                    className={`${styles.dropdownOption} ${year === opt.key ? styles.dropdownOptionActive : ''}`}
+                                >
+                                    {opt.label}
+                                </button>
+                            ))}
+                        </div>
+                    )}
                 </div>
 
                 {current.titleSponsors.length > 0 && (
-                    <section className={styles.sectionBlock} aria-labelledby="title-sponsors-heading">
-                        <h2 id="title-sponsors-heading" className={styles.sectionHeading}>
-                            TITLE SPONSORS
-                        </h2>
-                        <div className={styles.titleGrid}>
+                    <>
+                        <h2 className={styles.tittle_sponsors}>Title Sponsors</h2>
+                        <div className={styles.sponsorWrapper}>
                             {current.titleSponsors.map((sponsor, idx) => (
                                 <SponsorCard
                                     key={`${year}-title-${sponsor.name}-${idx}`}
@@ -129,25 +175,44 @@ export default function Oursponsors() {
                                 />
                             ))}
                         </div>
-                    </section>
+                    </>
                 )}
 
-                {current.otherSponsors.length > 0 && (
-                    <section className={styles.sectionBlock} aria-labelledby="other-sponsors-heading">
-                        <h2 id="other-sponsors-heading" className={styles.sectionHeading}>
-                            OTHER SPONSORS
-                        </h2>
-                        <div className={styles.otherGrid}>
-                            {current.otherSponsors.map((sponsor, idx) => (
-                                <SponsorCard
-                                    key={`${year}-other-${sponsor.name}-${idx}`}
-                                    sponsor={sponsor}
-                                    variant="other"
-                                />
-                            ))}
-                        </div>
-                    </section>
-                )}
+                <div className={styles.coordinators}>
+                    <div className={styles.picContainer}>
+                        {isGroupedYear ? (
+                            groupedSponsors.map((category) => (
+                                <div
+                                    key={`${year}-${category.partner}`}
+                                    className={styles.partnerGroup}
+                                >
+                                    <h3 className={styles.partnerHeading}>
+                                        {category.partner}
+                                    </h3>
+                                    <div className={styles.sponsorGrid}>
+                                        {category.sponsors.map((sponsor, idx) => (
+                                            <SponsorCard
+                                                key={`${year}-${category.partner}-${sponsor.name}-${idx}`}
+                                                sponsor={sponsor}
+                                                variant="other"
+                                            />
+                                        ))}
+                                    </div>
+                                </div>
+                            ))
+                        ) : (
+                            <div className={styles.sponsorGrid}>
+                                {current.otherSponsors.map((sponsor, idx) => (
+                                    <SponsorCard
+                                        key={`${year}-${sponsor.name}-${idx}`}
+                                        sponsor={sponsor}
+                                        variant="other"
+                                    />
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </div>
             </main>
         </div>
     )
