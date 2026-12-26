@@ -1,510 +1,310 @@
-@font-face {
-    font-family: 'Lisu_Bosa';
-    src: url('../styles/fonts/Lisu_Bosa/LisuBosa-Regular.ttf');
-    font-weight: normal;
-    font-style: normal;
-}
-@font-face {
-    font-family: 'Cormorant_Garamond';
-    src: url('../styles/fonts/Cormorant_Garamond/static/CormorantGaramond-Regular.ttf');
-    font-weight: normal;
-    font-style: normal;
-}
-@font-face {
-    font-family: 'Cinzel_Decorative';
-    src: url('../styles/fonts/Cinzel_Decorative/CinzelDecorative-Regular.ttf');
-    font-weight: normal;
-    font-style: normal;
-}
-@font-face {
-    font-family: 'DM_Serif_Display';
-    src: url('../styles/fonts/DM_Serif_Display/DMSerifDisplay-Regular.ttf');
-    font-weight: normal;
-    font-style: normal;
-}
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cinzel+Decorative:wght@400;700&family=DM+Serif+Display:ital@0;1&family=Laila:wght@300;400;500;600;700&display=swap');
 
-/* OUR SPONSORS */
-.tittle_sponsors {
-    color: white;
-    text-align: center;
-    font-size: 2.2rem;
-    margin-block-start: 52px;
-    margin-block-end: 22px;
-    font-family: 'Cinzel_Decorative', serif;
-}
-.parentContainer {
-    background-image: url('/assets/sponsors.png');
-    background-attachment: fixed;
-    background-repeat: repeat;
-    background-size: 100%;
-    background-color: black;
-    color: white;
-    font-family: 'DM_Serif_Display', serif;
-}
-.partnerGroup {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    font-family: 'Lisu_Bosa', serif;
-}
-.partnerHeading {
-    font-size: 24px;
-    margin-bottom: 10px;
-    text-align: center;
-    font-family: 'Lisu_Bosa', serif;
-    @media screen and (max-width: 750px) {
-        font-size: 5vw;
-    }
-}
-.sponsorGrid {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 12px; /* optional spacing */
-    justify-content: center;
-    font-family: 'Lisu_Bosa', serif;
-}
-.wave {
-    background-image: url(/sponsors/waves.png);
-    background-repeat: repeat;
-    background-size: 100%;
-    font-family: 'Lisu_Bosa', serif;
-}
-
-.container {
-    margin-inline: 30px;
-    padding-block: 100px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.teamHeader {
-    color: white;
-    text-align: center;
-    text-shadow: 4px 4px 96px rgba(0, 0, 0, 0.25);
-    font-size: 4rem;
-    font-family: 'Cinzel', serif;
-    line-height: normal;
-    text-transform: capitalize;
-    margin-top: 10px;
-    margin-bottom: 50px;
-    @media screen and (max-width: 750px) {
-        font-size: 12vw;
-    }
-}
-
-.teamHeadingBar {
-    width: 260px;
-    height: 5px;
-    background-color: #ffffff;
-    margin-inline: auto;
-    margin-bottom: 50px;
-    border: none;
-}
-
-.teamSubHeading {
-    color: #010031;
-    text-shadow: 4px 4px 100px rgba(0, 0, 0, 0.25);
-    font-size: 72px;
-    font-style: normal;
-    font-weight: 600;
-    line-height: normal;
-    text-transform: capitalize;
-    margin-left: 1.5vw;
-    @media screen and (max-width: 950px) {
-        font-size: 9.5vw;
-    }
-}
-
-.teamSubHeadingBar {
-    width: 230px;
-    height: 5px;
-    background-color: #403e9e;
-    margin-bottom: 50px;
-    border: none;
-}
-.coordinators {
-    display: flex;
-    margin-top: 15px;
-    flex-direction: column;
-}
-
-.picContainer {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-around;
-    flex-grow: 1;
-    gap: 25px;
-}
-
-.teamCard {
-    display: flex;
-    padding: 10px 40px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 5px;
-    background: black;
-    box-shadow: 4px 4px 100px 0px rgba(0, 0, 0, 0.04);
-    width: min-content;
-}
-.teamImage {
-    background: white;
-    width: 250px;
-    height: 250x;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.memberImage {
-    object-fit: contain;
-    width: 70%;
-}
-
-.teamMemberDetails {
-    width: 100%;
-    margin-top: 30px;
-}
-
-.memberName {
-    color: white;
-    text-align: center;
-    font-family: 'laila';
-    font-size: 1.5rem;
-    font-style: normal;
-    line-height: normal;
-    text-transform: capitalize;
-    font-weight: 500;
-    margin-bottom: 5px;
-}
-.partner {
-    font-size: 1.25rem;
-    color: white;
-    text-align: center;
-    font-family: 'laila';
-    font-style: normal;
-    line-height: normal;
-    text-transform: capitalize;
-    font-weight: 500;
-}
-
-.memberCommitte {
-    font-size: 16px;
-    font-weight: 400;
-    line-height: 18.5px;
-    overflow: hidden;
-    margin-block: 5px;
-}
-
-.dropdownContainer {
-    font-family: 'Lisu_Bosa', serif;
-    position: absolute;
-    top: 100px;
-    right: 40px;
-    z-index: 1;
-    background-color: rgb(20, 20, 20);
-    margin-bottom: 15px;
-}
-
-/* Dropdown button */
-.dropdownButton {
-    font-family: 'Lisu_Bosa', serif;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background-color: rgb(0, 0, 0);
-    color: white;
-    padding: 10px 20px;
-    border: none;
-    border-bottom: solid 1px rgb(94, 3, 117);
-    cursor: pointer;
-    font-size: 18px;
-    text-align: center;
-    transition: background-color 0.3s ease;
-}
-
-.dropdownButton:hover {
-    background-color: rgba(255, 255, 255, 0.1);
-}
-
-.dropdownContent {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    background-color: rgb(20, 20, 20);
-    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
-    width: 100%;
-    z-index: 10;
-    padding-top: 5px;
-    overflow: hidden; /* Prevents overflow for rounded edges */
-}
-
-/* Dropdown links */
-.dropdownContent a {
-    color: white; /* Contrast text on dark background */
-    padding: 10px 20px;
-    text-decoration: none;
-    display: block;
-    font-size: 16px;
-    border-bottom: solid 1px rgb(101, 6, 124);
-}
-
-.dropdownContent a:hover {
-    background-color: rgba(255, 255, 255, 0.1);
-}
-
-/* Show dropdown content when button is hovered */
-
-.arrow {
-    font-size: 12px;
-    color: white;
-    transition: transform 0.3s ease;
-}
-.disabled {
-    background-color: rgb(39, 39, 39);
-    color: inherit;
-    opacity: 0.8;
-}
-
-/* For screens 768px or less */
-@media (min-width: 576px) and (max-width: 768px) {
-    .dropdownContainer {
-        position: static;
-        margin-bottom: 15px;
-        text-align: center;
-        font-size: 2.8vw;
-    }
-
-    .dropdownButton {
-        padding: 8px 16px;
-        font-size: 2.8vw;
-    }
-
-    .dropdownContent {
-        position: static;
-    }
-
-    .dropdownContent a {
-        padding: 8px;
-        font-size: 2.8vw;
-    }
-    .teamHeader {
-        margin-bottom: 20px;
-    }
-
-    .arrow {
-        font-size: 1.6vw;
-        margin-left: 4px;
-    }
-    .memberName {
-        font-size: 4vw;
-    }
-    .teamImage {
-        width: 200px;
-        height: 200px;
-    }
-}
-@media (max-width: 576px) {
-    /* Styles for phones */
-    .memberName {
-        font-size: 5vw;
-    }
-
-    .dropdownContainer {
-        position: static;
-        margin-bottom: 15px;
-        text-align: center;
-        font-size: 4vw;
-    }
-
-    .dropdownButton {
-        padding: 8px 16px;
-        font-size: 4vw;
-    }
-
-    .dropdownContent {
-        position: static;
-    }
-
-    .dropdownContent a {
-        padding: 8px;
-        font-size: 4vw;
-    }
-    .teamHeader {
-        margin-bottom: 20px;
-    }
-
-    .arrow {
-        font-size: 2vw;
-        margin-left: 4px;
-    }
-    .teamImage {
-        width: 220px;
-        height: 220px;
-    }
-}
-
-/* Container */
-.sponsorWrapper {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 40px 20px;
-    width: 100%;
-}
-
-/* Card */
-.sponsorCard {
+.pageContainer {
     position: relative;
-    text-decoration: none;
-    width: 350px;
-    padding: 30px;
-    border-radius: 24px;
-    /* Glass Effect */
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    /* Glow */
-    box-shadow: 0 0 20px rgba(147, 51, 234, 0.2), inset 0 0 20px rgba(147, 51, 234, 0.05);
+    width: 100%;
+    min-height: 100vh;
+    background-color: #0e0117;
+    color: #ffffff;
+    overflow-x: hidden;
+}
+
+/* ==========================================================================
+   Cosmic Starry Backdrop (matching Teams & Gallery)
+   ========================================================================== */
+.cosmicBackdrop {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+}
+
+.cosmicTile {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%) rotate(-90deg) scaleY(-1);
+    width: 971.797px;
+    height: 1478.822px;
+    opacity: 0.21;
+    mix-blend-mode: lighten;
+}
+
+.cosmicTileTop {
+    top: -194px;
+}
+
+.cosmicTileMid {
+    top: 778px;
+}
+
+.cosmicImg {
+    display: block;
+    width: 101.48%;
+    height: 100.03%;
+    max-width: none;
+}
+
+/* ==========================================================================
+   Main Content Wrapper
+   ========================================================================== */
+.contentWrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 136px 24px 120px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    transition: all 0.4s ease;
-    cursor: pointer;
 }
 
-.sponsorCard:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 0 40px rgba(147, 51, 234, 0.5), inset 0 0 30px rgba(147, 51, 234, 0.1);
-    border-color: rgba(255, 255, 255, 0.3);
-}
-
-/* White Logo Box */
-.logoBox {
-    background: white;
-    width: 100%;
-    height: 180px;
-    border-radius: 16px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-bottom: 20px;
-    overflow: hidden;
-    position: relative; /* Needed for Next.js Image fill/contain */
-}
-
-/* Text */
-.sponsorText {
+.pageTitle {
+    margin: 0 0 24px;
+    font-family: 'DM Serif Display', serif;
+    font-weight: 400;
+    font-size: clamp(34px, 4.5vw, 48px);
+    line-height: 1.05;
     text-align: center;
-    color: white;
-    font-family: "Times New Roman", Times, serif;
-}
-
-.sponsorText h3 {
-    margin: 0;
-    font-size: 2rem;
-    font-weight: 500;
-    letter-spacing: 1px;
-}
-
-.sponsorText p {
-    margin: 5px 0 0 0;
-    font-size: 1rem;
-    color: rgba(255, 255, 255, 0.7);
     text-transform: uppercase;
-    letter-spacing: 2px;
-}
-/* --- Grid Layout for Multiple Sponsors --- */
-.sponsorGrid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 30px; /* Space between cards */
-  width: 100%;
-  margin-bottom: 40px;
+    color: #ffffff;
 }
 
-/* --- The Card Style (Reused & Adapted) --- */
-.sponsorCard {
-  position: relative;
-  text-decoration: none;
-  width: 300px; /* Slightly smaller than title sponsor for grid fit */
-  padding: 25px;
-  border-radius: 20px;
-  
-  /* Glass Effect */
-  background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  
-  /* Glow */
-  box-shadow: 0 0 15px rgba(147, 51, 234, 0.15), inset 0 0 15px rgba(147, 51, 234, 0.05);
-  
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transition: all 0.4s ease;
-  cursor: pointer;
+/* Subtle Year Filter Bar */
+.yearTabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 44px;
 }
 
-.sponsorCard:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 0 30px rgba(147, 51, 234, 0.4), inset 0 0 20px rgba(147, 51, 234, 0.1);
-  border-color: rgba(255, 255, 255, 0.3);
+.yearTab {
+    padding: 8px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.78);
+    font-family: 'Laila', serif;
+    font-size: 14px;
+    font-weight: 400;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease,
+        color 0.2s ease;
 }
 
-/* --- White Logo Box --- */
-.logoBox {
-  background: white;
-  width: 100%;
-  height: 160px; /* Fixed height for uniformity */
-  border-radius: 12px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-bottom: 15px;
-  overflow: hidden;
-  position: relative;
+.yearTab:hover {
+    border-color: rgba(255, 255, 255, 0.45);
+    color: #ffffff;
 }
 
-/* --- Text Styling --- */
-.sponsorText {
-  text-align: center;
-  color: white;
-  font-family: "Times New Roman", Times, serif;
-  width: 100%;
+.yearTabActive {
+    background: rgba(178, 83, 255, 0.25);
+    border-color: rgba(178, 83, 255, 0.7);
+    color: #ffffff;
 }
 
-.sponsorText h3 {
-  margin: 10px 0 5px 0;
-  font-size: 1.5rem; /* Slightly smaller for grid items */
-  font-weight: 500;
-  letter-spacing: 0.5px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+/* ==========================================================================
+   Section Headings ("TITLE SPONSORS", "OTHER SPONSORS")
+   ========================================================================== */
+.sectionBlock {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
-.sponsorText p {
-  margin: 0;
-  font-size: 0.9rem;
-  color: rgba(255, 255, 255, 0.6);
-  text-transform: uppercase;
-  letter-spacing: 1.5px;
+.sectionBlock + .sectionBlock {
+    margin-top: 88px;
 }
 
-/* --- Category Heading (for 'Banking Partner', etc.) --- */
-.partnerHeading {
-  width: 100%;
-  text-align: center;
-  color: #fff;
-  font-size: 2rem;
-  margin: 40px 0 20px 0;
-  font-family: serif;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  text-shadow: 0 0 10px rgba(147, 51, 234, 0.5);
+.sectionHeading {
+    margin: 0 0 42px;
+    font-family: 'Cinzel', 'DM Serif Display', serif;
+    font-weight: 400;
+    font-size: clamp(20px, 2.4vw, 28px);
+    line-height: 1.2;
+    letter-spacing: 0.06em;
+    text-align: center;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+/* ==========================================================================
+   Title Sponsors Grid (3 columns on desktop, centered when fewer)
+   ========================================================================== */
+.titleGrid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 52px 56px;
+    width: 100%;
+    max-width: 960px;
+}
+
+.titleCard {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    width: 240px;
+    text-decoration: none;
+    color: #ffffff;
+    transition: transform 0.25s ease;
+}
+
+.titleCard:hover {
+    transform: translateY(-4px);
+}
+
+.titleLogoBox {
+    width: 224px;
+    height: 224px;
+    background-color: #ffffff;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+.titleName {
+    margin: 0;
+    font-family: 'Laila', serif;
+    font-weight: 500;
+    font-size: 22px;
+    line-height: 1.4;
+    text-align: center;
+    color: #ffffff;
+}
+
+.titleRole {
+    margin: 0;
+    font-family: 'Laila', serif;
+    font-weight: 400;
+    font-size: 15px;
+    line-height: 1.4;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.82);
+}
+
+/* ==========================================================================
+   Other Sponsors Grid (5 columns on desktop)
+   ========================================================================== */
+.otherGrid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 44px 28px;
+    width: 100%;
+    max-width: 1080px;
+    justify-items: center;
+}
+
+.otherCard {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    max-width: 180px;
+    text-decoration: none;
+    color: #ffffff;
+    transition: transform 0.25s ease;
+}
+
+.otherCard:hover {
+    transform: translateY(-4px);
+}
+
+.otherLogoBox {
+    width: 128px;
+    height: 128px;
+    background-color: #ffffff;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+}
+
+.otherName {
+    margin: 0;
+    font-family: 'Laila', serif;
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 1.4;
+    text-align: center;
+    color: #ffffff;
+}
+
+.otherRole {
+    margin: 0;
+    font-family: 'Laila', serif;
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 1.35;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.cardText {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    width: 100%;
+}
+
+.logoImg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.logoFallback {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: #0e0117;
+    text-align: center;
+    line-height: 1.2;
+}
+
+/* ==========================================================================
+   Responsive Adjustments
+   ========================================================================== */
+@media (max-width: 1024px) {
+    .otherGrid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 36px 24px;
+    }
+}
+
+@media (max-width: 640px) {
+    .contentWrapper {
+        padding: 108px 16px 84px;
+    }
+
+    .sectionBlock + .sectionBlock {
+        margin-top: 64px;
+    }
+
+    .sectionHeading {
+        margin-bottom: 28px;
+    }
+
+    .titleLogoBox {
+        width: 184px;
+        height: 184px;
+    }
+
+    .otherGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 28px 16px;
+    }
+
+    .otherLogoBox {
+        width: 112px;
+        height: 112px;
+    }
 }
