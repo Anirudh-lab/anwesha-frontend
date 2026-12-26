@@ -22,6 +22,24 @@ const isValidEmail = (email) =>
     email.trim().length > 0 &&
     email.trim().toLowerCase() !== 'user@example.com'
 
+// Pure image-framing hint by Google Drive asset ID when an uploaded photo is
+// wide-screen with white screenshot borders and an off-center subject.
+const IMAGE_FRAMING_BY_ID = {
+    '14_KebKBJHbO58IFmMIhO53Zt_gWTnDRK': {
+        objectPosition: '10% 50%',
+        transform: 'scale(1.44)',
+        transformOrigin: '24% 46%',
+    },
+}
+
+const getImageFramingStyle = (src) => {
+    if (typeof src !== 'string') return undefined
+    for (const [id, style] of Object.entries(IMAGE_FRAMING_BY_ID)) {
+        if (src.includes(id)) return style
+    }
+    return undefined
+}
+
 function TeamMemberCard({ item, defaultRole }) {
     const [flipped, setFlipped] = useState(false)
     const [imgSrc, setImgSrc] = useState(item.image || '/ourteam/member-placeholder.png')
@@ -29,6 +47,7 @@ function TeamMemberCard({ item, defaultRole }) {
     const mailHref = isValidEmail(item.email) ? `mailto:${item.email.trim()}` : null
     const linkedinHref = isValidHttpUrl(item.linkedin) ? item.linkedin.trim() : null
     const instagramHref = isValidHttpUrl(item.instagram) ? item.instagram.trim() : null
+    const photoStyle = getImageFramingStyle(imgSrc)
 
     const socialItems = [
         mailHref && {
@@ -76,20 +95,16 @@ function TeamMemberCard({ item, defaultRole }) {
                     <div className={styles.flipFront}>
                         <img
                             src={imgSrc}
-                            alt=""
-                            aria-hidden="true"
-                            className={styles.memberPhotoBackdrop}
-                        />
-                        <img
-                            src={imgSrc}
                             alt={item.name}
                             className={styles.memberPhoto}
+                            style={photoStyle}
                             onError={() => {
                                 if (imgSrc !== '/ourteam/member-placeholder.png') {
                                     setImgSrc('/ourteam/member-placeholder.png')
                                 }
                             }}
                         />
+                        <div className={styles.photoScrim} aria-hidden="true" />
                     </div>
                     <div className={styles.flipBack}>
                         <img
