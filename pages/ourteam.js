@@ -40,7 +40,7 @@ const getImageFramingStyle = (src) => {
     return undefined
 }
 
-function TeamMemberCard({ item, defaultRole }) {
+function TeamMemberCard({ item }) {
     const [flipped, setFlipped] = useState(false)
     const [imgSrc, setImgSrc] = useState(item.image || '/ourteam/member-placeholder.png')
 
@@ -147,13 +147,12 @@ function TeamMemberCard({ item, defaultRole }) {
 
             <div className={styles.memberMeta}>
                 <p className={styles.memberName}>{item.name?.trim()}</p>
-                <p className={styles.memberRole}>{item.role || defaultRole}</p>
             </div>
         </div>
     )
 }
 
-function CommitteeSection({ data, titleLine1, titleLine2, defaultRole }) {
+function CommitteeSection({ data, titleLine1, titleLine2 }) {
     if (!data || data.length === 0) return null
 
     return (
@@ -194,7 +193,6 @@ function CommitteeSection({ data, titleLine1, titleLine2, defaultRole }) {
                     <TeamMemberCard
                         key={`${item.name}-${item.image}-${index}`}
                         item={item}
-                        defaultRole={defaultRole}
                     />
                 ))}
             </div>
@@ -321,7 +319,6 @@ export default function Ourteam({ initialSections = [] }) {
                             data={committee.members}
                             titleLine1={committee.titleLine1}
                             titleLine2={committee.titleLine2}
-                            defaultRole={committee.defaultRole}
                         />
                     ))}
                 </div>
