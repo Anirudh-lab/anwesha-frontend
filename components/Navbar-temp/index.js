@@ -153,26 +153,22 @@ function Navigation() {
         }
     }
 
-    const renderNavLink = (link) => {
-        const active = link.match.includes(router.pathname)
-        return (
-            <li key={link.label}>
-                <Link
-                    className={cn(styles.linknav, active && styles.linkActive)}
-                    href={link.href}
-                    aria-current={active ? 'page' : undefined}
-                >
-                    {link.label}
-                </Link>
-            </li>
-        )
+    if (
+        router.pathname === '/aboutus' ||
+        router.pathname === '/events' ||
+        router.pathname === '/events/[eventId]'
+    ) {
+        return null
     }
 
     return (
         <>
             <header
                 id="nav_div"
-                className={cn(styles.mainNav, !isHome && styles.mainNavInner)}
+                className={styles.mainNav}
+                style={{
+                    color: isHome ? 'white' : 'black',
+                }}
                 ref={refNav}
             >
                 <button

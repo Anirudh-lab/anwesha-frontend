@@ -37,16 +37,19 @@ const Footer = () => {
     const pathname = usePathname()
     const isCA_page = pathname === '/campusambassador' || pathname === '/social-icon'
 
-    return (
-        <footer className={clsx(styles.footer, isCA_page && 'w-[100vw]')}>
-            {/* Subtle geometric triangle pattern extracted from Figma Frame 239505 */}
-            <div className={styles.patternLayer} aria-hidden="true">
-                <img
-                    src="/home27/footer/pattern.svg"
-                    alt=""
-                    className={styles.patternImg}
-                />
-            </div>
+  if (
+    pathname === "/aboutus" ||
+    pathname === "/events" ||
+    pathname?.startsWith("/events/")
+  ) {
+    return null;
+  }
+
+  return (
+    <footer className={clsx(styles.footer, isCA_page && "w-[100vw]")}>
+      <div className={styles.flower} aria-hidden="true">
+        <Image src="/footer/flower.svg" alt="" width={180} height={120} />
+      </div>
 
             <div className={styles.inner}>
                 <div className={styles.topRow}>
