@@ -93,9 +93,9 @@
 /* ---------- Loading ---------- */
 .skeleton {
     width: 100%;
-    aspect-ratio: 300 / 520;
+    aspect-ratio: 300 / 650;
     display: grid;
-    grid-template-rows: 3fr 1.2fr;
+    grid-template-rows: 3fr 2fr;
     border-radius: 22px;
     overflow: hidden;
     background: linear-gradient(160deg, #3d2a8f, #1a1048 60%, #0b0612);
@@ -138,7 +138,7 @@
 .skLineShort { width: 62%; height: 6%; }
 
 .skQr {
-    width: 34%;
+    width: 60%;
     aspect-ratio: 1;
     border-radius: 12px;
 }

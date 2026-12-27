@@ -105,7 +105,7 @@ const FestTicket = React.forwardRef(function FestTicket(
     const holderH = sourceY + (registeredFrom.length ? 32 : 0) - holderY
     const perfY = holderY + holderH
     const stubY = perfY + 22
-    const H = stubY + 146
+    const H = stubY + (payLater ? 288 : 272)
     const notchY = perfY + 11
 
     const holderName = clip(name || 'Ticket holder', 34)
@@ -338,24 +338,18 @@ const FestTicket = React.forwardRef(function FestTicket(
                 <line x1={PAD + 2} y1={notchY} x2={W - PAD - 2} y2={notchY} stroke="#ffffff" strokeOpacity="0.28" strokeWidth="2" strokeDasharray="6 5" />
 
                 <rect x="0" y={stubY} width={W} height={H - stubY} fill="#000000" opacity="0.42" />
-                <rect x={PAD} y={stubY + 14} width="112" height="112" rx="12" fill="#ffffff" stroke={t.trim} strokeWidth="2" />
-                <QRCode x={PAD + 7} y={stubY + 21} value={qrToken || 'ANWESHA'} size={98} bgColor="#FFFFFF" fgColor="#160c20" level="M" />
+                {/* Large on purpose: it has to scan fast from a phone screen at the gate */}
+                <rect x="52" y={stubY + 8} width="196" height="196" rx="14" fill="#ffffff" stroke={t.trim} strokeWidth="2" />
+                <QRCode x={60} y={stubY + 16} value={qrToken || 'ANWESHA'} size={180} bgColor="#FFFFFF" fgColor="#160c20" level="M" />
 
-                <text x="146" y={stubY + 32} fontFamily={SANS} fontWeight="800" fontSize="10.5" letterSpacing="2" fill={t.trim}>SCAN AT GATE</text>
-                <text fontFamily={SANS} fontWeight="600" fontSize="9.5" fill="#ffffff" opacity="0.82">
-                    <tspan x="146" y={stubY + 50}>Valid only on the</tspan>
-                    <tspan x="146" y={stubY + 63}>highlighted days.</tspan>
-                    <tspan x="146" y={stubY + 76}>Carry your college ID.</tspan>
-                </text>
-                {payLater && (
-                    <text fontFamily={SANS} fontWeight="800" fontSize="9" letterSpacing="0.6" fill="#fbbf24">
-                        <tspan x="146" y={stubY + 94}>College pays later ·</tspan>
-                        <tspan x="146" y={stubY + 106}>entry allowed</tspan>
-                    </text>
-                )}
-                <text x="146" y={stubY + 124} fontFamily={MONO} fontWeight="700" fontSize="9.5" fill="#ffffff" opacity="0.9">
-                    {passCode}
-                </text>
+                <g textAnchor="middle" fontFamily={SANS}>
+                    <text x={W / 2} y={stubY + 224} fontWeight="800" fontSize="10.5" letterSpacing="2" fill={t.trim}>SCAN AT GATE</text>
+                    <text x={W / 2} y={stubY + 239} fontWeight="600" fontSize="9" fill="#ffffff" opacity="0.82">Valid on the highlighted days. Carry your college ID.</text>
+                    {payLater && (
+                        <text x={W / 2} y={stubY + 255} fontWeight="800" fontSize="9" letterSpacing="0.6" fill="#fbbf24">College pays later · entry allowed</text>
+                    )}
+                    <text x={W / 2} y={H - 15} fontFamily={MONO} fontWeight="700" fontSize="9.5" fill="#ffffff" opacity="0.9">{passCode}</text>
+                </g>
             </g>
 
             <rect x="1" y="1" width={W - 2} height={H - 2} rx="25" fill="none" stroke={t.trim} strokeOpacity="0.45" strokeWidth="2" mask={`url(#ft-mask-${uid})`} />
