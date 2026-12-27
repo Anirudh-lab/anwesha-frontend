@@ -1,18 +1,11 @@
 import Head from 'next/head'
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import styles from '../styles/ourteam.module.css'
-import { fetchTeamSectionsFromSheet } from '../lib/teamSheet'
-
-const LANTERNS = [
-    { id: 1, src: '/ourteam/lantern-1.svg', className: styles.lantern1, delay: 0.05, floatY: -10, duration: 4.6 },
-    { id: 2, src: '/ourteam/lantern-2.svg', className: styles.lantern2, delay: 0.18, floatY: -8, duration: 5.2 },
-    { id: 3, src: '/ourteam/lantern-3.svg', className: styles.lantern3, delay: 0.1, floatY: -12, duration: 4.9 },
-    { id: 4, src: '/ourteam/lantern-4.svg', className: styles.lantern4, delay: 0.28, floatY: -7, duration: 4.2 },
-    { id: 5, src: '/ourteam/lantern-5.svg', className: styles.lantern5, delay: 0.22, floatY: -6, duration: 4.8 },
-    { id: 6, src: '/ourteam/lantern-6.svg', className: styles.lantern6, delay: 0.32, floatY: -7, duration: 5.0 },
-    { id: 7, src: '/ourteam/lantern-7.svg', className: styles.lantern7, delay: 0.14, floatY: -8, duration: 4.4 },
-]
+import {
+    fetchTeamSectionsFromSheet,
+    getDriveImageCandidates,
+} from '../lib/teamSheet'
 
 const isValidHttpUrl = (url) =>
     typeof url === 'string' && /^https?:\/\//i.test(url.trim())
@@ -40,9 +33,16 @@ const getImageFramingStyle = (src) => {
     return undefined
 }
 
-function TeamMemberCard({ item }) {
+function TeamMemberCard({ item, priority = false }) {
     const [flipped, setFlipped] = useState(false)
-    const [imgSrc, setImgSrc] = useState(item.image || '/ourteam/member-placeholder.png')
+    const candidates = useMemo(() => getDriveImageCandidates(item.image), [item.image])
+    const [candidateIndex, setCandidateIndex] = useState(0)
+
+    useEffect(() => {
+        setCandidateIndex(0)
+    }, [candidates])
+
+    const imgSrc = candidates[candidateIndex] || '/ourteam/member-placeholder.png'
 
     const mailHref = isValidEmail(item.email) ? `mailto:${item.email.trim()}` : null
     const linkedinHref = isValidHttpUrl(item.linkedin) ? item.linkedin.trim() : null
@@ -98,19 +98,25 @@ function TeamMemberCard({ item }) {
                             alt={item.name}
                             className={styles.memberPhoto}
                             style={photoStyle}
+                            loading={priority ? 'eager' : 'lazy'}
+                            fetchPriority={priority ? 'high' : undefined}
+                            decoding="async"
+                            referrerPolicy="no-referrer"
                             onError={() => {
-                                if (imgSrc !== '/ourteam/member-placeholder.png') {
-                                    setImgSrc('/ourteam/member-placeholder.png')
-                                }
+                                setCandidateIndex((prev) =>
+                                    prev + 1 < candidates.length ? prev + 1 : prev
+                                )
                             }}
                         />
                         <div className={styles.photoScrim} aria-hidden="true" />
                     </div>
                     <div className={styles.flipBack}>
                         <img
-                            src="/ourteam/card-mandala.png"
+                            src="/ourteam/card-mandala.jpg"
                             alt=""
                             aria-hidden="true"
+                            loading="lazy"
+                            decoding="async"
                             className={styles.mandalaBg}
                         />
                         {socialItems.length > 0 && (
@@ -152,7 +158,7 @@ function TeamMemberCard({ item }) {
     )
 }
 
-function CommitteeSection({ data, titleLine1, titleLine2 }) {
+function CommitteeSection({ data, titleLine1, titleLine2, isFirst = false }) {
     if (!data || data.length === 0) return null
 
     return (
@@ -193,6 +199,7 @@ function CommitteeSection({ data, titleLine1, titleLine2 }) {
                     <TeamMemberCard
                         key={`${item.name}-${item.image}-${index}`}
                         item={item}
+                        priority={isFirst && index < 6}
                     />
                 ))}
             </div>
@@ -200,15 +207,52 @@ function CommitteeSection({ data, titleLine1, titleLine2 }) {
     )
 }
 
+const TEAM_CACHE_KEY = 'anwesha_team_sections_v1'
+let memoryCachedSections = null
+
+function readCachedTeamSections() {
+    if (Array.isArray(memoryCachedSections) && memoryCachedSections.length > 0) {
+        return memoryCachedSections
+    }
+    if (typeof window === 'undefined') return null
+    try {
+        const raw = window.sessionStorage.getItem(TEAM_CACHE_KEY)
+        if (!raw) return null
+        const parsed = JSON.parse(raw)
+        if (Array.isArray(parsed) && parsed.length > 0) {
+            memoryCachedSections = parsed
+            return parsed
+        }
+    } catch {
+        // Ignore storage errors
+    }
+    return null
+}
+
+function writeCachedTeamSections(sections) {
+    if (!Array.isArray(sections) || sections.length === 0) return
+    memoryCachedSections = sections
+    if (typeof window === 'undefined') return
+    try {
+        window.sessionStorage.setItem(TEAM_CACHE_KEY, JSON.stringify(sections))
+    } catch {
+        // Ignore storage errors
+    }
+}
+
 export async function getStaticProps() {
     try {
-        const initialSections = await fetchTeamSectionsFromSheet()
+        const initialSections = await fetchTeamSectionsFromSheet({
+            timeoutMs: 3500,
+            retries: 0,
+            allowApiFallback: false,
+        })
         return {
             props: { initialSections },
             revalidate: 60,
         }
     } catch (error) {
-        console.error('Failed to fetch team data from Google Sheet:', error)
+        console.warn('Skipping SSR team sheet prefill:', error?.message || error)
         return {
             props: { initialSections: [] },
             revalidate: 60,
@@ -218,107 +262,125 @@ export async function getStaticProps() {
 
 export default function Ourteam({ initialSections = [] }) {
     const [sections, setSections] = useState(initialSections)
+    const [loading, setLoading] = useState(initialSections.length === 0)
+    const [loadError, setLoadError] = useState(false)
+
+    const loadTeam = useCallback(async (hasExistingData) => {
+        if (!hasExistingData) {
+            setLoading(true)
+            setLoadError(false)
+        }
+        try {
+            const freshSections = await fetchTeamSectionsFromSheet({
+                timeoutMs: 15000,
+                retries: 2,
+                allowApiFallback: true,
+                forceFresh: true,
+            })
+            if (freshSections.length > 0) {
+                setSections(freshSections)
+                writeCachedTeamSections(freshSections)
+                setLoadError(false)
+            } else if (!hasExistingData) {
+                setLoadError(true)
+            }
+        } catch (error) {
+            console.warn('Live team sheet refresh failed:', error?.message || error)
+            if (!hasExistingData) {
+                setLoadError(true)
+            }
+        } finally {
+            setLoading(false)
+        }
+    }, [])
 
     useEffect(() => {
         let active = true
-        fetchTeamSectionsFromSheet()
-            .then((freshSections) => {
-                if (active && freshSections.length > 0) {
-                    setSections(freshSections)
-                }
-            })
-            .catch((error) => {
-                console.error('Live team sheet refresh failed:', error)
-            })
+        let hasExisting = initialSections.length > 0
+
+        if (hasExisting) {
+            writeCachedTeamSections(initialSections)
+        } else {
+            const cached = readCachedTeamSections()
+            if (cached && cached.length > 0) {
+                setSections(cached)
+                setLoading(false)
+                hasExisting = true
+            }
+        }
+
+        const run = async () => {
+            if (!active) return
+            await loadTeam(hasExisting)
+        }
+        run()
         return () => {
             active = false
         }
-    }, [])
+    }, [initialSections, loadTeam])
     return (
         <div className={styles.parentContainer}>
             <Head>
                 <title>Team - Anwesha 2027</title>
                 <meta name="description" content="Team - Anwesha 2027, IIT Patna" />
+                <link rel="preconnect" href="https://lh3.googleusercontent.com" />
+                <link rel="dns-prefetch" href="https://lh3.googleusercontent.com" />
             </Head>
 
-            <section className={styles.heroSection}>
+            <div className={styles.skyBackdrop} aria-hidden="true">
                 <img
-                    src="/ourteam/hero-bg.png"
+                    src="/ourteam/wave-bg.jpg"
                     alt=""
-                    aria-hidden="true"
-                    className={styles.heroBg}
+                    decoding="async"
+                    className={styles.skyImg}
                 />
+            </div>
 
-                <div className={styles.heroContent}>
-                    <h1 className="sr-only">Team Anwesha&apos;26</h1>
-                    <p className={styles.heroSubTitle} aria-hidden="true">
-                        Team
-                    </p>
-                    <p className={styles.heroMainTitle} aria-hidden="true">
-                        Anwesha’26
-                    </p>
-                </div>
-
-                <div className={styles.lanternLayer} aria-hidden="true">
-                    {LANTERNS.map((lantern) => (
-                        <motion.div
-                            key={lantern.id}
-                            className={`${styles.lantern} ${lantern.className}`}
-                            initial={{ opacity: 0, y: 120 }}
-                            animate={{
-                                opacity: 1,
-                                y: [0, lantern.floatY, 0],
-                            }}
-                            transition={{
-                                opacity: {
-                                    duration: 1.02,
-                                    delay: lantern.delay,
-                                    ease: [0.22, 1, 0.36, 1],
-                                },
-                                y: {
-                                    duration: lantern.duration,
-                                    delay: lantern.delay,
-                                    repeat: Infinity,
-                                    repeatType: 'mirror',
-                                    ease: 'easeInOut',
-                                },
-                            }}
-                        >
-                            <img
-                                src={lantern.src}
-                                alt=""
-                                className={styles.lanternImg}
-                            />
-                        </motion.div>
-                    ))}
-                </div>
-
-                <div className={styles.heroFadeBottom} aria-hidden="true" />
+            <section className={styles.heroSection}>
+                <motion.div
+                    className={styles.heroContent}
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                >
+                    <h1 className="sr-only">
+                        Team Anwesha&apos;26 — From the ordinary to the extraordinary
+                    </h1>
+                    <img
+                        src="/ourteam/team-title.png"
+                        alt=""
+                        aria-hidden="true"
+                        className={styles.heroTitleImg}
+                    />
+                </motion.div>
             </section>
 
             <div className={styles.teamsSection}>
-                <div className={styles.cosmicBackdrop} aria-hidden="true">
-                    <div className={`${styles.cosmicTile} ${styles.cosmicTileTop}`}>
-                        <img src="/ourteam/cosmic-bg.png" alt="" className={styles.cosmicImg} />
-                    </div>
-                    <div className={`${styles.cosmicTile} ${styles.cosmicTileMid}`}>
-                        <img src="/ourteam/cosmic-bg.png" alt="" className={styles.cosmicImg} />
-                    </div>
-                    <div className={`${styles.cosmicTile} ${styles.cosmicTileLow}`}>
-                        <img src="/ourteam/cosmic-bg.png" alt="" className={styles.cosmicImg} />
-                    </div>
-                    <div className={`${styles.cosmicTile} ${styles.cosmicTileDeep}`}>
-                        <img src="/ourteam/cosmic-bg.png" alt="" className={styles.cosmicImg} />
-                    </div>
-                </div>
-
                 <div className={styles.committeesStack}>
-                    {sections.map((committee) => (
+                    {loading && sections.length === 0 && (
+                        <p className={styles.statusText}>Loading team members...</p>
+                    )}
+                    {!loading && loadError && sections.length === 0 && (
+                        <div className={styles.statusBox}>
+                            <p className={styles.statusText}>
+                                Unable to load team members right now.
+                            </p>
+                            <button
+                                type="button"
+                                className={styles.retryBtn}
+                                onClick={() => loadTeam(false)}
+                            >
+                                Retry
+                            </button>
+                        </div>
+                    )}
+                    {sections.map((committee, sectionIdx) => (
                         <CommitteeSection
                             key={committee.key}
                             data={committee.members}
                             titleLine1={committee.titleLine1}
                             titleLine2={committee.titleLine2}
+                            isFirst={sectionIdx === 0}
                         />
                     ))}
                 </div>
