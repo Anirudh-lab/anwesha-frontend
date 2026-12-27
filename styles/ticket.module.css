@@ -61,35 +61,6 @@
     gap: 18px;
 }
 
-/* ---------- Ticket frame (landscape → portrait on phones) ---------- */
-.frame {
-    width: 100%;
-    max-width: 900px;
-}
-
-.frameInner {
-    width: 100%;
-}
-
-@media (max-width: 640px) {
-    .frame {
-        container-type: inline-size;
-        aspect-ratio: 380 / 900;
-        position: relative;
-        max-width: 380px;
-    }
-
-    .frameInner {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: calc(100cqw * 900 / 380);
-        height: 100cqw;
-        transform-origin: top left;
-        transform: translateX(100cqw) rotate(90deg);
-    }
-}
-
 .passFrame {
     width: 100%;
     max-width: 360px;
@@ -122,12 +93,12 @@
 /* ---------- Loading ---------- */
 .skeleton {
     width: 100%;
-    aspect-ratio: 900 / 380;
+    aspect-ratio: 300 / 650;
     display: grid;
-    grid-template-columns: 660fr 240fr;
+    grid-template-rows: 3fr 2fr;
     border-radius: 22px;
     overflow: hidden;
-    background: linear-gradient(135deg, #4a0f28, #2a0a1a 60%, #3a1226);
+    background: linear-gradient(160deg, #3d2a8f, #1a1048 60%, #0b0612);
     border: 1px solid rgba(217, 169, 78, 0.35);
     box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.6);
 }
@@ -137,7 +108,7 @@
     display: flex;
     flex-direction: column;
     gap: 3.2%;
-    border-right: 1.5px dashed rgba(217, 169, 78, 0.35);
+    border-bottom: 1.5px dashed rgba(217, 169, 78, 0.35);
 }
 
 .skRight {
@@ -167,7 +138,7 @@
 .skLineShort { width: 62%; height: 6%; }
 
 .skQr {
-    width: 76%;
+    width: 60%;
     aspect-ratio: 1;
     border-radius: 12px;
 }
