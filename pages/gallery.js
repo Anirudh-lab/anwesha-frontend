@@ -165,8 +165,7 @@ export default function GalleryPage() {
 
             {/* Starry Night Sky Backdrop */}
             <div className={styles.skyBackdrop} aria-hidden="true">
-                <img src="/ourteam/hero-bg.png" alt="" className={styles.skyClouds} />
-                <div className={styles.starfield} />
+                <img src="/gallery/figma/sky-bg.png" alt="" className={styles.skyClouds} />
             </div>
 
             {/* Frame 1: Intro Hero (GALLERY - 1) */}
@@ -248,7 +247,9 @@ export default function GalleryPage() {
             </section>
 
             {/* Sponsors Marquee Strip */}
-            <SponsorsSection />
+            <div className={styles.sponsorsWrap}>
+                <SponsorsSection />
+            </div>
 
             {/* Lightbox Modal */}
             {lightboxIndex !== null && (

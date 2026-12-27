@@ -119,12 +119,7 @@ export default function Oursponsors() {
             </Head>
 
             <div className={styles.cosmicBackdrop} aria-hidden="true">
-                <div className={`${styles.cosmicTile} ${styles.cosmicTileTop}`}>
-                    <img src="/ourteam/cosmic-bg.png" alt="" className={styles.cosmicImg} />
-                </div>
-                <div className={`${styles.cosmicTile} ${styles.cosmicTileMid}`}>
-                    <img src="/ourteam/cosmic-bg.png" alt="" className={styles.cosmicImg} />
-                </div>
+                <img src="/sponsors/sponsors-bg.png" alt="" className={styles.skyImg} />
             </div>
 
             <main className={styles.container}>
