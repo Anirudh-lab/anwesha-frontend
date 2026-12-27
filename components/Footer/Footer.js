@@ -44,6 +44,14 @@ const Footer = () => {
   const isCA_page = pathname === "/campusambassador" || pathname === "/social-icon";
   const { passesLive } = useFestCatalog();
 
+  if (
+    pathname === "/aboutus" ||
+    pathname === "/events" ||
+    pathname?.startsWith("/events/")
+  ) {
+    return null;
+  }
+
   return (
     <footer className={clsx(styles.footer, isCA_page && "w-[100vw]")}>
       <div className={styles.flower} aria-hidden="true">

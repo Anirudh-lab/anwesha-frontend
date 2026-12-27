@@ -119,12 +119,22 @@ function Navigation() {
         }
     }
 
+    if (
+        router.pathname === '/aboutus' ||
+        router.pathname === '/events' ||
+        router.pathname === '/events/[eventId]'
+    ) {
+        return null
+    }
+
     return (
         <>
             <div
                 id="nav_div"
                 className={styles.mainNav}
-                style={{ color: isHome ? 'white' : 'black' }}
+                style={{
+                    color: isHome ? 'white' : 'black',
+                }}
                 ref={refNav}
             >
                 <button
