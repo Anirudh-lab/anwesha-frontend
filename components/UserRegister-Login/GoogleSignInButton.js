@@ -13,6 +13,7 @@ const GoogleSignInButton = ({
     callbackUrl,
     disabled = false,
     className = '',
+    loadingColor = '#c3b5cd',
 }) => {
     const auth = useContext(AuthContext)
     const containerRef = useRef(null)
@@ -93,7 +94,7 @@ const GoogleSignInButton = ({
                 }}
             />
             {!ready && (
-                <div style={{ fontSize: '0.78rem', color: '#c3b5cd', marginTop: 6 }}>
+                <div style={{ fontSize: '0.78rem', color: loadingColor, marginTop: 6 }}>
                     Loading Google Sign-In...
                 </div>
             )}
