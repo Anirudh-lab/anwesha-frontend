@@ -1,18 +1,14 @@
-import React, { useState, useEffect, useContext, useCallback } from 'react'
+import React, { useState, useEffect, useContext } from 'react'
 import { AuthContext } from '../authContext'
 import { ToastContainer, toast } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
-import ExitStatusModal from './ExitStatusModal'
 import Loader, { ButtonLoader } from '../Loader'
 import Link from 'next/link'
-import { CalendarDays, CreditCard, DoorOpen, LogOut, MapPin, Ticket, Users } from 'lucide-react'
+import { CalendarDays, CreditCard, MapPin, Ticket, Users } from 'lucide-react'
 import ev from './MyEvents.module.css'
 import { startPayment } from '../../lib/atomPay'
 
 const host = process.env.NEXT_PUBLIC_HOST || '/api/backend'
-
-const isConfirmedRegistration = (registration) =>
-    registration.payment_done || registration.registration_status === 'CONFIRMED'
 
 const STATUS_BADGES = {
     PAID: { label: 'Paid', tone: 'success' },
@@ -35,177 +31,41 @@ const formatSchedule = (start, end) => {
     return `${day} · ${time(startDate)}${hasEnd ? ` – ${time(endDate)}` : ''} IST`
 }
 
-const formatExitTime = (value) =>
-    new Date(value).toLocaleString('en-IN', {
-        timeZone: 'Asia/Kolkata',
-        day: 'numeric',
-        month: 'short',
-        hour: 'numeric',
-        minute: '2-digit',
-    })
+const TICKET_NOTES = {
+    TICKET_NOT_ACTIVE: 'Ticket is not active yet.',
+    ID_NOT_VERIFIED: 'Your ticket will be ready once your college ID and Aadhaar card are verified.',
+    TICKET_REVOKED: 'Your ticket was closed by the organisers. Please contact the registration desk.',
+    TICKET_UNAVAILABLE: 'Your ticket could not be loaded right now. Please try again in a while.',
+}
 
 function MyEvents() {
     const [events, setEvents] = useState({ solo: [], team: [] })
     const [passes, setPasses] = useState([])
-    const [gate, setGate] = useState({ entered: false, revokedAt: null })
-    const [clockOffset, setClockOffset] = useState(0)
-    const [now, setNow] = useState(() => Date.now())
-    const [refreshKey, setRefreshKey] = useState(0)
-    const [exitingEventId, setExitingEventId] = useState(null)
-    const [exitPass, setExitPass] = useState(null)
     const [loadingEvents, setLoadingEvents] = useState(true)
     const [payingId, setPayingId] = useState(null)
     const [ticket, setTicket] = useState(null)
     const userData = useContext(AuthContext)
     const authHeaders = userData?.getAuthHeaders ? userData.getAuthHeaders() : {}
 
-    const allRegistrations = [...(events.solo || []), ...(events.team || [])]
-    const hasPendingExit = allRegistrations.some(
-        (e) => isConfirmedRegistration(e) && e.exit_enabled_at && !e.exited_at
-    )
-    const isExitTimeReached = (e) => Date.parse(e.exit_enabled_at) <= now + clockOffset
-    const awaitingEntry =
-        !gate.entered &&
-        !gate.revokedAt &&
-        allRegistrations.some(
-            (e) => isConfirmedRegistration(e) && e.exit_enabled_at && !e.exited_at && isExitTimeReached(e)
-        )
-    const canExit = (e) =>
-        isConfirmedRegistration(e) &&
-        Boolean(e.exit_enabled_at) &&
-        !e.exited_at &&
-        gate.entered &&
-        !gate.revokedAt &&
-        isExitTimeReached(e)
-
-    useEffect(() => {
-        if (!hasPendingExit) return
-        setNow(Date.now())
-        const timer = setInterval(() => setNow(Date.now()), 5000)
-        return () => clearInterval(timer)
-    }, [hasPendingExit])
-
-    useEffect(() => {
-        if (!awaitingEntry) return
-        setRefreshKey((key) => key + 1)
-        const timer = setInterval(() => setRefreshKey((key) => key + 1), 30000)
-        return () => clearInterval(timer)
-    }, [awaitingEntry])
-
-    useEffect(() => {
-        if (!hasPendingExit) return
-        const onVisibilityChange = () => {
-            if (document.visibilityState === 'visible') setRefreshKey((key) => key + 1)
-        }
-        document.addEventListener('visibilitychange', onVisibilityChange)
-        return () => document.removeEventListener('visibilitychange', onVisibilityChange)
-    }, [hasPendingExit])
-
-    const closeExitPass = useCallback(() => setExitPass(null), [])
-
-    const requestExit = async (registration) => {
-        setExitingEventId(registration.event_id)
-        try {
-            const res = await fetch(`${host}/registration/exit`, {
-                method: 'POST',
-                headers: {
-                    ...authHeaders,
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ event_id: registration.event_id }),
-            })
-            const data = await res.json().catch(() => ({}))
-
-            if (!res.ok || !data.success || !data.exit) {
-                toast.error(data.message || 'Could not record your exit. Please try again.', { autoClose: 4000 })
-                setRefreshKey((key) => key + 1)
-                return
-            }
-
-            const exitedAt = data.exit.exited_at
-            const markExited = (list) =>
-                (list || []).map((item) =>
-                    item.event_id === registration.event_id ? { ...item, exited_at: exitedAt } : item
-                )
-            setEvents((prev) => ({ ...prev, solo: markExited(prev.solo), team: markExited(prev.team) }))
-            setGate((prev) => ({ entered: false, revokedAt: prev.revokedAt || exitedAt }))
-            setExitPass(data.exit)
-        } catch (error) {
-            console.error('[MyEvents] Exit error:', error)
-            toast.error('Network error. Please try again.', { autoClose: 3000 })
-        } finally {
-            setExitingEventId(null)
-        }
-    }
-
-    const handleExit = (registration) => {
-        const confirmed = window.confirm(
-            `Mark your exit from ${registration.event_name}?\n\nYour QR code will stop working and you can't re-enter.`
-        )
-        if (confirmed) requestExit(registration)
-    }
-
-    const renderTicketControls = (e) => {
-        if (!ticket || e.exited_at || !isConfirmedRegistration(e)) return null
-
+    const renderTicket = () => {
+        if (!ticket) return null
         if (ticket.available && ticket.link) {
             return (
-                <Link href={ticket.link} className={ev.primaryAction}>
-                    <Ticket size={16} aria-hidden="true" />
-                    View ticket
-                </Link>
+                <div className={ev.ticketBar}>
+                    <p className={ev.note}>Your ticket is ready. It covers your pass, events and stay.</p>
+                    <Link href={ticket.link} className={ev.primaryAction}>
+                        <Ticket size={16} aria-hidden="true" />
+                        View ticket
+                    </Link>
+                </div>
             )
         }
-
-        const pendingNotes = {
-            ID_NOT_VERIFIED: 'Your ticket will appear here once your college ID and Aadhaar card are verified.',
-            TICKET_NOT_SENT: 'Your documents are verified. Your ticket will appear here as soon as the Anwesha team issues it.',
-        }
-
-        if (pendingNotes[ticket.reason]) {
-            return <p className={ev.note}>{pendingNotes[ticket.reason]}</p>
-        }
-
-        return null
-    }
-
-    const renderExitControls = (e) => {
-        const isBusy = exitingEventId === e.event_id
-
-        if (e.exited_at) {
-            return (
-                <>
-                    <p className={ev.exitedNote}>Exited at {formatExitTime(e.exited_at)} · QR revoked</p>
-                    <button
-                        type="button"
-                        className={ev.secondaryAction}
-                        disabled={isBusy}
-                        onClick={() => requestExit(e)}
-                    >
-                        <ButtonLoader loading={isBusy} label="Loading…">
-                            <DoorOpen size={16} aria-hidden="true" />
-                            View exit pass
-                        </ButtonLoader>
-                    </button>
-                </>
-            )
-        }
-
-        if (!canExit(e)) return null
-
-        return (
-            <button
-                type="button"
-                className={ev.dangerAction}
-                disabled={isBusy}
-                onClick={() => handleExit(e)}
-            >
-                <ButtonLoader loading={isBusy} label="Exiting…">
-                    <LogOut size={16} aria-hidden="true" />
-                    Exit event
-                </ButtonLoader>
-            </button>
-        )
+        const note = TICKET_NOTES[ticket.reason]
+        return note ? (
+            <div className={ev.ticketBar}>
+                <p className={ev.note}>{note}</p>
+            </div>
+        ) : null
     }
 
     const renderPaymentControls = (e, kind) => {
@@ -268,8 +128,6 @@ function MyEvents() {
 
                 <div className={ev.actions}>
                     {renderPaymentControls(e, kind)}
-                    {renderTicketControls(e)}
-                    {renderExitControls(e)}
                 </div>
             </li>
         )
@@ -329,13 +187,6 @@ function MyEvents() {
                 const data = await response.json()
                 console.log('[MyEvents] Registrations data:', data)
 
-                if (data.server_time) {
-                    setClockOffset(Date.parse(data.server_time) - Date.now())
-                }
-                setGate({
-                    entered: Boolean(data.entered),
-                    revokedAt: data.ticket_revoked_at || null,
-                })
                 setTicket(data.ticket || null)
 
                 // Map response to events and passes state
@@ -361,8 +212,6 @@ function MyEvents() {
                         event_start_time: reg.start_time || reg.event_start_time || null,
                         event_end_time: reg.end_time || reg.event_end_time || null,
                         payment_url: reg.payment_url,
-                        exit_enabled_at: reg.exit_enabled_at,
-                        exited_at: reg.exited_at,
                     };
                 })
 
@@ -383,8 +232,6 @@ function MyEvents() {
                         payment_url: reg.payment_url,
                         is_leader: reg.is_leader !== undefined ? reg.is_leader : true,
                         team_members: reg.team_members || reg.members || [],
-                        exit_enabled_at: reg.exit_enabled_at,
-                        exited_at: reg.exited_at,
                     };
                 })
 
@@ -414,7 +261,7 @@ function MyEvents() {
         if (userData.state?.user?.anwesha_id) {
             fetchUserRegistrations()
         }
-    }, [userData.state?.user?.anwesha_id, refreshKey])
+    }, [userData.state?.user?.anwesha_id])
 
     const hasRegistrations = events.solo.length > 0 || events.team.length > 0
 
@@ -428,6 +275,8 @@ function MyEvents() {
                     </span>
                 )}
             </div>
+
+            {!loadingEvents && renderTicket()}
 
             {loadingEvents ? (
                 <Loader label="Loading your events…" />
@@ -461,10 +310,6 @@ function MyEvents() {
                         </ul>
                     )}
                 </>
-            )}
-
-            {exitPass && (
-                <ExitStatusModal pass={exitPass} clockOffset={clockOffset} onClose={closeExitPass} />
             )}
         </div>
     )
