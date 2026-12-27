@@ -1,330 +1,331 @@
-/* Gallery Page Styles - Last updated */
-@import url(https://db.onlinewebfonts.com/c/c4edbff807a21e68cd990230dab176df?family=Anavio+Small+Capitals+W01+Rg);
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;1,400&display=swap');
 
-@import url('https://fonts.cdnfonts.com/css/sf-ironsides');
-
-.container {
+.pageContainer {
     position: relative;
+    isolation: isolate;
     width: 100%;
-    background-color: #000;
+    min-height: 100vh;
+    background-color: #030914;
+    color: #ffffff;
     overflow-x: hidden;
-    min-height: 80vh;
 }
 
-.fullscreenText {
+/* ==========================================================================
+   Starry Night Sky Backdrop (Figma image 474)
+   ========================================================================== */
+.skyBackdrop {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    color: #fff;
-    z-index: 10;
-    transition: opacity 0.5s ease-out;
-    animation: zoomIn 1.5s ease-out; /* Smooth entrance */
+    inset: 0;
     pointer-events: none;
+    z-index: 0;
+    background:
+        radial-gradient(ellipse 80% 55% at 18% 22%, rgba(28, 66, 128, 0.34), transparent 68%),
+        radial-gradient(ellipse 70% 50% at 84% 72%, rgba(22, 54, 108, 0.32), transparent 68%),
+        radial-gradient(circle at 50% 45%, rgba(12, 30, 64, 0.45), #030914 82%);
 }
 
-@media (max-width: 640px) {
-    .fullscreenText {
-        justify-content: flex-start;
-        padding-top: clamp(30px, 8vh, 60px);
-    }
-}
-
-.fadeOut {
-    opacity: 0;
-    pointer-events: none;
-}
-
-.folderTitle {
-    font-family: 'Outfit', sans-serif;
-    font-size: 2rem;
-    text-align: center;
-    margin-bottom: 1rem;
-}
-
-.imageStack {
-    position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    margin-top: 2rem;
-    z-index: 1;
-    transition: all 0.1s ease-out;
-}
-
-.stackedImage {
+.skyClouds {
     position: absolute;
-    width: 30%;
-    height: auto;
-    transform: rotate(calc(var(--i) * 5deg)) scale(1.1);
-    transition: transform 0.3s ease, opacity 0.3s ease;
-}
-
-@media (max-width: 1536px) {
-    .stackedImage {
-        width: 40%;
-    }
-}
-
-@media (max-width: 1024px) {
-    .stackedImage {
-        width: 60%;
-    }
-}
-
-.stackedImage:hover {
-    transform: scale(1.15) !important;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     opacity: 1;
 }
 
-.galleryContainer {
-    display: grid;
-    grid-template-columns: 1fr 1.5fr 1fr;
-    gap: 20px;
-    margin: 50px 0;
-    align-items: start;
-  }
-  
-  /* Left and Right Columns for stacked images */
-  .leftColumn,
-  .rightColumn {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-  
-  .leftColumn img,
-  .rightColumn img {
-    width: 100%;
-    height: auto;
-  }
-  
-  /* Middle Column for overlapping content */
-  .middleColumn {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-  
-  .textBlock {
-    font-family: 'SF Ironsides',sans-serif;
-    font-size: 5rem;
-    color: #50FF00;
-    text-align: center;
-    padding: 0;
-    border-radius: 0;
+/* ==========================================================================
+   Frame 1: Intro Hero (Figma "GALLERY - 1" 10:1427)
+   ========================================================================== */
+.heroSection {
     position: relative;
     z-index: 1;
-  }
-  
-  /* Overlapping Images */
-  .middleColumn img {
+    width: 100%;
+    aspect-ratio: 1920 / 1080;
+    min-height: 520px;
+    max-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 70px 24px 0;
+}
+
+.heroTitleBlock {
+    position: relative;
+    width: min(1081px, 84vw);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.heroTitleImg {
+    display: block;
     width: 100%;
     height: auto;
-    object-fit: cover;
+    user-select: none;
+    pointer-events: none;
+}
+
+/* ==========================================================================
+   Frames 2 & 3: Collage Showcase ("GALLERY - 2" & "GALLERY - 3")
+   ========================================================================== */
+.showcaseSection {
     position: relative;
-  }
-
-
-/* RESPONSIVE DESIGN */
-
-.glimpse {
-    font-size: calc(26px + (130 - 26) * ((100vw - 300px) / (1600 - 300)));
-    color: white;
-    text-align: left;
-    margin-right: calc(calc(26px + (130 - 26) * ((100vw - 300px) / (1600 - 300))) * 2.6923076923076925);
-    margin-top: 30vh;
-    margin-bottom: 0;
-    font-family: 'Anavio Small Capitals W01 Rg';
+    z-index: 1;
+    width: 100%;
 }
 
-@media (max-width: 1024px) {
-    .glimpse {
-        margin-top: 15vh;
-    }
+.collageStageWrap {
+    position: relative;
+    width: 100%;
+    max-width: 1920px;
+    margin: 0 auto;
+    aspect-ratio: 1920 / 2140;
+    overflow: hidden;
 }
 
-@media (max-width: 640px) {
-    .glimpse {
-        margin-top: 7vh;
-        font-size: calc(16px + (50 - 16) * ((100vw - 300px) / (640 - 300)));
-        margin-right: 0;
-        text-align: center;
-    }
-}
-
-.anwesha {
-    font-size: calc(30px + (150 - 30) * ((100vw - 300px) / (1600 - 300)));
-    margin-top: 0;
-    font-family: 'Anavio Small Capitals W01 Rg';
+/* Compact Title inside the 1920x2140 stage (exact Figma 10:1116 coords: top=85/2140) */
+.compactTitleBlock {
+    position: absolute;
+    left: 38.5%;
+    top: 3.4%;
+    width: 23%;
+    z-index: 5;
     display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
 }
 
-.anweshaA {
-    font-size: calc(50px + (250 - 50) * ((100vw - 300px) / (1600 - 300)));
-    transform: translateY(calc(calc(50px + (250 - 50) * ((100vw - 300px) / (1600 - 300))) * -0.45));
+.compactTitleImg {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+    pointer-events: none;
 }
 
-.anwesha24 {
-    font-size: calc(46px + (230 - 46) * ((100vw - 300px) / (1600 - 300)));
-    transform: translateY(calc(calc(46px + (230 - 46) * ((100vw - 300px) / (1600 - 300))) * -0.4));
+.sponsorsWrap {
+    position: relative;
+    z-index: 1;
 }
 
-@media (min-width: 640px) {
+.collageCanvas {
+    position: relative;
+    width: 100%;
+    height: 100%;
 }
 
-@media (min-width: 1280px) {
+.collageCard {
+    position: absolute;
+    padding: 0;
+    border: none;
+    background: transparent;
+    overflow: visible;
+    cursor: pointer;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.35s ease;
 }
 
-  /* Responsive Adjustments */
-  @media (max-width: 768px) {
-    .galleryContainer {
-      grid-template-columns: 1fr;
-    }
-  }
-/* vi: set et sw=4: */
-
-/* ✅ TV Wrapper */
-.tvWrapper {
-  width: 100%;
-  min-height: clamp(80vh, 140vh, 200vh);
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-
-  /* pushes the TV below fixed "GLIMPSE" overlay */
-  padding-top: clamp(60vh, 120vh, 150vh);
-  padding-bottom: clamp(20px, 40px, 60px);
-
-  position: relative;
-  z-index: 2;
+.collageCard:hover,
+.collageCard:focus-visible {
+    transform: scale(1.025);
+    z-index: 6;
+    filter: brightness(1.06);
 }
 
-@media (max-width: 768px) {
-  .tvWrapper {
-    min-height: auto;
-    padding-top: 50vh;
-    padding-bottom: 20px;
-  }
+.collageImg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
 }
 
-@media (max-width: 480px) {
-  .tvWrapper {
-    min-height: auto;
-    padding-top: 40vh;
-    padding-bottom: 15px;
-  }
+/* Left Vertical UP / DOWN Buttons (exact Figma 10:1140 & 10:1137 coords) */
+.upBtn,
+.downBtn {
+    position: absolute;
+    left: 1.15%;
+    z-index: 12;
+    width: clamp(38px, 3.18vw, 61px);
+    height: clamp(38px, 3.18vw, 61px);
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(15, 24, 42, 0.72);
+    backdrop-filter: blur(8px);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    transition: background-color 0.2s ease, border-color 0.2s ease,
+        transform 0.2s ease;
 }
 
-/* ✅ Psychedelic Animated Background */
-.psyBackground {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100vw;
-  height: 100vh;
-  overflow: hidden;
-  z-index: 0;
-  pointer-events: none;
+.upBtn {
+    top: 20.98%;
 }
 
-/* Big moving glow blobs */
-.psyBackground::before,
-.psyBackground::after {
-  content: "";
-  position: absolute;
-  width: 900px;
-  height: 900px;
-  border-radius: 50%;
-  filter: blur(140px);
-  opacity: 0.35;
-  animation: psyMove 12s ease-in-out infinite alternate;
+.downBtn {
+    top: 29.44%;
 }
 
-/* Left blob */
-.psyBackground::before {
-  top: -200px;
-  left: -200px;
-  background: radial-gradient(circle, rgba(255, 0, 200, 0.55), transparent 70%);
+.upBtn:hover,
+.downBtn:hover {
+    background: rgba(42, 74, 134, 0.85);
+    border-color: rgba(255, 255, 255, 0.48);
+    transform: scale(1.06);
 }
 
-/* Right blob */
-.psyBackground::after {
-  bottom: -200px;
-  right: -200px;
-  background: radial-gradient(circle, rgba(0, 255, 200, 0.55), transparent 70%);
-}
-
-/* Slow animated aurora overlay */
-.psyAurora {
-  position: fixed;
-  inset: -30%;
-  background: conic-gradient(
-    from 180deg,
-    rgba(160, 0, 255, 0.18),
-    rgba(0, 255, 220, 0.16),
-    rgba(255, 255, 0, 0.12),
-    rgba(255, 0, 120, 0.16),
-    rgba(160, 0, 255, 0.18)
-  );
-  filter: blur(90px);
-  opacity: 0.7;
-  animation: auroraSpin 20s linear infinite;
-  pointer-events: none;
-}
-
-@keyframes psyMove {
-  0% {
-    transform: translate(0, 0) scale(1);
-  }
-  100% {
-    transform: translate(220px, 120px) scale(1.2);
-  }
-}
-
-@keyframes auroraSpin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-/* ✅ Vintage Background Images */
-.vintageImage {
-  position: fixed;
-  background-size: cover;
-  background-position: center;
-  opacity: 0.2;
-  z-index: 1;
-  pointer-events: none;
-  
-  /* Performance optimizations */
-  will-change: transform;
-  transform: translateZ(0);
-  backface-visibility: hidden;
-  
-  /* Simplified vintage effect */
-  filter: grayscale(0.5) sepia(0.2) brightness(0.9);
-  
-  border-radius: 1px;
-}
-
-/* Grain removed for performance */
-
-@media (max-width: 768px) {
-  .vintageImage {
-    opacity: 0.15;
+.mobileNavRow {
     display: none;
-  }
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 20px 0 36px;
+}
+
+/* ==========================================================================
+   Lightbox Modal
+   ========================================================================== */
+.lightboxBackdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(3, 9, 20, 0.92);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.lightboxContent {
+    position: relative;
+    max-width: min(1140px, 92vw);
+    max-height: 86vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+.lightboxImg {
+    display: block;
+    max-width: 100%;
+    max-height: 78vh;
+    object-fit: contain;
+    box-shadow: 0 0 36px rgba(255, 255, 255, 0.22);
+}
+
+.lightboxCaption {
+    margin: 0;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.lightboxBtn {
+    position: fixed;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(12, 24, 48, 0.82);
+    color: #ffffff;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.lightboxBtn:hover {
+    background: rgba(42, 74, 134, 0.9);
+    transform: scale(1.06);
+}
+
+.lightboxClose {
+    top: 24px;
+    right: 24px;
+}
+
+.lightboxPrev {
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.lightboxPrev:hover {
+    transform: translateY(-50%) scale(1.06);
+}
+
+.lightboxNext {
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.lightboxNext:hover {
+    transform: translateY(-50%) scale(1.06);
+}
+
+/* ==========================================================================
+   Responsive Adjustments
+   ========================================================================== */
+@media (max-width: 900px) {
+    .heroSection {
+        aspect-ratio: auto;
+        min-height: 55vh;
+    }
+
+    .collageStageWrap {
+        aspect-ratio: auto;
+        overflow: visible;
+        padding: 32px 16px 8px;
+    }
+
+    .compactTitleBlock {
+        position: relative;
+        left: auto;
+        top: auto;
+        width: min(260px, 64vw);
+        margin: 0 auto 24px;
+    }
+
+    .upBtn,
+    .downBtn {
+        display: none;
+    }
+
+    .collageCanvas {
+        height: auto;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .collageCard {
+        position: relative !important;
+        left: auto !important;
+        top: auto !important;
+        width: 100% !important;
+        aspect-ratio: auto !important;
+    }
+
+    .mobileNavRow {
+        display: flex;
+    }
+
+    .mobileNavRow .upBtn,
+    .mobileNavRow .downBtn {
+        display: inline-flex;
+        position: static;
+    }
+}
+
+@media (max-width: 560px) {
+    .collageCanvas {
+        grid-template-columns: 1fr;
+    }
 }

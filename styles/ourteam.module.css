@@ -1,366 +1,560 @@
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cinzel+Decorative:wght@400;700&family=Lisu+Bosa&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=DM+Serif+Display:ital@0;1&family=Great+Vibes&family=Laila:wght@300;400;500;600;700&display=swap');
 
 .parentContainer {
-    /* background-color: #000000; */
+    position: relative;
+    isolation: isolate;
     margin: 0;
     padding: 0;
     width: 100%;
     overflow-x: hidden;
-}
-
-.fullPageTitle {
-    height: 100vh;
-    width: 100vw;
-    display: flex;
-    position: relative;
-    justify-content: center;
-    align-items: center;
+    background-color: #040406;
     color: #ffffff;
-    margin-bottom: 0;
-    background-image: url('/assets/background.png');
-    background-size: cover;
-    background-repeat: no-repeat;
-    background-position: center;
-    transition: background-size 0.3s ease-out;
 }
 
-.fullPageTitle::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 120px;
-    background: linear-gradient(
-        to top,
-        rgba(0, 0, 0, 1) 0%,
-        rgba(0, 0, 0, 0) 60%
-    );
-    /* pointerEvents: none; */
-}
-
-.titleOverlay {
-    text-align: center;
-    padding: 20px;
-    transition: transform 0.3s ease-out, opacity 0.3s ease-out;
-}
-
-.subTitle {
-    font-family: 'Cinzel Decorative', 'Cinzel', serif;
-    font-size: 7.5vw;
-    color: #ffffff;
-    margin: 0;
-    padding: 0;
-    position: relative;
-    transform: translate(-15%, 40%);
-}
-
-.subTitle::first-letter {
-    font-size: 11vw;
-}
-
-.mainTitle {
-    font-family: 'Cinzel Decorative', 'Cinzel', serif;
-    font-size: 9vw;
-    color: #ffffff;
-    transform: translateY(-20%);
-}
-
-.firstLetter {
-    font-size: 14vw;
-}
-
-.lastNumber {
-    font-size: 14vw;
-}
-
-.container {
-    font-family: 'Outfit', sans-serif;
-    margin-top: 10px;
-    padding-top: 18px;
-    background-image: url('/assets/aboutusBg.png');
-    position: relative;
-    background-size: 100%;
-    background-attachment: fixed;
-}
-
-.container::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 50px;
-    /* background: rgba(0, 0, 0, 0.5); */
-    z-index: 1;
+.skyBackdrop {
+    position: fixed;
+    inset: 0;
     pointer-events: none;
-    
+    z-index: 0;
+    background:
+        radial-gradient(ellipse 70% 50% at 15% 15%, rgba(212, 175, 55, 0.08), transparent 65%),
+        radial-gradient(ellipse 70% 50% at 85% 85%, rgba(212, 175, 55, 0.08), transparent 65%),
+        #040406;
 }
 
-.teamHeader {
-    font-family: 'Cinzel Decorative', 'Cinzel', serif;
-    font-size: 50px;
-    font-weight: 250;
-    color: red;
-    text-align: center;
+.skyImg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transform: translateZ(0);
 }
 
-.teamHeadingBar {
-    width: 0;
-    height: 0;
-    background-color: #ffffff;
-    margin-inline: auto;
-    margin-bottom: 50px;
-    border: none;
+/* ==========================================================================
+   Hero Section (Figma Frame 48095898)
+   ========================================================================== */
+.heroSection {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    min-height: clamp(480px, 86vh, 920px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 96px 24px 48px;
+    background-color: transparent;
+    overflow: hidden;
 }
 
-.coordinators {
+.heroContent {
+    position: relative;
+    width: min(1616px, 90vw);
+    margin: 0 auto;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.heroTitleImg {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+    pointer-events: none;
+}
+
+/* ==========================================================================
+   Coordinators & Committees Section (Figma Frame "Teams 5" 1:2470)
+   ========================================================================== */
+.teamsSection {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    background-color: transparent;
+    padding: 72px 24px 120px;
+    overflow: hidden;
+}
+
+.committeesStack {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
+    gap: 112px;
+    max-width: 1152px;
+    margin: 0 auto;
 }
 
-.teamSubHeading {
-    font-family: 'dm serif display', serif;
-    font-size: 30px;
-    font-weight: 250;
-    color: #ffffff;
-    text-align: center;
-    margin-bottom: 0px;
+.committeeBlock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+/* Section Heading + Ornate Gold Flourishes (1:2471 & 1:2849) */
+.headingRow {
     position: relative;
-    text-transform: uppercase;
-
-    background-image: url('/assets/sidebar.png'), url('/assets/sidebarR.png');
-
-    background-repeat: no-repeat, no-repeat;
-    background-size: 80px, 80px; /* adjust size */
-    background-position: calc(50% - 165px) center, calc(50% + 165px) center;
-
-    padding: 20px 100px; /* ensures text doesn’t overlap */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    width: 100%;
+    max-width: 960px;
+    min-height: 231px;
+    margin-bottom: 48px;
 }
 
-.picContainer {
+.headingText {
+    margin: 0;
+    font-family: 'DM Serif Display', serif;
+    font-weight: 400;
+    font-style: normal;
+    font-size: 48px;
+    line-height: 1.08;
+    text-align: center;
+    text-transform: uppercase;
+    color: #ffffff;
+    max-width: 540px;
+    min-width: 0;
+    overflow-wrap: break-word;
+    z-index: 1;
+}
+
+.headingFlourish {
+    position: relative;
+    width: 188px;
+    height: 231px;
+    flex-shrink: 0;
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+}
+
+.headingFlourishRight {
+    transform: rotate(180deg) scaleY(-1);
+}
+
+.headingFlourishImg {
+    position: absolute;
+    top: 0;
+    left: 0.09%;
+    width: 199.81%;
+    height: 100%;
+    max-width: none;
+}
+
+/* Cards Grid (1:2489: 368px cards, 64px row gap, 24px col gap, max 1152px) */
+.cardsGrid {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 30px;
+    align-items: flex-start;
+    gap: 64px 24px;
     width: 100%;
-    max-width: 1400px;
-    margin: 0 auto;
-    padding-bottom: 100px;
+    max-width: 1152px;
 }
 
-.teamCard {
-    perspective: 1000px;
+.memberCard {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    width: min(368px, calc((100% - 48px) / 3));
+    flex-shrink: 0;
+}
+
+.cardMediaWrap {
     position: relative;
-    width: calc((100% - 60px) / 3);
-    height: 460px;
-    min-width: 280px;
-    max-width: 360px;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    perspective: 1000px;
+    cursor: pointer;
+    transition: transform 0.25s ease;
+}
+
+.cardMediaWrap:hover {
+    transform: translateY(-4px);
+}
+
+.cardMediaWrap:focus-visible {
+    outline: 2px solid rgba(246, 211, 101, 0.8);
+    outline-offset: 4px;
 }
 
 .flipInner {
-    transition: transform 0.6s;
-    transform-style: preserve-3d;
     position: relative;
     width: 100%;
     height: 100%;
+    transform-style: preserve-3d;
+    will-change: transform;
+    transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0s;
 }
 
-.teamCard:hover .flipInner {
+.cardMediaWrapFlipped .flipInner {
     transform: rotateY(180deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .cardMediaWrap:hover .flipInner {
+        transform: rotateY(180deg);
+        transition: transform 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+    }
+
+    .cardMediaWrap:hover .flipFront {
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .cardMediaWrap:hover .flipBack {
+        pointer-events: auto;
+        z-index: 3;
+    }
 }
 
 .flipFront,
 .flipBack {
-    backface-visibility: hidden;
     position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
+    border-radius: 12px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow: hidden;
+}
+
+.flipFront {
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    border-radius: 13px;
-    overflow: hidden;
+    background: linear-gradient(155deg, #14110b 0%, #050507 100%);
+    border: 1.5px solid rgba(255, 224, 130, 0.85);
+    box-shadow:
+        0 0 22px rgba(248, 212, 110, 0.44),
+        0 0 44px rgba(212, 175, 55, 0.2),
+        inset 0 0 12px rgba(255, 224, 130, 0.14);
+    transform: rotateY(0deg);
+    z-index: 2;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cardMediaWrapFlipped .flipFront {
+    pointer-events: none;
+    z-index: 1;
+}
+
+.cardMediaWrap:hover .flipFront {
+    border-color: #ffea9f;
+    box-shadow:
+        0 0 32px rgba(255, 224, 130, 0.62),
+        0 0 58px rgba(212, 175, 55, 0.28),
+        inset 0 0 16px rgba(255, 224, 130, 0.22);
+}
+
+.memberPhoto {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 18%;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cardMediaWrap:hover .memberPhoto {
+    transform: scale(1.03);
+}
+
+.photoScrim {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(
+        to top,
+        rgba(5, 5, 7, 0.46) 0%,
+        rgba(5, 5, 7, 0.12) 18%,
+        transparent 38%
+    );
+    pointer-events: none;
 }
 
 .flipBack {
     transform: rotateY(180deg);
-    color: #ffffff;
+    background: radial-gradient(circle at center, #141008 0%, #050507 78%);
+    border: 1.5px solid rgba(255, 224, 130, 0.88);
+    box-shadow:
+        0 0 26px rgba(250, 214, 110, 0.44),
+        0 0 48px rgba(212, 175, 55, 0.2),
+        inset 0 0 14px rgba(255, 224, 130, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 1;
 }
 
-.memberImage {
-    width: 75%;
+.cardMediaWrapFlipped .flipBack {
+    pointer-events: auto;
+    z-index: 3;
+}
+
+.mandalaBg {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 81.8%;
     height: auto;
-    aspect-ratio: 1;
+    aspect-ratio: 1 / 1;
+    opacity: 0.38;
     object-fit: cover;
-    margin-bottom: 10px;
-    border-radius: 2%;
+    pointer-events: none;
+    user-select: none;
 }
 
-.teamMemberDetails {
+.socialRow {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(8px, 2.5vw, 12px);
+    padding: 0 12px;
+}
+
+.socialLink {
+    position: relative;
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(34px, 4vw, 46.61px);
+    height: clamp(34px, 4vw, 46.61px);
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.socialLink:hover {
+    transform: scale(1.12);
+    opacity: 0.9;
+}
+
+.socialIconImg {
+    display: block;
     width: 100%;
-    padding: 2%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.socialDivider {
+    width: 1px;
+    height: clamp(22px, 3vw, 31.07px);
+    background-color: rgba(255, 255, 255, 0.75);
+    flex-shrink: 0;
+}
+
+.memberMeta {
     display: flex;
     flex-direction: column;
     align-items: center;
+    gap: 4px;
+    width: 100%;
+    padding: 0 6px;
+    text-align: center;
+    color: #ffffff;
 }
 
 .memberName {
-    font-size: 1.5rem;
-    line-height: 1.2;
-    text-align: center;
+    margin: 0;
     width: 100%;
-    padding: 0 5%;
-    margin-top: 14px;
-    margin-bottom: 5px;
-    color: #ffffff;
-    font-family: 'Lisu Bosa', sans-serif;
-}
-
-.memberCommitte {
-    font-size: 16px;
+    font-family: 'Laila', serif;
     font-weight: 500;
-    line-height: 18.5px;
-    overflow: hidden;
-    margin-block: 5px;
-    font-family: 'Lisu Bosa', sans-serif;
+    font-size: 24px;
+    line-height: 1.4;
+    overflow-wrap: break-word;
+    color: #ffffff;
 }
 
-.cardBackContainer {
-    position: relative;
+.memberRole {
+    margin: 0;
     width: 100%;
-    height: 100%;
+    font-family: 'Laila', serif;
+    font-weight: 400;
+    font-size: 20px;
+    line-height: 1.4;
+    overflow-wrap: break-word;
+    color: #ffffff;
 }
 
-.cardBack {
-    width: 75%;
-    height: auto;
-    aspect-ratio: 1;
-    object-fit: cover;
-    margin-bottom: 10px;
-    border-radius: 2%;
-}
-
-.socialLinks {
-    position: absolute;
-    width: 90%;
-    height: auto;
+.statusBox {
     display: flex;
-    gap: 5%;
-    z-index: 10;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    transform: translateY(-30px);
+    gap: 16px;
+    padding: 32px 16px;
 }
 
-.socialIcon {
-    color: #000000;
-    transition: transform 0.2s;
-    width: 26px;
-    height: auto;
-    fill: #ffffff;
+.statusText {
+    margin: 0;
+    text-align: center;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 22px;
+    color: rgba(255, 255, 255, 0.82);
 }
 
-.linkedinIcon {
-    color: rgba(0, 0, 0, 0);
-    transition: transform 0.2s;
-    width: 30px;
-    height: 30px;
-    fill: #ffffff;
+.retryBtn {
+    padding: 10px 26px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(255, 224, 130, 0.8);
+    background: rgba(243, 222, 138, 0.1);
+    color: #f3de8a;
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.socialIcon:hover {
-    transform: scale(1.2);
-}
-.linkedinIcon:hover {
-    transform: scale(1.2);
+.retryBtn:hover {
+    background: rgba(243, 222, 138, 0.22);
+    box-shadow: 0 0 18px rgba(248, 212, 110, 0.35);
 }
 
-.iconDivider {
-    width: 1.5px;
-    height: 30px;
-    background-color: #ffffff;
-    margin: 0 5px;
-}
-
+/* ==========================================================================
+   Responsive Adjustments
+   ========================================================================== */
 @media (max-width: 1024px) {
-    .picContainer {
-        gap: 20px;
+    .committeesStack {
+        gap: 88px;
     }
 
-    .teamCard {
-        width: calc((100% - 20px) / 2);
-        flex: 0 0 calc((100% - 20px) / 2);
+    .headingRow {
+        min-height: 160px;
+        margin-bottom: 36px;
+        gap: 12px;
+    }
+
+    .headingFlourish {
+        width: 120px;
+        height: 148px;
+    }
+
+    .headingText {
+        font-size: clamp(28px, 4vw, 40px);
+    }
+
+    .cardsGrid {
+        gap: 48px 20px;
+    }
+
+    .memberCard {
+        width: min(340px, calc((100% - 40px) / 3));
+    }
+
+    .memberName {
+        font-size: 21px;
+    }
+
+    .memberRole {
+        font-size: 17px;
+    }
+}
+
+@media (max-width: 860px) {
+    .memberCard {
+        width: min(340px, calc((100% - 20px) / 2));
     }
 }
 
 @media (max-width: 768px) {
-    .subTitle {
-        transform: none;
-        left: 0;
-        text-align: center;
-        width: 100%;
+    .heroSection {
+        min-height: clamp(280px, 52vw, 520px);
+        padding: 96px 18px 36px;
     }
 
-    .titleOverlay {
-        padding: 10px;
+    .heroContent {
+        width: min(1616px, 94vw);
     }
 
-    .teamSubHeading {
-        font-size: 30px;
+    .teamsSection {
+        padding: 48px 16px 88px;
     }
 
-    .picContainer {
-        gap: 15px;
+    .committeesStack {
+        gap: 68px;
     }
 
-    .teamCard {
-        width: 100%;
-        flex: 0 0 100%;
-        max-width: 360px;
+    .headingRow {
+        min-height: 100px;
+        margin-bottom: 24px;
+        gap: 8px;
     }
-}
-@media (max-width: 600px) {
-    .fullPageTitle {
-        height: 45vh;
+
+    .headingFlourish {
+        width: 64px;
+        height: 79px;
     }
-}
-@media (max-width: 500px) {
-    .fullPageTitle {
-        height: 38vh;
+
+    .headingText {
+        flex: 1;
+        font-size: clamp(21px, 5vw, 28px);
+        line-height: 1.15;
     }
-}
-.titleOverlay {
-    transition: transform 0.2s ease-out, opacity 0.2s ease-out;
+
+    .cardsGrid {
+        gap: 40px 18px;
+    }
+
+    .memberName {
+        font-size: 20px;
+    }
+
+    .memberRole {
+        font-size: 16px;
+    }
 }
 
-.fullPageTitle {
-    transition: background-size 0.2s ease-out;
-}
-.fullPageTitle {
-    position: relative;
-    background-image: url('/assets/background.png');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-}
+@media (max-width: 540px) {
+    .heroSection {
+        min-height: clamp(240px, 54vw, 380px);
+        padding: 90px 14px 28px;
+    }
 
-/* Black blend overlay */
-.fullPageTitle::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 100%;
-    height: 25%;
-    background: linear-gradient(
-        to top,
-        rgba(0, 0, 0, 1) 0%,
-        /* rgba(0, 0, 0, 0.5) 20%, */
-        rgba(0, 0, 0, 0.4) 50%,
-        /* rgba(0, 0, 0, 0.7) 75%, */
-        rgba(0, 0, 0, 0.1) 100%
-    );
-    pointer-events: none;
+    .headingRow {
+        min-height: 72px;
+        margin-bottom: 20px;
+        gap: 6px;
+    }
+
+    .headingFlourish {
+        width: 44px;
+        height: 54px;
+    }
+
+    .headingText {
+        font-size: clamp(18px, 5.2vw, 24px);
+    }
+
+    .cardsGrid {
+        gap: 36px 0;
+    }
+
+    .memberCard {
+        width: min(340px, 100%);
+        gap: 16px;
+    }
+
+    .socialLink {
+        width: 42px;
+        height: 42px;
+    }
+
+    .socialDivider {
+        height: 28px;
+    }
 }
