@@ -1,146 +1,111 @@
-import React, { useRef } from 'react'
+import React, { useRef, useState } from 'react'
 import emailjs from '@emailjs/browser'
+import { toast } from 'react-toastify'
 import styles from '../styles/contact.module.css'
-import { ToastContainer, toast } from 'react-toastify'
-// import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css'
 
-const dmSerif = { className: 'font-dm-serif' }
+const CONTACT_EMAIL = 'anweshatroubleshoot@gmail.com'
 
 const Contact = () => {
-    const form = useRef()
+    const form = useRef(null)
+    const [sending, setSending] = useState(false)
 
-    const resetForm = () => {
-        form.current.reset()
-    }
-
-    const Notify = () => {
-        toast.success('Message sent successfully!')
-    }
-    const sendEmail = (e) => {
+    const sendEmail = async (e) => {
         e.preventDefault()
+        if (sending) return
+        setSending(true)
 
-        emailjs
-            .sendForm(
+        try {
+            await emailjs.sendForm(
                 'service_3ngn78q',
                 'template_w3widbd',
                 form.current,
                 'NDeri4iyFqfZH9rNw'
             )
-            .then(
-                (result) => {
-                    resetForm({ name: '' })
-                    toast.success('Message sent successfully!')
-                },
-                (error) => {
-                    console.log(error.text)
-                    toast.error('Error sending message. Please try again later')
-                }
+            form.current?.reset()
+            toast.success('Message sent successfully!')
+        } catch (error) {
+            console.error(error?.text || error)
+            toast.error(
+                `Your message could not be sent. Please email ${CONTACT_EMAIL} instead.`
             )
+        } finally {
+            setSending(false)
+        }
     }
 
     return (
-        <div className={styles.maincontainer}>
-            <div className={styles.effectContainer}>
-                <div className={styles.container}>
-                    <div className={styles.leftcontainer}>
-                        <div className={styles.leftinnercontainer}>
-                            <div className={styles.titleBox}>
-                                <div className={`${styles.title} ${dmSerif.className}`}>CONTACT US</div>
-                                <div className={styles.description}>
-                                    Not sure about something? The team at Anwesha,
-                                    IIT Patna is here to listen and help you out.
-                                </div>
-                            </div>
+        <div className={styles.page}>
+            <section className={styles.intro}>
+                <h1 className={styles.title}>Contact Us</h1>
+                <p className={styles.description}>
+                    Not sure about something? The team at Anwesha, IIT Patna is
+                    here to listen and help you out.
+                </p>
+                <a href={`mailto:${CONTACT_EMAIL}`} className={styles.email}>
+                    <img src="/email_icon.svg" alt="" />
+                    <span>{CONTACT_EMAIL}</span>
+                </a>
+            </section>
 
-                            <div className={styles.email}>
-                                <img src="/email_icon.svg" alt="" />
-                                <div className={styles.emailtext}>
-                                    anweshatroubleshoot@gmail.com
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div className={styles.rightContainer}>
-                        <div className={styles.rightinnercontainer}>
-                            <div className={styles.formtitlebox}>
-                                <div className={styles.formtitle}>
-                                    We&#39;d Love to Hear from You!
-                                </div>
-                                <div className={styles.formdescription}>
-                                    Fill out the form below
-                                </div>
-                            </div>
+            <section className={styles.panel}>
+                <h2 className={styles.formTitle}>
+                    We&#39;d Love to Hear from You!
+                </h2>
 
-                            {/*<div
-                                ref={form}
-                                onSubmit={sendEmail}
-                                className={styles.forms}
-                            >
-                                {<div className={styles.namebox}>
-                                <label className={styles.texts}>Name</label>
-                                <div className={styles.nameinput}>
-                                    <input
-                                        className={styles.inputs}
-                                        type="text"
-                                        name="user_name"
-                                        placeholder="Enter your name"
-                                    />
-                                </div>
-                            </div>
-                            <div className={styles.emailandnumberbox}>
-                                <div className={styles.emailbox}>
-                                    <label className={styles.texts}>
-                                        Email ID
-                                    </label>
-                                    <div className={styles.emailinput}>
-                                    <input
-                                        className={styles.inputs}
-                                        type="email"
-                                        placeholder="Enter your email address"
-                                        name="user_email"
-                                    />
-                                    </div>
-                                </div>
-                                <div className={styles.numberbox}>
-                                    <label className={styles.texts}>
-                                        Phone Number
-                                    </label>
-                                    <div className={styles.numberinput}>
-                                        <input
-                                            className={styles.inputs}
-                                            type="text"
-                                            placeholder="Enter your phone number"
-                                            name="user_number"
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-                            <div className={styles.messagebox}>
-                                <label className={styles.texts}>Message</label>
-                                <div className={styles.messageinput}>
-                                    <textarea
-                                        className={styles.inputs}
-                                        name="message"
-                                        placeholder='Type your message here'
-                                    />
-                                </div>
-                            </div> */}
-                            <div className={styles.register_btn_box}>
-                                <input
-                                    className={styles.register_button}
-                                    type="button"
-                                    onClick={() => window.open("https://docs.google.com/forms/d/e/1FAIpQLSd2hsdjUlw-ZNVPFy0KrqE8emSrD82hG9SEA8JeQ4bHvF_J2Q/viewform?usp=header", "_blank")}
-                                    value="Google Form"
-                                />
-                            </div>
-                        </div>
-                        <ToastContainer />
+                <form ref={form} onSubmit={sendEmail} className={styles.form}>
+                    <label className={styles.field}>
+                        <span>Name</span>
+                        <input
+                            type="text"
+                            name="user_name"
+                            placeholder="Enter your name"
+                            autoComplete="name"
+                            required
+                        />
+                    </label>
+
+                    <div className={styles.row}>
+                        <label className={styles.field}>
+                            <span>Email ID</span>
+                            <input
+                                type="email"
+                                name="user_email"
+                                placeholder="Enter your email address"
+                                autoComplete="email"
+                                required
+                            />
+                        </label>
+                        <label className={styles.field}>
+                            <span>Phone Number</span>
+                            <input
+                                type="tel"
+                                name="user_number"
+                                placeholder="Enter your phone number"
+                                autoComplete="tel"
+                            />
+                        </label>
                     </div>
-                </div>
-            </div>
+
+                    <label className={styles.field}>
+                        <span>Your Message</span>
+                        <textarea
+                            name="message"
+                            placeholder="Type your message here"
+                            required
+                        />
+                    </label>
+
+                    <button
+                        type="submit"
+                        className={styles.submit}
+                        disabled={sending}
+                    >
+                        {sending ? 'Sending…' : 'Submit'}
+                    </button>
+                </form>
+            </section>
         </div>
-
     )
 }
+
 export default Contact

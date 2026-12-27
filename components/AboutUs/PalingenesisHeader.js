@@ -6,7 +6,7 @@ import styles from './PalingenesisHeader.module.css'
 
 const LEFT_LINKS = [
     { label: 'Events', href: '/events', match: ['/events', '/events/[eventId]'] },
-    { label: 'Schedule', href: '/coming-soon', match: ['/coming-soon', '/schedule'] },
+    { label: 'Schedule', href: '/schedule', match: ['/schedule'] },
     { label: 'Merch', href: '/merch', match: ['/merch', '/merchandise'] },
     { label: 'Gallery', href: '/gallery', match: ['/gallery'] },
 ]

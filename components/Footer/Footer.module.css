@@ -32,10 +32,10 @@
     width: 100%;
     max-width: 1920px;
     margin: 0 auto;
-    padding: clamp(32px, 3vw, 52px) clamp(24px, 5vw, 96px) clamp(18px, 1.5vw, 26px);
+    padding: clamp(44px, 4.4vw, 80px) clamp(24px, 5vw, 96px) clamp(22px, 1.9vw, 34px);
     display: flex;
     flex-direction: column;
-    gap: clamp(18px, 1.6vw, 28px);
+    gap: clamp(22px, 2vw, 36px);
 }
 
 .topRow {
@@ -97,6 +97,7 @@
 }
 
 .addressCol {
+    flex-shrink: 0;
     font-style: normal;
     font-family: 'DM Serif Display', serif;
     font-size: clamp(17px, 1.3vw, 24px);
@@ -139,6 +140,7 @@
     align-items: center;
     justify-content: center;
     gap: 8px clamp(22px, 2.8vw, 52px);
+    margin-top: clamp(4px, 1.2vw, 22px);
 }
 
 .navLink {
@@ -156,6 +158,15 @@
 .navLink:hover {
     color: #deb25b;
     transform: translateY(-1px);
+}
+
+.navLink[aria-current='page'] {
+    color: #deb25b;
+}
+
+.footer a:focus-visible {
+    outline: 2px solid #deb25b;
+    outline-offset: 4px;
 }
 
 .dividerWrap {

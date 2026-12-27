@@ -17,7 +17,7 @@ const INPUT_NAME = 'Switch'
 // Exact Figma Frame 239569 top-bar links split symmetrically around the centered logo.
 const LEFT_LINKS = [
     { label: 'Events', href: '/events', match: ['/events', '/events/[eventId]'] },
-    { label: 'Schedule', href: '/events', match: ['/schedule'] },
+    { label: 'Schedule', href: '/schedule', match: ['/schedule'] },
     { label: 'Map', href: '/map', match: ['/map'] },
     { label: 'Gallery', href: '/gallery', match: ['/gallery'] },
 ]
@@ -32,6 +32,7 @@ const RIGHT_LINKS = [
 const DRAWER_LINKS = [
     { label: 'Home', href: '/', match: ['/'] },
     { label: 'Events', href: '/events', match: ['/events', '/events/[eventId]'] },
+    { label: 'Schedule', href: '/schedule', match: ['/schedule'] },
     { label: 'Workshops', href: '/workshops', match: ['/workshops'] },
     { label: 'Map', href: '/map', match: ['/map'] },
     { label: 'Merch', href: '/merch', match: ['/merch', '/merchandise'] },
@@ -48,8 +49,8 @@ const cn = (...classes) => classes.filter(Boolean).join(' ')
  * Global navigation bar redesigned to match Figma Frame 239569:
  * #121212 70px bar with Cormorant Garamond links symmetrically flanking
  * the centered Anwesha Palingenesis Reverie logo.
- * Inner routes retain compact auth/pass actions; on the homepage those live
- * inside the hero's top-right profile pill and hero CTAs per Figma.
+ * The bar is identical on every route. Passes and login are reached from the
+ * homepage hero, the footer and the mobile drawer.
  */
 function Navigation() {
     const userData = useContext(AuthContext)
@@ -58,7 +59,6 @@ function Navigation() {
     const [loggingOut, setLoggingOut] = useState(false)
     const [isNavigating, setIsNavigating] = useState(false)
     const router = useRouter()
-    const isHome = router.pathname === '/'
 
     // Show immediate visual progress feedback during Next.js route transitions.
     useEffect(() => {
@@ -180,7 +180,7 @@ function Navigation() {
         <>
             <header
                 id="nav_div"
-                className={cn(styles.mainNav, !isHome && styles.mainNavInner)}
+                className={styles.mainNav}
                 ref={refNav}
             >
                 <button
@@ -223,44 +223,6 @@ function Navigation() {
                     <nav className={styles.rightLinks} aria-label="Primary right navigation">
                         <ul>{RIGHT_LINKS.map(renderNavLink)}</ul>
                     </nav>
-
-                    {/* Keep compact direct actions on inner pages without cluttering the Figma homepage bar */}
-                    {!isHome && (
-                        <div className={styles.innerActions}>
-                            <Link
-                                href="/anweshapass"
-                                prefetch
-                                className={styles.innerBtn}
-                                aria-label={passesLive ? 'Get Passes, on sale now' : undefined}
-                            >
-                                Passes
-                                {passesLive && <LiveBadge className="ml-1 px-1 text-[8px]" />}
-                            </Link>
-                            <Link
-                                href={
-                                    !userData.isAuth
-                                        ? `/userLogin?callbackUrl=${encodeURIComponent(router.asPath)}`
-                                        : '/profile'
-                                }
-                                prefetch
-                                className={styles.innerBtn}
-                            >
-                                {!userData.isAuth ? 'Login' : 'Profile'}
-                            </Link>
-                            {userData.isAuth && (
-                                <button
-                                    type="button"
-                                    className={styles.innerBtnGhost}
-                                    onClick={handleLogout}
-                                    disabled={loggingOut}
-                                >
-                                    <ButtonLoader loading={loggingOut} label="…">
-                                        Out
-                                    </ButtonLoader>
-                                </button>
-                            )}
-                        </div>
-                    )}
                 </div>
                 {isNavigating && (
                     <span className={styles.navProgress} aria-hidden="true" />
