@@ -165,7 +165,12 @@ export default function GalleryPage() {
 
             {/* Starry Night Sky Backdrop */}
             <div className={styles.skyBackdrop} aria-hidden="true">
-                <img src="/gallery/figma/sky-bg.png" alt="" className={styles.skyClouds} />
+                <img
+                    src="/gallery/figma/sky-bg.jpg"
+                    alt=""
+                    decoding="async"
+                    className={styles.skyClouds}
+                />
             </div>
 
             {/* Frame 1: Intro Hero (GALLERY - 1) */}
@@ -177,12 +182,12 @@ export default function GalleryPage() {
                     transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
                 >
                     <h1 className="sr-only">Glimpse Anwesha&apos;26</h1>
-                    <p className={styles.heroGlimpse} aria-hidden="true">
-                        Glimpse
-                    </p>
-                    <p className={styles.heroAnwesha} aria-hidden="true">
-                        Anwesha’26
-                    </p>
+                    <img
+                        src="/gallery/figma/glimpse-title.png"
+                        alt=""
+                        aria-hidden="true"
+                        className={styles.heroTitleImg}
+                    />
                 </motion.div>
             </section>
 
@@ -194,12 +199,12 @@ export default function GalleryPage() {
             >
                 <div className={styles.collageStageWrap}>
                     <div className={styles.compactTitleBlock}>
-                        <p className={styles.compactGlimpse} aria-hidden="true">
-                            Glimpse
-                        </p>
-                        <p className={styles.compactAnwesha} aria-hidden="true">
-                            Anwesha’26
-                        </p>
+                        <img
+                            src="/gallery/figma/glimpse-title.png"
+                            alt=""
+                            aria-hidden="true"
+                            className={styles.compactTitleImg}
+                        />
                     </div>
 
                     <button
@@ -238,6 +243,8 @@ export default function GalleryPage() {
                                 <img
                                     src={slot.src}
                                     alt={`Anwesha glimpse ${idx + 1}`}
+                                    loading={idx < 4 ? 'eager' : 'lazy'}
+                                    decoding="async"
                                     className={styles.collageImg}
                                 />
                             </button>

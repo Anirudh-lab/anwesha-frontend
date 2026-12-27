@@ -33,7 +33,7 @@ const getImageFramingStyle = (src) => {
     return undefined
 }
 
-function TeamMemberCard({ item }) {
+function TeamMemberCard({ item, priority = false }) {
     const [flipped, setFlipped] = useState(false)
     const candidates = useMemo(() => getDriveImageCandidates(item.image), [item.image])
     const [candidateIndex, setCandidateIndex] = useState(0)
@@ -98,7 +98,8 @@ function TeamMemberCard({ item }) {
                             alt={item.name}
                             className={styles.memberPhoto}
                             style={photoStyle}
-                            loading="lazy"
+                            loading={priority ? 'eager' : 'lazy'}
+                            fetchPriority={priority ? 'high' : undefined}
                             decoding="async"
                             referrerPolicy="no-referrer"
                             onError={() => {
@@ -111,9 +112,11 @@ function TeamMemberCard({ item }) {
                     </div>
                     <div className={styles.flipBack}>
                         <img
-                            src="/ourteam/card-mandala.png"
+                            src="/ourteam/card-mandala.jpg"
                             alt=""
                             aria-hidden="true"
+                            loading="lazy"
+                            decoding="async"
                             className={styles.mandalaBg}
                         />
                         {socialItems.length > 0 && (
@@ -155,7 +158,7 @@ function TeamMemberCard({ item }) {
     )
 }
 
-function CommitteeSection({ data, titleLine1, titleLine2 }) {
+function CommitteeSection({ data, titleLine1, titleLine2, isFirst = false }) {
     if (!data || data.length === 0) return null
 
     return (
@@ -196,6 +199,7 @@ function CommitteeSection({ data, titleLine1, titleLine2 }) {
                     <TeamMemberCard
                         key={`${item.name}-${item.image}-${index}`}
                         item={item}
+                        priority={isFirst && index < 6}
                     />
                 ))}
             </div>
@@ -203,9 +207,46 @@ function CommitteeSection({ data, titleLine1, titleLine2 }) {
     )
 }
 
+const TEAM_CACHE_KEY = 'anwesha_team_sections_v1'
+let memoryCachedSections = null
+
+function readCachedTeamSections() {
+    if (Array.isArray(memoryCachedSections) && memoryCachedSections.length > 0) {
+        return memoryCachedSections
+    }
+    if (typeof window === 'undefined') return null
+    try {
+        const raw = window.sessionStorage.getItem(TEAM_CACHE_KEY)
+        if (!raw) return null
+        const parsed = JSON.parse(raw)
+        if (Array.isArray(parsed) && parsed.length > 0) {
+            memoryCachedSections = parsed
+            return parsed
+        }
+    } catch {
+        // Ignore storage errors
+    }
+    return null
+}
+
+function writeCachedTeamSections(sections) {
+    if (!Array.isArray(sections) || sections.length === 0) return
+    memoryCachedSections = sections
+    if (typeof window === 'undefined') return
+    try {
+        window.sessionStorage.setItem(TEAM_CACHE_KEY, JSON.stringify(sections))
+    } catch {
+        // Ignore storage errors
+    }
+}
+
 export async function getStaticProps() {
     try {
-        const initialSections = await fetchTeamSectionsFromSheet({ timeoutMs: 4000 })
+        const initialSections = await fetchTeamSectionsFromSheet({
+            timeoutMs: 3500,
+            retries: 0,
+            allowApiFallback: false,
+        })
         return {
             props: { initialSections },
             revalidate: 60,
@@ -224,22 +265,28 @@ export default function Ourteam({ initialSections = [] }) {
     const [loading, setLoading] = useState(initialSections.length === 0)
     const [loadError, setLoadError] = useState(false)
 
-    const loadTeam = useCallback(async (isInitial) => {
-        if (isInitial) {
+    const loadTeam = useCallback(async (hasExistingData) => {
+        if (!hasExistingData) {
             setLoading(true)
             setLoadError(false)
         }
         try {
-            const freshSections = await fetchTeamSectionsFromSheet({ timeoutMs: 10000 })
+            const freshSections = await fetchTeamSectionsFromSheet({
+                timeoutMs: 15000,
+                retries: 2,
+                allowApiFallback: true,
+                forceFresh: true,
+            })
             if (freshSections.length > 0) {
                 setSections(freshSections)
+                writeCachedTeamSections(freshSections)
                 setLoadError(false)
-            } else if (isInitial) {
+            } else if (!hasExistingData) {
                 setLoadError(true)
             }
         } catch (error) {
             console.warn('Live team sheet refresh failed:', error?.message || error)
-            if (isInitial) {
+            if (!hasExistingData) {
                 setLoadError(true)
             }
         } finally {
@@ -249,24 +296,44 @@ export default function Ourteam({ initialSections = [] }) {
 
     useEffect(() => {
         let active = true
+        let hasExisting = initialSections.length > 0
+
+        if (hasExisting) {
+            writeCachedTeamSections(initialSections)
+        } else {
+            const cached = readCachedTeamSections()
+            if (cached && cached.length > 0) {
+                setSections(cached)
+                setLoading(false)
+                hasExisting = true
+            }
+        }
+
         const run = async () => {
             if (!active) return
-            await loadTeam(initialSections.length === 0)
+            await loadTeam(hasExisting)
         }
         run()
         return () => {
             active = false
         }
-    }, [initialSections.length, loadTeam])
+    }, [initialSections, loadTeam])
     return (
         <div className={styles.parentContainer}>
             <Head>
                 <title>Team - Anwesha 2027</title>
                 <meta name="description" content="Team - Anwesha 2027, IIT Patna" />
+                <link rel="preconnect" href="https://lh3.googleusercontent.com" />
+                <link rel="dns-prefetch" href="https://lh3.googleusercontent.com" />
             </Head>
 
             <div className={styles.skyBackdrop} aria-hidden="true">
-                <img src="/ourteam/image 499.png" alt="" className={styles.skyImg} />
+                <img
+                    src="/ourteam/wave-bg.jpg"
+                    alt=""
+                    decoding="async"
+                    className={styles.skyImg}
+                />
             </div>
 
             <section className={styles.heroSection}>
@@ -276,24 +343,15 @@ export default function Ourteam({ initialSections = [] }) {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
                 >
-                    <h1 className="sr-only">Team Anwesha&apos;26</h1>
-
-                    <p className={styles.heroEyebrow}>
-                        <span className={styles.heroDash} aria-hidden="true" />
-                        <span>FROM THE ORDINARY TO THE EXTRAORDINARY</span>
-                        <span className={styles.heroDash} aria-hidden="true" />
-                    </p>
-
-                    <div className={styles.heroTitleLockup} aria-hidden="true">
-                        <p className={styles.heroSubTitle}>Team</p>
-                        <p className={styles.heroMainTitle}>Anwesha’26</p>
-                    </div>
-
-                    <p className={styles.heroTagline}>
-                        <span className={styles.heroDash} aria-hidden="true" />
-                        <span>Meet the people who turned the mundane into the marvelous.</span>
-                        <span className={styles.heroDash} aria-hidden="true" />
-                    </p>
+                    <h1 className="sr-only">
+                        Team Anwesha&apos;26 — From the ordinary to the extraordinary
+                    </h1>
+                    <img
+                        src="/ourteam/team-title.png"
+                        alt=""
+                        aria-hidden="true"
+                        className={styles.heroTitleImg}
+                    />
                 </motion.div>
             </section>
 
@@ -310,18 +368,19 @@ export default function Ourteam({ initialSections = [] }) {
                             <button
                                 type="button"
                                 className={styles.retryBtn}
-                                onClick={() => loadTeam(true)}
+                                onClick={() => loadTeam(false)}
                             >
                                 Retry
                             </button>
                         </div>
                     )}
-                    {sections.map((committee) => (
+                    {sections.map((committee, sectionIdx) => (
                         <CommitteeSection
                             key={committee.key}
                             data={committee.members}
                             titleLine1={committee.titleLine1}
                             titleLine2={committee.titleLine2}
+                            isFirst={sectionIdx === 0}
                         />
                     ))}
                 </div>
