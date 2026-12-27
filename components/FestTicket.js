@@ -13,6 +13,8 @@ const TIERS = {
     THREE_DAY: { name: 'Royal', title: 'ALL 3 DAYS', tagline: 'All-Access Pass', code: '3D', c0: '#1a1048', c1: '#5b3fd0', c2: '#9b86ff', trim: '#e7c165' },
 }
 
+const EVENTS_ONLY = { name: 'Events', title: 'EVENTS', tagline: 'For the events listed below', code: 'EV', c0: '#4a0d33', c1: '#b32673', c2: '#f07ab6', trim: '#ffc2dd' }
+
 const DEFAULT_DAYS = { ONE_DAY: [3], TWO_DAY: [2, 3], THREE_DAY: [1, 2, 3] }
 
 const STAYS = {
@@ -80,12 +82,13 @@ function BedIcon({ x, y, color }) {
     )
 }
 
-const FestPassTicket = React.forwardRef(function FestPassTicket(
-    { name, anweshaId, college, qrToken, tier, validDays, stayVariant, team, payLater = false, festDays = [] },
+/** The one Anwesha ticket: passes, events, stay and team all on the same design. */
+const FestTicket = React.forwardRef(function FestTicket(
+    { name, anweshaId, college, qrToken, tier, validDays, events = [], stayVariant, team, registeredFrom = [], payLater = false, festDays = [] },
     ref
 ) {
-    const t = TIERS[tier] || TIERS.THREE_DAY
-    const days = validDays?.length ? validDays : DEFAULT_DAYS[tier] || [1, 2, 3]
+    const t = TIERS[tier] || EVENTS_ONLY
+    const days = validDays || DEFAULT_DAYS[tier] || []
     const stay = STAYS[stayVariant] || null
     const hasTeam = Boolean(team?.kind)
     const leader = hasTeam && Boolean(team.leader)
@@ -96,17 +99,20 @@ const FestPassTicket = React.forwardRef(function FestPassTicket(
     const dayY = 186 + offset
     const stayY = 256 + offset
     const holderY = stayY + 50
-    const holderH = hasTeam ? 136 : 92
+    const teamY = holderY + 94
+    const eventsY = teamY + (hasTeam ? 44 : 0)
+    const sourceY = eventsY + (events.length ? 22 + events.length * 16 : 0)
+    const holderH = sourceY + (registeredFrom.length ? 32 : 0) - holderY
     const perfY = holderY + holderH
     const stubY = perfY + 22
-    const H = stubY + 146
+    const H = stubY + (payLater ? 288 : 272)
     const notchY = perfY + 11
 
     const holderName = clip(name || 'Ticket holder', 34)
     const collegeText = clip(college?.trim() || '—', 26)
     const teamText = hasTeam ? clip(team.label || '', 34) : ''
     const dayWidth = (W - PAD * 2 - 16) / 3
-    const passCode = `PASS ${String(anweshaId || '').slice(-6)}-${t.code}${stayVariant === 'BASIC' ? 'B' : stayVariant === 'PRO' ? 'P' : ''}`
+    const passCode = `${String(anweshaId || '').slice(-6)}-${t.code}${stayVariant === 'BASIC' ? 'B' : stayVariant === 'PRO' ? 'P' : ''}`
     const dateFor = (day) => dayDateLabel(festDays.find((entry) => Number(entry.day) === day)?.opens_at)
     const label = `${t.tagline} for ${name || 'ticket holder'}${stay ? ` with ${stay.title.toLowerCase()}` : ''}${payLater ? ', pay later' : ''}`
 
@@ -192,7 +198,7 @@ const FestPassTicket = React.forwardRef(function FestPassTicket(
                 )}
 
                 <text x={PAD} y="104" fontFamily={SANS} fontWeight="800" fontSize="9.5" letterSpacing="3" fill={t.trim}>
-                    {`FEST PASS 2027 · ${t.name.toUpperCase()}`}
+                    {`${tier ? 'FEST PASS' : 'FEST TICKET'} 2027 · ${t.name.toUpperCase()}`}
                 </text>
 
                 {payLater && (
@@ -282,18 +288,49 @@ const FestPassTicket = React.forwardRef(function FestPassTicket(
 
                 {hasTeam && (
                     <g>
-                        <text x={PAD} y={holderY + 94} fontFamily={SANS} fontWeight="800" fontSize="8" letterSpacing="2" fill="#ffffff" opacity="0.62">
+                        <text x={PAD} y={teamY} fontFamily={SANS} fontWeight="800" fontSize="8" letterSpacing="2" fill="#ffffff" opacity="0.62">
                             {team.kind === 'GROUP' ? 'GROUP' : 'CONTINGENT'}
                         </text>
-                        <rect x={PAD} y={holderY + 101} width={W - PAD * 2} height="24" rx="12" fill="#ffffff" fillOpacity="0.12" stroke="#ffffff" strokeOpacity="0.18" />
+                        <rect x={PAD} y={teamY + 7} width={W - PAD * 2} height="24" rx="12" fill="#ffffff" fillOpacity="0.12" stroke="#ffffff" strokeOpacity="0.18" />
                         <polygon
-                            transform={`translate(${PAD + 10} ${holderY + 107})`}
+                            transform={`translate(${PAD + 10} ${teamY + 13})`}
                             points={team.kind === 'GROUP' ? '5,0 10,3 10,9 5,12 0,9 0,3' : '5,0 10,2 10,6 5,12 0,6 0,2'}
                             fill="#ffffff"
                             opacity="0.85"
                         />
-                        <text x={PAD + 26} y={holderY + 117} fontFamily={SANS} fontWeight="800" fontSize={fitFont(teamText, 10.5, W - PAD * 2 - 36, 8)} fill="#ffffff">
+                        <text x={PAD + 26} y={teamY + 23} fontFamily={SANS} fontWeight="800" fontSize={fitFont(teamText, 10.5, W - PAD * 2 - 36, 8)} fill="#ffffff">
                             {teamText}
+                        </text>
+                    </g>
+                )}
+
+                {events.length > 0 && (
+                    <g>
+                        <text x={PAD} y={eventsY} fontFamily={SANS} fontWeight="800" fontSize="8" letterSpacing="2" fill="#ffffff" opacity="0.62">
+                            {events.length === 1 ? 'EVENT' : 'EVENTS'}
+                        </text>
+                        {events.map((event, index) => {
+                            const y = eventsY + 16 + index * 16
+                            const eventName = clip(event.name || 'Event', 30)
+                            return (
+                                <g key={`${event.event_id}-${index}`} opacity={event.closed ? 0.5 : 1}>
+                                    <text x={PAD} y={y} fontFamily={SANS} fontWeight="700" fontSize={fitFont(eventName, 11.5, W - PAD * 2 - 50, 8)} fill="#ffffff">
+                                        {eventName}
+                                    </text>
+                                    <text x={W - PAD} y={y} textAnchor="end" fontFamily={SANS} fontWeight="800" fontSize="9.5" fill={t.trim}>
+                                        {event.closed ? 'CLOSED' : event.day ? `DAY ${event.day}` : ''}
+                                    </text>
+                                </g>
+                            )
+                        })}
+                    </g>
+                )}
+
+                {registeredFrom.length > 0 && (
+                    <g>
+                        <text x={PAD} y={sourceY} fontFamily={SANS} fontWeight="800" fontSize="8" letterSpacing="2" fill="#ffffff" opacity="0.62">REGISTERED FROM</text>
+                        <text x={PAD} y={sourceY + 15} fontFamily={SANS} fontWeight="700" fontSize={fitFont(registeredFrom.join(' · '), 11, W - PAD * 2, 7)} fill="#ffffff">
+                            {registeredFrom.join(' · ')}
                         </text>
                     </g>
                 )}
@@ -301,24 +338,18 @@ const FestPassTicket = React.forwardRef(function FestPassTicket(
                 <line x1={PAD + 2} y1={notchY} x2={W - PAD - 2} y2={notchY} stroke="#ffffff" strokeOpacity="0.28" strokeWidth="2" strokeDasharray="6 5" />
 
                 <rect x="0" y={stubY} width={W} height={H - stubY} fill="#000000" opacity="0.42" />
-                <rect x={PAD} y={stubY + 14} width="112" height="112" rx="12" fill="#ffffff" stroke={t.trim} strokeWidth="2" />
-                <QRCode x={PAD + 7} y={stubY + 21} value={qrToken || 'ANWESHA'} size={98} bgColor="#FFFFFF" fgColor="#160c20" level="M" />
+                {/* Large on purpose: it has to scan fast from a phone screen at the gate */}
+                <rect x="52" y={stubY + 8} width="196" height="196" rx="14" fill="#ffffff" stroke={t.trim} strokeWidth="2" />
+                <QRCode x={60} y={stubY + 16} value={qrToken || 'ANWESHA'} size={180} bgColor="#FFFFFF" fgColor="#160c20" level="M" />
 
-                <text x="146" y={stubY + 32} fontFamily={SANS} fontWeight="800" fontSize="10.5" letterSpacing="2" fill={t.trim}>SCAN AT GATE</text>
-                <text fontFamily={SANS} fontWeight="600" fontSize="9.5" fill="#ffffff" opacity="0.82">
-                    <tspan x="146" y={stubY + 50}>Valid only on the</tspan>
-                    <tspan x="146" y={stubY + 63}>highlighted days.</tspan>
-                    <tspan x="146" y={stubY + 76}>Carry your college ID.</tspan>
-                </text>
-                {payLater && (
-                    <text fontFamily={SANS} fontWeight="800" fontSize="9" letterSpacing="0.6" fill="#fbbf24">
-                        <tspan x="146" y={stubY + 94}>College pays later ·</tspan>
-                        <tspan x="146" y={stubY + 106}>entry allowed</tspan>
-                    </text>
-                )}
-                <text x="146" y={stubY + 124} fontFamily={MONO} fontWeight="700" fontSize="9.5" fill="#ffffff" opacity="0.9">
-                    {passCode}
-                </text>
+                <g textAnchor="middle" fontFamily={SANS}>
+                    <text x={W / 2} y={stubY + 224} fontWeight="800" fontSize="10.5" letterSpacing="2" fill={t.trim}>SCAN AT GATE</text>
+                    <text x={W / 2} y={stubY + 239} fontWeight="600" fontSize="9" fill="#ffffff" opacity="0.82">Valid on the highlighted days. Carry your college ID.</text>
+                    {payLater && (
+                        <text x={W / 2} y={stubY + 255} fontWeight="800" fontSize="9" letterSpacing="0.6" fill="#fbbf24">College pays later · entry allowed</text>
+                    )}
+                    <text x={W / 2} y={H - 15} fontFamily={MONO} fontWeight="700" fontSize="9.5" fill="#ffffff" opacity="0.9">{passCode}</text>
+                </g>
             </g>
 
             <rect x="1" y="1" width={W - 2} height={H - 2} rx="25" fill="none" stroke={t.trim} strokeOpacity="0.45" strokeWidth="2" mask={`url(#ft-mask-${uid})`} />
@@ -326,4 +357,4 @@ const FestPassTicket = React.forwardRef(function FestPassTicket(
     )
 })
 
-export default FestPassTicket
+export default FestTicket

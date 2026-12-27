@@ -3,22 +3,18 @@ import { useRouter } from 'next/router'
 import Head from 'next/head'
 import styles from '../styles/ticket.module.css'
 import Link from 'next/link'
-import TicketSVG from '../components/TicketSVG'
-import FestPassTicket from '../components/FestPassTicket'
+import FestTicket from '../components/FestTicket'
 
 const host = process.env.NEXT_PUBLIC_HOST || '/api/backend'
 
 /* ---------- helpers ---------- */
-
-const resolveScheme = (type = '') =>
-    /stay|overnight|acc/i.test(String(type)) ? 'garbha_stay' : 'garbha'
 
 function describeError(kind, serverMessage) {
     switch (kind) {
         case 'no-token':
             return {
                 title: 'This link is incomplete',
-                message: 'The ticket link is missing its token. Open the link from your confirmation email or your Anwesha dashboard.',
+                message: 'The ticket link is missing its token. Open the link from your ticket email or your Anwesha dashboard.',
                 retryable: false,
             }
         case 'not-found':
@@ -33,10 +29,16 @@ function describeError(kind, serverMessage) {
                 message: serverMessage || 'This ticket cannot be used. If you think this is a mistake, contact the Anwesha team with your Anwesha ID.',
                 retryable: false,
             }
+        case 'expired':
+            return {
+                title: 'This ticket has expired',
+                message: serverMessage || 'This ticket has expired. Check your dashboard.',
+                retryable: false,
+            }
         case 'closed':
             return {
-                title: 'Ticket closed after exit',
-                message: serverMessage || 'You marked your exit, so this ticket can no longer be used for entry.',
+                title: 'Ticket is not active',
+                message: serverMessage || 'This ticket cannot be used for entry.',
                 retryable: false,
             }
         case 'rate-limit':
@@ -60,7 +62,8 @@ function describeError(kind, serverMessage) {
     }
 }
 
-const kindFromStatus = (status) => {
+const kindFromStatus = (status, reason) => {
+    if (reason === 'TICKET_EXPIRED') return 'expired'
     if (status === 404) return 'not-found'
     if (status === 410) return 'closed'
     if (status === 400 || status === 401 || status === 403) return 'invalid'
@@ -132,19 +135,10 @@ const triggerDownload = (blob, filename) => {
 
 /* ---------- small UI pieces ---------- */
 
-function TicketFrame({ children, busy = false }) {
-    // Landscape on wide screens, rotated to portrait on phones (see CSS)
-    return (
-        <div className={styles.frame} aria-busy={busy}>
-            <div className={styles.frameInner}>{children}</div>
-        </div>
-    )
-}
-
 function TicketSkeleton() {
     return (
         <>
-            <TicketFrame busy>
+            <div className={styles.passFrame} aria-busy="true">
                 <div className={styles.skeleton}>
                     <div className={styles.skLeft}>
                         <span className={`${styles.skBar} ${styles.skLogo}`} />
@@ -158,7 +152,7 @@ function TicketSkeleton() {
                         <span className={styles.skQr} />
                     </div>
                 </div>
-            </TicketFrame>
+            </div>
             <p className={styles.status} role="status" aria-live="polite">
                 <span className={styles.spinner} aria-hidden="true" />
                 Verifying your ticket…
@@ -210,7 +204,7 @@ function TicketPage() {
         if (!svg || downloading) return
         setDownloading(true)
 
-        const baseName = `anwesha-ticket-${ticketData?.anwesha_id || ticketData?.anweshaId || 'pass'}`
+        const baseName = `anwesha-ticket-${ticketData?.anwesha_id || 'pass'}`
 
         try {
             if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
@@ -336,7 +330,7 @@ function TicketPage() {
                 }
 
                 if (!response.ok) {
-                    setError(describeError(kindFromStatus(response.status), data?.message))
+                    setError(describeError(kindFromStatus(response.status, data?.reason), data?.message))
                     return
                 }
 
@@ -360,10 +354,7 @@ function TicketPage() {
         return () => controller.abort()
     }, [router.isReady, token, attempt])
 
-    const ticketType = ticketData?.ticket_type || ticketData?.ticketType
-    const scheme = resolveScheme(ticketType)
     const showTicket = ticketData && !loading && !error
-    const festPass = ticketData?.pass?.tier ? ticketData.pass : null
 
     return (
         <>
@@ -402,34 +393,23 @@ function TicketPage() {
                                 Ticket verified
                             </div>
 
-                            {festPass ? (
-                                <div className={styles.passFrame}>
-                                    <FestPassTicket
-                                        ref={ticketSvgRef}
-                                        name={ticketData.name || 'Ticket holder'}
-                                        anweshaId={ticketData.anwesha_id || ticketData.anweshaId || 'N/A'}
-                                        college={ticketData.college}
-                                        qrToken={token}
-                                        tier={festPass.tier}
-                                        validDays={festPass.valid_days}
-                                        payLater={Boolean(festPass.pay_later)}
-                                        stayVariant={ticketData.stay?.variant}
-                                        team={ticketData.team}
-                                        festDays={ticketData.fest_days || []}
-                                    />
-                                </div>
-                            ) : (
-                                <TicketFrame>
-                                    <TicketSVG
-                                        ref={ticketSvgRef}
-                                        name={ticketData.name || 'Ticket holder'}
-                                        anweshaId={ticketData.anwesha_id || ticketData.anweshaId || 'N/A'}
-                                        college={ticketData.college}
-                                        scheme={scheme}
-                                        qrToken={token}
-                                    />
-                                </TicketFrame>
-                            )}
+                            <div className={styles.passFrame}>
+                                <FestTicket
+                                    ref={ticketSvgRef}
+                                    name={ticketData.name || 'Ticket holder'}
+                                    anweshaId={ticketData.anwesha_id || 'N/A'}
+                                    college={ticketData.college}
+                                    qrToken={token}
+                                    tier={ticketData.pass?.tier}
+                                    validDays={ticketData.valid_days}
+                                    events={ticketData.events}
+                                    payLater={Boolean(ticketData.pass?.pay_later)}
+                                    stayVariant={ticketData.stay?.variant}
+                                    team={ticketData.team}
+                                    registeredFrom={ticketData.registered_from}
+                                    festDays={ticketData.fest_days || []}
+                                />
+                            </div>
 
                             <div className={styles.actions}>
                                 <button
@@ -459,9 +439,7 @@ function TicketPage() {
                             </div>
 
                             <p className={styles.hint}>
-                                {festPass
-                                    ? 'Show this QR code at the gate on the highlighted days. Turn your screen brightness up for faster scanning.'
-                                    : 'Show this QR code at the entry gate. Turn your screen brightness up for faster scanning.'}
+                                Show this QR code at the gate on the highlighted days. Turn your screen brightness up for faster scanning.
                             </p>
                         </>
                     )}
