@@ -1,0 +1,575 @@
+/* Schedule page. Sizes follow the 1920px design and scale down with the window. */
+
+.page {
+    --gold: #ffc36f;
+    --glow: #ffcd81;
+    --muted: #b9b6b0;
+    --rule: #3a3a3c;
+    --edge: clamp(20px, 5vw, 96px);
+    --text: clamp(1rem, 1.25vw, 1.5rem);
+
+    padding-top: 70px;
+    background: #000;
+    color: #fff;
+    font-family: 'Quicksand', sans-serif;
+    font-size: var(--text);
+    font-weight: 500;
+    line-height: 1.45;
+    overflow-x: clip;
+}
+
+.page a {
+    color: inherit;
+    transition: color 0.2s;
+}
+
+.page a:hover {
+    color: var(--gold);
+}
+
+.page a:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 4px;
+}
+
+.stage {
+    position: relative;
+    isolation: isolate;
+}
+
+.stage::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url('/assets/about/topo-bg.jpg') top center / 100% auto repeat-y;
+    opacity: 0.1;
+}
+
+/* ---------- title ---------- */
+
+.masthead {
+    padding: clamp(20px, 1.4vw, 28px) var(--edge) clamp(28px, 2.4vw, 44px);
+    text-align: center;
+}
+
+.masthead h1 {
+    position: relative;
+    display: inline-block;
+    /* Room for the script that hangs off the right, so the pair stays centred. */
+    padding-right: 1.18em;
+    margin-bottom: 0.52em;
+    font-family: 'Italiana', serif;
+    font-size: clamp(4rem, 11.35vw, 14rem);
+    font-weight: 400;
+    line-height: 1 !important;
+}
+
+.masthead h1 span {
+    position: absolute;
+    top: 1.15em;
+    left: 4.3em;
+    font-family: 'Italianno', cursive;
+    font-size: 0.642em;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.masthead p {
+    font-size: clamp(1rem, 1.35vw, 1.625rem);
+    font-weight: 400;
+    text-wrap: balance;
+}
+
+.masthead a,
+.empty a,
+.unslotted a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+}
+
+.masthead .provisional {
+    margin-top: 0.4em;
+    color: var(--gold);
+}
+
+/* ---------- day picker: a strip of film, the chosen day in colour ---------- */
+
+.film {
+    --pitch: clamp(18px, 2.656vw, 51px);
+    --hole: calc(var(--pitch) * 0.69);
+
+    position: relative;
+    padding-block: calc(var(--hole) + var(--pitch) * 0.6);
+    background: repeating-linear-gradient(
+                90deg,
+                #d9d9d9 0 51%,
+                transparent 51% 100%
+            )
+            0 calc(var(--pitch) * 0.3) / var(--pitch) var(--hole) repeat-x,
+        repeating-linear-gradient(90deg, #d9d9d9 0 51%, transparent 51% 100%) 0
+            calc(100% - var(--pitch) * 0.3) / var(--pitch) var(--hole) repeat-x,
+        #000;
+    box-shadow: 0 0 clamp(18px, 2.1vw, 40px) rgba(255, 236, 179, 0.5);
+}
+
+.frames {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: clamp(8px, 1.35vw, 26px);
+    padding-inline: clamp(8px, 1.3vw, 25px);
+}
+
+.frame {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.5em;
+    aspect-ratio: 606 / 340;
+    padding: 0 9.5% 9%;
+    text-align: left;
+    cursor: pointer;
+}
+
+.frame img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(1) brightness(0.75);
+    transition: filter 0.6s ease;
+}
+
+.frame:hover img {
+    filter: grayscale(0.5) brightness(0.9);
+}
+
+.frame[aria-selected='true'] img {
+    filter: none;
+}
+
+/* Shade under the words. */
+.frame::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(rgba(0, 0, 0, 0.05) 30%, rgba(0, 0, 0, 0.92));
+}
+
+/* Viewfinder corners on the chosen day. */
+.frame::after {
+    --l: linear-gradient(var(--gold), var(--gold));
+    --long: clamp(12px, 1.77vw, 34px);
+    --thin: clamp(2px, 0.16vw, 3px);
+
+    content: '';
+    position: absolute;
+    inset: clamp(6px, 1.04vw, 20px);
+    z-index: 1;
+    background: var(--l) 0 0 / var(--long) var(--thin),
+        var(--l) 0 0 / var(--thin) var(--long),
+        var(--l) 100% 0 / var(--long) var(--thin),
+        var(--l) 100% 0 / var(--thin) var(--long),
+        var(--l) 0 100% / var(--long) var(--thin),
+        var(--l) 0 100% / var(--thin) var(--long),
+        var(--l) 100% 100% / var(--long) var(--thin),
+        var(--l) 100% 100% / var(--thin) var(--long);
+    background-repeat: no-repeat;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.frame[aria-selected='true']::after {
+    opacity: 1;
+}
+
+.frame:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 3px;
+}
+
+.frameName,
+.frameCount {
+    position: relative;
+    z-index: 2;
+}
+
+.frameName {
+    font-family: 'Italiana', serif;
+    font-size: clamp(1.15rem, 4.17vw, 5rem);
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.frame[aria-selected='true'] .frameName {
+    color: var(--gold);
+}
+
+.frameCount {
+    font-family: 'Laila', serif;
+    font-size: var(--text);
+    font-weight: 400;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.facts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25em 2em;
+    padding: clamp(24px, 1.8vw, 34px) var(--edge) 0;
+    font-family: 'Quando', serif;
+    font-weight: 400;
+}
+
+/* ---------- timetable ---------- */
+
+.timetable {
+    display: grid;
+    grid-template-columns: minmax(230px, 21.9vw) minmax(0, 1fr);
+    gap: 5.2vw;
+    align-items: start;
+    min-height: 60vh;
+    padding: clamp(56px, 6.25vw, 120px) var(--edge) clamp(72px, 7.8vw, 150px);
+}
+
+.summary {
+    position: sticky;
+    top: calc(70px + 2rem);
+}
+
+.summary h2 {
+    color: var(--gold);
+    font-family: 'Italiana', serif;
+    font-size: clamp(3rem, 5.2vw, 6.25rem);
+    font-weight: 400;
+    line-height: 1.05 !important;
+    white-space: nowrap;
+}
+
+.date {
+    margin-top: 0.7em;
+    font-family: 'Quando', serif;
+    font-size: clamp(1.05rem, 1.46vw, 1.75rem);
+    font-weight: 400;
+}
+
+.hours {
+    margin-top: 0.6em;
+    color: var(--muted);
+}
+
+.summary h3 {
+    margin: 1.8em 0 0.45em;
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.35rem, 1.77vw, 2.125rem);
+    font-weight: 400;
+}
+
+.venues li {
+    padding: 0.42em 0;
+    border-bottom: 1px solid var(--rule);
+}
+
+.page .map {
+    display: inline-block;
+    margin-top: 1.5em;
+    color: var(--gold);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.page .map:hover {
+    color: #fff;
+}
+
+.caution {
+    margin-top: 1.1em;
+    color: var(--muted);
+    font-size: 0.92em;
+}
+
+.empty {
+    font-size: clamp(1.1rem, 1.35vw, 1.625rem);
+}
+
+/* The day runs down a line of gold light, with a spark at every start time. */
+.groups {
+    --time: clamp(7.4rem, 9.9vw, 11.9rem);
+    --spine: clamp(3.2rem, 4.4vw, 5.25rem);
+    --line: calc(var(--time) + 1.5vw);
+
+    position: relative;
+    display: grid;
+    gap: clamp(20px, 2.1vw, 40px);
+    animation: arrive 0.4s ease-out;
+}
+
+@keyframes arrive {
+    from {
+        opacity: 0;
+    }
+}
+
+.groups::before,
+.groups::after {
+    content: '';
+    position: absolute;
+    top: 2.4rem;
+    bottom: 0;
+    left: var(--line);
+    width: 3px;
+    border-radius: 3px;
+    background: var(--glow);
+    transform: translateX(-50%);
+}
+
+.groups::after {
+    z-index: -1;
+    width: 12px;
+    filter: blur(12px);
+}
+
+.group {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--time) minmax(0, 1fr);
+}
+
+.group::before {
+    content: '';
+    position: absolute;
+    top: calc(clamp(14px, 1.25vw, 24px) + clamp(0.8rem, 1.2vw, 1.4rem));
+    left: var(--line);
+    z-index: 1;
+    width: clamp(20px, 1.6vw, 30px);
+    aspect-ratio: 1;
+    background: var(--glow);
+    clip-path: polygon(
+        50% 0,
+        60% 40%,
+        100% 50%,
+        60% 60%,
+        50% 100%,
+        40% 60%,
+        0 50%,
+        40% 40%
+    );
+    transform: translate(-50%, -50%);
+}
+
+.group h3 {
+    padding-top: clamp(14px, 1.25vw, 24px);
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.45rem, 2.08vw, 2.5rem);
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+.group h3[data-pending] {
+    color: var(--muted);
+}
+
+.group > ul {
+    padding-left: var(--spine);
+}
+
+.slot {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 36%);
+    gap: 1.5em;
+    align-items: center;
+    padding: clamp(14px, 1.25vw, 24px) 0;
+    border-bottom: 1px solid var(--rule);
+}
+
+.slot h4 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.35rem, 1.98vw, 2.375rem);
+    font-weight: 400;
+    line-height: 1.2 !important;
+}
+
+/* The whole row opens the event. */
+.slot a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+
+.slot:hover a {
+    color: var(--gold);
+}
+
+.slot a:focus-visible {
+    outline: none;
+}
+
+.slot:has(a:focus-visible) {
+    outline: 2px solid var(--gold);
+    outline-offset: 4px;
+}
+
+.category {
+    margin-top: 0.15em;
+    color: var(--muted);
+    font-family: 'Laila', serif;
+    font-weight: 400;
+}
+
+.until {
+    color: var(--muted);
+}
+
+/* ---------- online, other dates, still to be scheduled ---------- */
+
+.more {
+    display: grid;
+    gap: clamp(36px, 3.4vw, 64px);
+    padding: clamp(56px, 5.7vw, 110px) var(--edge);
+    background: #08080b;
+}
+
+.more h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.9rem, 3.1vw, 3.75rem);
+    font-weight: 400;
+    text-transform: uppercase;
+}
+
+.moreNote {
+    color: var(--muted);
+    font-family: 'Quando', serif;
+    font-weight: 400;
+}
+
+.tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
+    gap: 1.75rem 1.5rem;
+    margin-top: clamp(28px, 2.9vw, 56px);
+}
+
+.tiles li {
+    padding: 0.35em 0 0.35em 1em;
+    border-left: 2px solid var(--gold);
+}
+
+.tiles h3 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.25rem, 1.56vw, 1.875rem);
+    font-weight: 400;
+}
+
+.tiles p {
+    color: var(--muted);
+    font-family: 'Laila', serif;
+    font-weight: 400;
+}
+
+.unslotted {
+    font-size: clamp(1rem, 1.35vw, 1.625rem);
+    font-weight: 400;
+}
+
+/* ---------- tablet and phone ---------- */
+
+@media (max-width: 960px) {
+    .timetable {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 3.5rem;
+    }
+
+    .summary {
+        position: static;
+    }
+
+    /* Venues read as one line of text when there's no column for them. */
+    .venues {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.15em 1.1em;
+    }
+
+    .venues li {
+        padding: 0;
+        border: 0;
+    }
+}
+
+@media (max-width: 640px) {
+    .masthead h1 {
+        font-size: 16.5vw;
+    }
+
+    .frames {
+        gap: 6px;
+        padding-inline: 6px;
+    }
+
+    .frame {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-end;
+        gap: 0.2em;
+        aspect-ratio: 3 / 4;
+        padding: 0 0.7rem 0.95rem;
+    }
+
+    .frameName {
+        font-size: 1.15rem;
+    }
+
+    .frameCount {
+        font-size: 0.8125rem;
+    }
+
+    .facts {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .groups {
+        --spine: 2.4rem;
+        --line: 0.65rem;
+    }
+
+    .group {
+        grid-template-columns: minmax(0, 1fr);
+        padding-left: var(--spine);
+    }
+
+    .group > ul {
+        padding-left: 0;
+    }
+
+    .slot {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.35em;
+    }
+
+    .where {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 0.9em;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .groups {
+        animation: none;
+    }
+
+    .frame img,
+    .frame::after,
+    .page a {
+        transition: none;
+    }
+}

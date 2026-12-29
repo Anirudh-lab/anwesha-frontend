@@ -37,15 +37,20 @@ const Footer = () => {
     const pathname = usePathname()
     const isCA_page = pathname === '/campusambassador' || pathname === '/social-icon'
 
-    return (
-        <footer className={clsx(styles.footer, isCA_page && 'w-[100vw]')}>
-            {/* Subtle geometric triangle pattern extracted from Figma Frame 239505 */}
+  if (
+    pathname === "/aboutus" ||
+    pathname === "/events" ||
+    pathname === "/schedule" ||
+    pathname?.startsWith("/events/")
+  ) {
+    return null;
+  }
+
+  return (
+    <footer className={clsx(styles.footer, isCA_page && "w-[100vw]")}>
+            {/* Geometric triangle pattern from Figma Frame 239505, behind everything else */}
             <div className={styles.patternLayer} aria-hidden="true">
-                <img
-                    src="/home27/footer/pattern.svg"
-                    alt=""
-                    className={styles.patternImg}
-                />
+                <img src="/home27/footer/pattern.svg" alt="" className={styles.patternImg} />
             </div>
 
             <div className={styles.inner}>
@@ -101,7 +106,12 @@ const Footer = () => {
 
                 <nav className={styles.navRow} aria-label="Footer navigation">
                     {FOOTER_LINKS.map((link) => (
-                        <Link key={link.label} href={link.href} className={styles.navLink}>
+                        <Link
+                            key={link.label}
+                            href={link.href}
+                            className={styles.navLink}
+                            aria-current={pathname === link.href ? 'page' : undefined}
+                        >
                             {link.label}
                         </Link>
                     ))}

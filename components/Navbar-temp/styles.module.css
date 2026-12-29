@@ -17,10 +17,6 @@
     font-family: 'Cormorant Garamond', serif;
 }
 
-.mainNavInner {
-    padding: 0 clamp(14px, 1.8vw, 28px);
-}
-
 .leftLinks ul,
 .rightLinks ul {
     display: flex;
@@ -46,11 +42,6 @@
 
 .rightLinks ul {
     justify-content: flex-end;
-}
-
-.mainNavInner .leftLinks ul,
-.mainNavInner .rightLinks ul {
-    gap: clamp(14px, 2.2vw, 44px);
 }
 
 .linknav {
@@ -110,54 +101,6 @@
     width: auto;
     height: clamp(38px, 3vw, 48px);
     display: block;
-}
-
-.innerActions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-}
-
-.innerBtn,
-.innerBtnGhost {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 36px;
-    padding: 0 14px;
-    border-radius: 9999px;
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 17px;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-}
-
-.innerBtn {
-    background: #ffffff;
-    color: #121212;
-    border: 1px solid #ffffff;
-    text-decoration: none;
-}
-
-.innerBtn:hover {
-    background: #deb25b;
-    border-color: #deb25b;
-    color: #121212;
-}
-
-.innerBtnGhost {
-    background: transparent;
-    color: #f3f3f3;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-}
-
-.innerBtnGhost:hover {
-    border-color: #deb25b;
-    color: #deb25b;
 }
 
 /* Instant route-transition progress bar along navbar bottom edge */
@@ -386,10 +329,6 @@
 
     .linknav {
         font-size: clamp(17px, 1.5vw, 22px);
-    }
-
-    .mainNavInner .linknav {
-        font-size: clamp(16px, 1.3vw, 20px);
     }
 }
 

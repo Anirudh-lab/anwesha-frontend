@@ -49,7 +49,9 @@ function SponsorCard({ sponsor, variant }) {
                         src={imgSrc}
                         alt={sponsor.name || sponsor.partner}
                         className={styles.logoImg}
-                        loading="lazy"
+                        loading={isTitle ? 'eager' : 'lazy'}
+                        decoding="async"
+                        referrerPolicy="no-referrer"
                         onError={handleImageError}
                     />
                 ) : (
@@ -116,15 +118,17 @@ export default function Oursponsors() {
                     name="description"
                     content="Our Sponsors & Partners — Anwesha 2027, IIT Patna"
                 />
+                <link rel="preconnect" href="https://lh3.googleusercontent.com" />
+                <link rel="dns-prefetch" href="https://lh3.googleusercontent.com" />
             </Head>
 
             <div className={styles.cosmicBackdrop} aria-hidden="true">
-                <div className={`${styles.cosmicTile} ${styles.cosmicTileTop}`}>
-                    <img src="/ourteam/cosmic-bg.png" alt="" className={styles.cosmicImg} />
-                </div>
-                <div className={`${styles.cosmicTile} ${styles.cosmicTileMid}`}>
-                    <img src="/ourteam/cosmic-bg.png" alt="" className={styles.cosmicImg} />
-                </div>
+                <img
+                    src="/sponsors/sponsors-bg.jpg"
+                    alt=""
+                    decoding="async"
+                    className={styles.skyImg}
+                />
             </div>
 
             <main className={styles.container}>
