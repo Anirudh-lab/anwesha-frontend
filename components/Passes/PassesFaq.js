@@ -20,7 +20,7 @@ const buildFaq = (fest) =>
     [
         {
             id: 'validity',
-            question: 'Which days does each pass cover?',
+            question: 'Which days does the pass cover?',
             answer: (
                 <>
                     <ul className="mb-2 list-disc space-y-1 pl-5">
@@ -28,24 +28,24 @@ const buildFaq = (fest) =>
                             <li key={line.key}>{line.text}</li>
                         ))}
                     </ul>
-                    Your pass works only on the days it covers.
+                    There is one fest pass, and it covers the whole fest.
                 </>
             ),
         },
         {
             id: 'stays',
             question: 'Can I book a stay without a pass?',
-            answer: 'No. A stay is booked together with a fest pass, or added later if you already hold one. Every stay covers all 3 days at one flat price: Basic is a shared hall and Pro is a two-bed room, both separate for men and women. Beds are allotted by gender, so your profile must say Male or Female.',
+            answer: 'No. A stay is booked together with a fest pass, or added later if you already hold one. Accommodation covers all 3 days at one flat price, separate for men and women. Beds are allotted by gender, so your profile must say Male or Female.',
         },
         fest.requireAadhar && {
             id: 'aadhaar',
-            question: 'Do I need my Aadhaar card?',
-            answer: 'Yes. Upload your Aadhaar card once (PDF, PNG or JPEG, up to 5 MB) before checkout. It is used to verify you at entry.',
+            question: 'Do I need my Aadhaar card and college ID?',
+            answer: 'Yes, both. Upload your Aadhaar card and your college ID once in your profile before checkout. They are used to verify you at entry.',
         },
         {
             id: 'gate',
             question: 'How do I get in at the gate?',
-            answer: 'Show the QR code from your profile along with your college ID. Your pass is valid only on the days it covers, so scans on any other day are declined.',
+            answer: 'Show the QR code from your profile along with your college ID. The same QR code works on all 3 days.',
         },
         {
             id: 'refunds',
@@ -62,13 +62,13 @@ const buildFaq = (fest) =>
         },
         {
             id: 'pay-later',
-            question: 'Our contingent chose pay later. Can we still enter?',
-            answer: 'Yes. Pay-later passes work at the gate on their valid days and show a small Pay later tag in your profile. Your college settles the payment with the fest team.',
+            question: 'Our contingent pays later. Can we still enter?',
+            answer: 'Yes. Pay-later passes work at the gate on all 3 days and show a small Pay later tag in your profile. Your college settles the payment with the fest team.',
         },
         {
-            id: 'coupons',
-            question: 'Do groups get a discount?',
-            answer: 'Group links can come with a college coupon that is taken off the group total. Ask for one when you request your group link.',
+            id: 'group-payment',
+            question: 'How does a group pay?',
+            answer: 'Your group pays the Anwesha team first. We then create one link for the group, and each member registers on it without paying again.',
         },
     ].filter(Boolean)
 

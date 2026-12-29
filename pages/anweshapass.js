@@ -16,7 +16,7 @@ import usePassCheckout from '../components/Passes/usePassCheckout'
 const PAGE_URL = 'https://anwesha.iitp.ac.in/anweshapass'
 const PAGE_TITLE = 'Fest Passes, Stays & College Registration | Anwesha 2027, IIT Patna'
 const PAGE_DESCRIPTION =
-    'Get your Anwesha 2027 fest pass for 1, 2 or all 3 days at IIT Patna, add a Basic or Pro campus stay, or register your college as a contingent or group.'
+    'Get your Anwesha 2027 3-day fest pass at IIT Patna, add a campus stay, or register your college as a contingent or group.'
 const OG_IMAGE = 'https://anwesha.iitp.ac.in/newanweshalogo.svg?v=2027'
 
 function useHashScroll(ready) {
@@ -41,7 +41,7 @@ function DaysSection({ fest }) {
                 id="days-title"
                 eyebrow="The line-up"
                 title="Fest days"
-                description="Every pass includes Day 3. Pick how many days you want before it."
+                description="One pass covers all three days."
             />
             {fest.loading ? (
                 <div className="grid gap-5 md:grid-cols-3" aria-hidden="true">

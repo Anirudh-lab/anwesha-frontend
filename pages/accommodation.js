@@ -11,8 +11,8 @@ import { formatINR } from '../lib/fest'
 import { useFestCatalog } from '../lib/useFestCatalog'
 
 const STEPS = [
-    { title: 'Pick a fest pass', text: 'Choose 1, 2 or all 3 days. Every pass includes Day 3.' },
-    { title: 'Add a Basic or Pro stay', text: 'Every stay covers all 3 days at one flat price.' },
+    { title: 'Pick your fest pass', text: 'One pass covers all 3 days of the fest.' },
+    { title: 'Add accommodation', text: 'Your bed is booked for all 3 days at one flat price.' },
     { title: 'Pay online', text: 'Your bed is confirmed as soon as payment clears, and your stay shows in your profile.' },
 ]
 
@@ -33,7 +33,7 @@ export default function AccommodationPage() {
                 <title>Accommodation | Anwesha 2027, IIT Patna</title>
                 <meta
                     name="description"
-                    content="Book a Basic or Pro on-campus stay at IIT Patna for all 3 days of Anwesha 2027, together with your fest pass."
+                    content="Book an on-campus stay at IIT Patna for all 3 days of Anwesha 2027, together with your fest pass."
                 />
             </Head>
 
@@ -44,7 +44,7 @@ export default function AccommodationPage() {
                         Stay on <GoldText>Campus</GoldText>
                     </h1>
                     <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[#d8cbe2] sm:text-base">
-                        Basic and Pro stays right inside IIT Patna for all three days of Anwesha, booked together with your fest pass.
+                        A bed right inside IIT Patna for all three days of Anwesha, booked together with your fest pass.
                     </p>
                     {!loading && stayOpen && (
                         <p className="mt-5 flex flex-wrap items-center justify-center gap-3 text-sm text-[#e9ddf0]">
@@ -65,8 +65,8 @@ export default function AccommodationPage() {
                     <section aria-labelledby="stay-options">
                         <SectionIntro
                             id="stay-options"
-                            eyebrow="Choose your stay"
-                            title="Basic or Pro"
+                            eyebrow="Your stay"
+                            title="Accommodation"
                             description="Beds are allotted by gender and are limited, so book early."
                         />
                         <StayCards variants={stayVariants} loading={loading} />

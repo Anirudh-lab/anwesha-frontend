@@ -10,7 +10,7 @@ import ui from '../../styles/profile-page.module.css'
 
 const SOURCE_LABEL = {
     WEBSITE: 'Bought on the website',
-    GROUP: 'Booked by your group leader',
+    GROUP: 'Booked with your group',
     CONTINGENT: 'Booked by your contingent leader',
 }
 
@@ -36,7 +36,7 @@ function PassBlock({ pass, source }) {
         return (
             <Block icon={Ticket} title="Fest pass">
                 <p className="text-base font-semibold text-white">No fest pass yet</p>
-                <p className="text-sm text-[#d6cce3]">Get a 1-day, 2-day or 3-day pass to enter the fest.</p>
+                <p className="text-sm text-[#d6cce3]">Get the 3-day pass to enter the fest.</p>
                 <ButtonLink href="/anweshapass#passes" size="sm" className="mt-auto self-start">
                     Get a pass
                 </ButtonLink>

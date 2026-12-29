@@ -14,7 +14,7 @@ function DropSoon({ dateRange, festDays }) {
             <Sparkles />
             <p className="font-display text-3xl text-[#f7f0fa] sm:text-4xl">Passes drop soon</p>
             <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#c9bfd4] sm:text-base">
-                Choose 1, 2 or all 3 days. Every pass includes Day 3. Sales open right here, so keep an eye on this page.
+                One pass covers all 3 days. Sales open right here, so keep an eye on this page.
             </p>
             {dateRange && (
                 <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-[rgba(231,193,101,0.35)] bg-[rgba(212,175,78,0.08)] px-4 py-1.5 text-sm font-semibold text-[#F2E279]">
@@ -37,7 +37,7 @@ function DropSoon({ dateRange, festDays }) {
                 href="/anweshapass"
                 className="mt-8 inline-flex items-center gap-2 rounded-xl border border-[rgba(212,175,78,0.45)] px-5 py-2.5 text-sm font-semibold text-[#F2E279] transition hover:bg-[rgba(212,175,78,0.1)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e7c165]"
             >
-                See what each pass covers
+                See what the pass covers
             </Link>
         </GlassCard>
     )
@@ -52,18 +52,12 @@ export default function PassesSection() {
                 <h2 id="home-passes-heading" className="font-display">
                     Fest Passes
                 </h2>
-                <h3>{passesLive ? 'Pick your days at Anwesha' : 'Three days of Anwesha, your pick'}</h3>
+                <h3>Three days of Anwesha, one pass</h3>
             </div>
 
             <div className="mx-auto mt-10 w-full max-w-6xl sm:mt-14">
                 {loading ? (
-                    <ul className="grid gap-5 md:grid-cols-3" aria-hidden="true">
-                        {[0, 1, 2].map((key) => (
-                            <li key={key}>
-                                <Skeleton className="h-96 w-full rounded-2xl" />
-                            </li>
-                        ))}
-                    </ul>
+                    <Skeleton className="mx-auto h-96 w-full max-w-md rounded-2xl" />
                 ) : passesLive ? (
                     <>
                         <div className="mb-8 flex flex-wrap items-center justify-center gap-3 text-sm text-[#e9ddf0]">
@@ -76,7 +70,7 @@ export default function PassesSection() {
                                 </span>
                             )}
                         </div>
-                        <ul className="grid gap-5 pt-3 md:grid-cols-3">
+                        <ul className="mx-auto grid max-w-md gap-5 pt-3">
                             {passes.map((pass, index) => (
                                 <TierCard key={pass.tier} pass={pass} days={festDays} index={index} />
                             ))}

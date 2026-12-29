@@ -413,7 +413,7 @@ function TicketPage() {
                                         tier={festPass.tier}
                                         validDays={festPass.valid_days}
                                         payLater={Boolean(festPass.pay_later)}
-                                        stayVariant={ticketData.stay?.variant}
+                                        accommodation={Boolean(ticketData.accommodation)}
                                         team={ticketData.team}
                                         festDays={ticketData.fest_days || []}
                                     />

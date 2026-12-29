@@ -14,13 +14,13 @@ const TEAM_TYPES = [
         tagline: 'For a college delegation across many events',
         points: [
             'Your college leader registers every member and manages the team from a private leader portal.',
-            'Pick a fest pass and an optional Basic or Pro stay for each member.',
+            'Every member gets the 3-day pass and accommodation.',
             'Members join any events for free, and the leader forms the teams.',
         ],
         facts: [
             ['Events', 'Any events, free'],
-            ['Passes & stays', 'Chosen per member'],
-            ['Payment', 'Pay now online, or pay later'],
+            ['Passes & stays', 'Both for every member'],
+            ['Payment', 'Pay later, settled by your college'],
         ],
         cta: 'Request a contingent link',
     },
@@ -31,13 +31,13 @@ const TEAM_TYPES = [
         tagline: 'For a squad entering one event',
         points: [
             'Tied to one event, picked when your link is created.',
-            'The leader registers the squad and pays for everyone in one checkout.',
-            'Each member gets the event entry plus a fest pass.',
+            'Your group pays the Anwesha team first, then you get one link to share.',
+            'Each member fills in the form alone and gets the event entry plus a fest pass.',
         ],
         facts: [
             ['Events', 'One event per link'],
             ['Passes', 'One pass per member'],
-            ['Payment', 'Leader pays online, college coupons apply'],
+            ['Payment', 'Paid to the Anwesha team before you get the link'],
         ],
         cta: 'Request a group link',
     },
@@ -141,7 +141,7 @@ export default function TeamsSection({ memberships = [] }) {
                 id="teams-title"
                 eyebrow="Contingents & groups"
                 title="Coming with your college?"
-                description="Bring the whole squad. The Anwesha team creates a private registration link for your college, and one leader handles everyone. Every member still gets their own login, pass and emails."
+                description="Bring the whole squad. The Anwesha team creates a private registration link for your college. A leader manages a contingent; in a group, each member registers alone. Every member still gets their own login, pass and emails."
             />
 
             {memberships.length > 0 && <LeaderPortals memberships={memberships} />}
@@ -152,14 +152,14 @@ export default function TeamsSection({ memberships = [] }) {
                 ))}
             </ul>
             <p className="mt-4 text-sm text-[#b9a9c6]">
-                Pay later is for contingents: passes work at the gate on their valid days, and your college settles the payment with the fest team.
+                Pay later is for contingents: passes work at the gate on all 3 days, and your college settles the payment with the fest team.
             </p>
 
             <div className="mt-8 grid gap-5 lg:grid-cols-2">
                 <ActionCard
                     icon={KeyRound}
                     title="Have an invite link?"
-                    text="Paste the link your college received, or just its form ID, to sign up as the leader or log in."
+                    text="Paste the link your college received, or just its form ID, to register."
                 >
                     <InviteLinkForm />
                 </ActionCard>

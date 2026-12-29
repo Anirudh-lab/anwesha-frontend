@@ -19,15 +19,14 @@ export default function AccommodationSection() {
                 <h2 id="accommodation-heading" className="font-display">
                     Stay on Campus
                 </h2>
-                <h3>Basic &amp; Pro stays inside IIT Patna, for all 3 days</h3>
+                <h3>A bed inside IIT Patna, for all 3 days</h3>
             </div>
 
             <div className="mx-auto mt-10 grid w-full max-w-6xl gap-10 sm:mt-14 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-14">
                 <div className="flex flex-col gap-6">
                     <p className="max-w-2xl text-base leading-relaxed text-[#e6e2d8] sm:text-lg">
                         Travelling in for Anwesha? Book a bed right on campus together with your fest pass.
-                        <strong className="font-semibold text-white"> Basic</strong> is a shared hall and
-                        <strong className="font-semibold text-white"> Pro</strong> is a two-bed room, both separate for men and women.
+                        Stays are separate for men and women.
                     </p>
 
                     <StayCards variants={stayVariants} loading={loading} />

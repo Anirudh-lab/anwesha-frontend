@@ -15,10 +15,7 @@ const TIERS = {
 
 const DEFAULT_DAYS = { ONE_DAY: [3], TWO_DAY: [2, 3], THREE_DAY: [1, 2, 3] }
 
-const STAYS = {
-    BASIC: { title: 'STAY · BASIC', detail: 'Shared hall · All 3 days', stops: ['#9aa5b5', '#eef2f7', '#b9c3d0', '#f7f9fc'], ink: '#1f2733' },
-    PRO: { title: 'STAY · PRO', detail: 'Two-bed room · All 3 days', stops: ['#b9862a', '#fbe7a1', '#d4a23e', '#fff3c4'], ink: '#3a2706' },
-}
+const STAY = { title: 'ACCOMMODATION', detail: 'On campus · All 3 days', stops: ['#b9862a', '#fbe7a1', '#d4a23e', '#fff3c4'], ink: '#3a2706' }
 
 const STARS = [[36, 54, 1.2], [234, 36, 1], [192, 102, 1.4], [90, 132, 1], [264, 156, 1.2], [24, 186, 0.9], [138, 24, 1.3], [282, 92, 0.9], [60, 98, 0.8]]
 
@@ -81,16 +78,16 @@ function BedIcon({ x, y, color }) {
 }
 
 const FestPassTicket = React.forwardRef(function FestPassTicket(
-    { name, anweshaId, college, qrToken, tier, validDays, stayVariant, team, payLater = false, festDays = [] },
+    { name, anweshaId, college, qrToken, tier, validDays, accommodation = false, team, payLater = false, festDays = [] },
     ref
 ) {
     const t = TIERS[tier] || TIERS.THREE_DAY
     const days = validDays?.length ? validDays : DEFAULT_DAYS[tier] || [1, 2, 3]
-    const stay = STAYS[stayVariant] || null
+    const stay = accommodation ? STAY : null
     const hasTeam = Boolean(team?.kind)
     const leader = hasTeam && Boolean(team.leader)
     const reactId = React.useId().replace(/[^A-Za-z0-9]/g, '')
-    const uid = `${reactId}${tier || 'T'}${stayVariant || 'N'}${hasTeam ? team.kind : 'I'}${leader ? 'L' : ''}${payLater ? 'P' : ''}${String(anweshaId || '').replace(/[^A-Za-z0-9]/g, '')}`
+    const uid = `${reactId}${tier || 'T'}${stay ? 'S' : 'N'}${hasTeam ? team.kind : 'I'}${leader ? 'L' : ''}${payLater ? 'P' : ''}${String(anweshaId || '').replace(/[^A-Za-z0-9]/g, '')}`
 
     const offset = payLater ? 22 : 0
     const dayY = 186 + offset
@@ -106,7 +103,7 @@ const FestPassTicket = React.forwardRef(function FestPassTicket(
     const collegeText = clip(college?.trim() || '—', 26)
     const teamText = hasTeam ? clip(team.label || '', 34) : ''
     const dayWidth = (W - PAD * 2 - 16) / 3
-    const passCode = `PASS ${String(anweshaId || '').slice(-6)}-${t.code}${stayVariant === 'BASIC' ? 'B' : stayVariant === 'PRO' ? 'P' : ''}`
+    const passCode = `PASS ${String(anweshaId || '').slice(-6)}-${t.code}${stay ? 'A' : ''}`
     const dateFor = (day) => dayDateLabel(festDays.find((entry) => Number(entry.day) === day)?.opens_at)
     const label = `${t.tagline} for ${name || 'ticket holder'}${stay ? ` with ${stay.title.toLowerCase()}` : ''}${payLater ? ', pay later' : ''}`
 

@@ -42,18 +42,22 @@ function FormHeader({ form }) {
 }
 
 function HowItWorks({ formType, hasLeader }) {
-    const steps = hasLeader
+    const steps = formType === 'GROUP'
         ? [
-              'Fill in your details below, upload your Aadhaar (PDF) and College ID (PNG), and choose your pass & stay.',
+              'Every member opens this link and fills in their own details.',
+              'Upload your Aadhaar (PDF) and college ID, and choose your pass & stay.',
+              'Your group has already paid, so there is nothing to pay here. We email your login details.',
+          ]
+        : hasLeader
+        ? [
+              'Fill in your details below, upload your Aadhaar (PDF) and college ID, and choose your pass & stay.',
               'Your submission is added directly to your team leader\'s registration list.',
               'Your team leader reviews, confirms payment, and registers the team for events.',
           ]
         : [
-              'Register yourself as the leader. We email your login details.',
+              'Register yourself as the leader with your Aadhaar card and college ID. We email your login details.',
               'Log in and set your own password.',
-              formType === 'CONTINGENT'
-                  ? 'Share this link so members can join your list (or add them manually), then pay and register them for events.'
-                  : 'Share this link so members can join your list (or add them manually), apply your coupon and pay.',
+              'Share this link so members can join your list (or add them manually), then pay and register them for events.',
           ]
     return (
         <ol className="space-y-3">
@@ -74,7 +78,9 @@ export default function LeaderGateway({ form }) {
     const auth = useContext(AuthContext)
     const [sessionChecked, setSessionChecked] = useState(false)
     const [isLeader, setIsLeader] = useState(false)
-    const [hasLeader, setHasLeader] = useState(Boolean(form.has_leader))
+    // A group has no leader: every member fills in the form alone
+    const group = form.form_type === 'GROUP'
+    const [hasLeader, setHasLeader] = useState(group || Boolean(form.has_leader))
     const [registered, setRegistered] = useState(null)
 
     const coupon = typeof router.query.coupon === 'string' ? router.query.coupon : ''
@@ -170,19 +176,21 @@ export default function LeaderGateway({ form }) {
                             <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-[#e7c165]">How it works</h2>
                             <HowItWorks formType={form.form_type} hasLeader />
                         </Panel>
-                        <Panel>
-                            <div className="flex items-center gap-2 text-sm font-semibold text-[#f3ecf7]">
-                                <Crown size={16} className="text-[#e7c165]" aria-hidden="true" />
-                                Are you the team leader?
-                            </div>
-                            <p className="mt-1 text-xs text-[#c3b5cd]">
-                                Manage members, verify documents, complete payment, and register teams in the leader portal.
-                            </p>
-                            <ButtonLink href={signedIn ? portalPath : loginHref} variant="secondary" className="mt-3 w-full">
-                                <LogIn size={15} aria-hidden="true" />
-                                {signedIn ? 'Open leader portal' : 'Log in as leader'}
-                            </ButtonLink>
-                        </Panel>
+                        {!group && (
+                            <Panel>
+                                <div className="flex items-center gap-2 text-sm font-semibold text-[#f3ecf7]">
+                                    <Crown size={16} className="text-[#e7c165]" aria-hidden="true" />
+                                    Are you the team leader?
+                                </div>
+                                <p className="mt-1 text-xs text-[#c3b5cd]">
+                                    Manage members, verify documents, complete payment, and register teams in the leader portal.
+                                </p>
+                                <ButtonLink href={signedIn ? portalPath : loginHref} variant="secondary" className="mt-3 w-full">
+                                    <LogIn size={15} aria-hidden="true" />
+                                    {signedIn ? 'Open leader portal' : 'Log in as leader'}
+                                </ButtonLink>
+                            </Panel>
+                        )}
                     </aside>
                 </div>
             ) : (
@@ -190,7 +198,7 @@ export default function LeaderGateway({ form }) {
                     <Panel>
                         <h2 className="text-xl font-bold">Leader sign-up</h2>
                         <p className="mb-6 mt-1 text-sm text-[#c3b5cd]">
-                            You will manage this registration for everyone in your {form.form_type === 'CONTINGENT' ? 'contingent' : 'group'}.
+                            You will manage this registration for everyone in your contingent.
                         </p>
                         {!form.is_accepting && (
                             <Alert tone="warning" className="mb-5">

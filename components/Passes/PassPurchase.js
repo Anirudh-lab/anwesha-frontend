@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ShoppingBag } from 'lucide-react'
-import { describeDays, formatINR, passName, stayDescription, stayName } from '../../lib/fest'
+import { describeDays, formatINR, passName, stayName } from '../../lib/fest'
 import OrderBreakdown from '../Fest/OrderBreakdown'
 import { GlassCard, LiveBadge, SectionIntro, Skeleton } from '../Fest/festive'
 import { Alert, Button, ButtonLink, cx } from '../Fest/ui'
@@ -51,7 +51,7 @@ function Summary({ checkout, requireAadhar }) {
             >
                 {checkoutLabel(checkout)}
             </Button>
-            {requireAadhar && <p className="mt-3 text-xs text-[#a998b5]">An Aadhaar card upload is required to buy a pass.</p>}
+            {requireAadhar && <p className="mt-3 text-xs text-[#a998b5]">Your Aadhaar card and college ID are required to buy a pass.</p>}
         </GlassCard>
     )
 }
@@ -83,7 +83,7 @@ function StayChooser({ checkout }) {
     return (
         <div className="space-y-3">
             {heldStay ? (
-                <Alert tone="gold">You already have a {stayDescription(heldStay.variant, heldStay.label)} booked.</Alert>
+                <Alert tone="gold">You already have accommodation booked for all 3 days.</Alert>
             ) : !stayUnlocked ? (
                 <Alert tone="info">Choose a pass first. A stay is booked together with a pass.</Alert>
             ) : genderMissing ? (
@@ -123,7 +123,7 @@ function StayPreview({ variants, stayOpen }) {
             <Alert tone="gold">
                 {stayOpen
                     ? 'Stays are booked together with a fest pass. They unlock here as soon as passes go on sale.'
-                    : 'Stay booking opens together with fest passes. Basic and Pro stays always cover all 3 days.'}
+                    : 'Stay booking opens together with fest passes. Accommodation always covers all 3 days.'}
             </Alert>
         </div>
     )
@@ -170,8 +170,8 @@ export default function PassPurchase({ checkout, fest }) {
                         <SectionIntro
                             id="choose-pass"
                             eyebrow={canPurchase ? 'Step 1' : 'Fest passes'}
-                            title="Choose your pass"
-                            description="Every pass includes Day 3. Pick how many days you want."
+                            title="Get your pass"
+                            description="One pass covers all 3 days of the fest."
                             action={fest.passesLive ? <LiveBadge label="On sale now" className="self-start text-[11px] sm:self-auto" /> : null}
                         />
                         {error && (
@@ -204,7 +204,7 @@ export default function PassPurchase({ checkout, fest }) {
                         ) : heldPass ? (
                             <Alert tone="gold">You already have a fest pass. You can still add a stay below.</Alert>
                         ) : passes.length > 0 ? (
-                            <div role="radiogroup" aria-labelledby="choose-pass" className="grid gap-4 md:grid-cols-3">
+                            <div role="radiogroup" aria-labelledby="choose-pass" className={cx('grid gap-4', passes.length > 1 && 'md:grid-cols-3')}>
                                 {passes.map((pass) => (
                                     <PassOption
                                         key={pass.tier}
@@ -227,7 +227,7 @@ export default function PassPurchase({ checkout, fest }) {
                             id="choose-stay"
                             eyebrow={canPurchase ? 'Step 2 · optional' : 'Campus stays'}
                             title="Add a campus stay"
-                            description="On-campus beds for all 3 days at a flat price. Basic is a shared hall, Pro is a two-bed room, and both are separate for men and women."
+                            description="On-campus beds for all 3 days at a flat price, separate for men and women."
                         />
                         {fest.loading ? (
                             <StayCards loading />

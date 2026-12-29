@@ -12,6 +12,10 @@ const TYPES = [
     { value: 'GROUP', label: 'Group', hint: 'A squad for one event', icon: Trophy },
 ]
 
+const MAX_MEMBERS = 1000
+// A group is a team for one event, and those can be small
+const minMembers = (type) => (type === 'CONTINGENT' ? 15 : 2)
+
 const FIELD_ORDER = ['college_name', 'leader_name', 'leader_email', 'leader_phone', 'expected_members', 'event_id']
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PHONE = /^\+?\d{10,15}$/
@@ -25,7 +29,8 @@ const validate = (type, values) => {
     if (!EMAIL.test(values.leader_email.trim())) errors.leader_email = 'Enter a valid email address.'
     if (!PHONE.test(cleanPhone(values.leader_phone))) errors.leader_phone = 'Enter a phone number with 10 to 15 digits.'
     const count = Number(values.expected_members)
-    if (!Number.isInteger(count) || count < 2 || count > 1000) errors.expected_members = 'Enter a team size between 2 and 1000.'
+    const min = minMembers(type)
+    if (!Number.isInteger(count) || count < min || count > MAX_MEMBERS) errors.expected_members = `Enter a team size between ${min} and ${MAX_MEMBERS}.`
     if (type === 'GROUP' && !values.event_id) errors.event_id = 'Choose the event your group is entering.'
     return errors
 }
@@ -155,6 +160,7 @@ export default function TeamRequestModal({ initialType = 'CONTINGENT', onClose }
     const [submitting, setSubmitting] = useState(false)
     const [serverError, setServerError] = useState('')
     const [result, setResult] = useState(null)
+    const membersHint = `Including you, ${minMembers(type)} to ${MAX_MEMBERS}`
 
     const update = (key) => (event) => {
         const value = event.target.type === 'checkbox' ? event.target.checked : event.target.value
@@ -250,17 +256,17 @@ export default function TeamRequestModal({ initialType = 'CONTINGENT', onClose }
                         <Field id="tr-city" label="City" hint="Optional">
                             <Input id="tr-city" value={values.city} onChange={update('city')} autoComplete="address-level2" maxLength={80} hint="Optional" />
                         </Field>
-                        <Field id="tr-expected_members" label="Expected members" required error={errors.expected_members} hint="Including you, 2 to 1000">
+                        <Field id="tr-expected_members" label="Expected members" required error={errors.expected_members} hint={membersHint}>
                             <Input
                                 id="tr-expected_members"
                                 type="number"
                                 inputMode="numeric"
-                                min={2}
-                                max={1000}
+                                min={minMembers(type)}
+                                max={MAX_MEMBERS}
                                 value={values.expected_members}
                                 onChange={update('expected_members')}
                                 error={errors.expected_members}
-                                hint="Including you, 2 to 1000"
+                                hint={membersHint}
                             />
                         </Field>
                         <Field id="tr-leader_name" label="Your name" required error={errors.leader_name}>
@@ -325,7 +331,7 @@ export default function TeamRequestModal({ initialType = 'CONTINGENT', onClose }
                         checked={values.needs_accommodation}
                         onChange={update('needs_accommodation')}
                         label="We will need on-campus stays"
-                        description="Basic and Pro stays cover all 3 days and are booked along with passes."
+                        description="Accommodation covers all 3 days and is booked along with passes."
                     />
                 </form>
             )}

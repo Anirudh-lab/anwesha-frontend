@@ -1,9 +1,9 @@
 import { useContext, useEffect, useState } from 'react'
 import { CheckCircle2, UserPlus } from 'lucide-react'
 import { AuthContext } from '../authContext'
-import { api, uploadToSignedUrl } from '../../lib/api'
+import { api, documentTypeOf, uploadToSignedUrl } from '../../lib/api'
 import { festErrorMessage, isBedGender, normalizeGender } from '../../lib/fest'
-import { EMPTY_PERSON, personPayload, validatePerson } from '../../lib/person'
+import { EMPTY_PERSON, cleanAadhar, personPayload, validatePerson } from '../../lib/person'
 import PassStayFields from '../Portal/PassStayFields'
 import FileDropzone from './FileDropzone'
 import PersonFields from './PersonFields'
@@ -81,17 +81,20 @@ export default function MemberJoinForm({ form: summaryForm }) {
     const spotsLeft = info?.spots_left ?? 1
     const closed = !portalForm.is_open || spotsLeft <= 0
     const busy = Boolean(step)
+    // A group has no leader and has already paid, so its members are registered at once
+    const group = summaryForm.form_type === 'GROUP'
 
-    const uploadDoc = async (file, docType, contentType) => {
+    const uploadDoc = async (file, docType, label) => {
+        const contentType = documentTypeOf(file)
         const res = await api.get(`/fest/forms/${encodeURIComponent(summaryForm.form_id)}/member-upload-url`, {
             auth: false,
             query: { doc_type: docType, contentType },
         })
         if (!res.ok || !res.data?.upload_url) {
-            throw new Error(festErrorMessage(res, `Could not prepare ${docType} upload.`))
+            throw new Error(festErrorMessage(res, `Could not upload your ${label}. Please try again.`))
         }
         const ok = await uploadToSignedUrl(res.data.upload_url, file, contentType)
-        if (!ok) throw new Error(`Failed to upload ${docType} file. Please try again.`)
+        if (!ok) throw new Error(`Could not upload your ${label}. Please try again.`)
         return res.data.file_key
     }
 
@@ -105,13 +108,9 @@ export default function MemberJoinForm({ form: summaryForm }) {
         if (values.accommodation_variant && !isBedGender(values.gender)) {
             nextErrors.accommodation_variant = 'A bed needs gender Male or Female.'
         }
-        const aadharDigits = String(values.aadhar_number || '').replace(/\s+/g, '')
-        if (portalForm.require_aadhar && !aadharDigits) {
-            nextErrors.aadhar_number = 'Enter your 12-digit Aadhaar number.'
-        }
-        if ((portalForm.require_aadhar || aadharDigits) && !aadharFile && portalForm.require_aadhar) {
-            nextErrors.aadhar_file = 'Upload your Aadhaar card in PDF format.'
-        }
+        if (!cleanAadhar(values.aadhar_number)) nextErrors.aadhar_number = 'Enter your 12-digit Aadhaar number.'
+        if (!aadharFile) nextErrors.aadhar_file = 'Upload your Aadhaar card in PDF format.'
+        if (!collegeIdFile) nextErrors.college_id_file = 'Upload your college ID.'
         setErrors(nextErrors)
         if (Object.keys(nextErrors).length > 0) {
             setFormError('Please fix the highlighted fields.')
@@ -119,25 +118,18 @@ export default function MemberJoinForm({ form: summaryForm }) {
         }
 
         try {
-            let aadharFileKey
-            let collegeIdFileKey
+            setStep('Uploading Aadhaar card…')
+            const aadharFileKey = await uploadDoc(aadharFile, 'aadhar', 'Aadhaar card')
+            setStep('Uploading college ID…')
+            const collegeIdFileKey = await uploadDoc(collegeIdFile, 'college_id', 'college ID')
 
-            if (aadharFile) {
-                setStep('Uploading Aadhaar PDF…')
-                aadharFileKey = await uploadDoc(aadharFile, 'aadhar', 'application/pdf')
-            }
-            if (collegeIdFile) {
-                setStep('Uploading College ID PNG…')
-                collegeIdFileKey = await uploadDoc(collegeIdFile, 'college_id', 'image/png')
-            }
-
-            setStep('Adding you to team list…')
+            setStep(group ? 'Registering you…' : 'Adding you to team list…')
             const payload = {
                 ...personPayload(values),
                 pass_tier: values.pass_tier,
                 ...(values.accommodation_variant ? { accommodation_variant: values.accommodation_variant } : {}),
-                ...(aadharFileKey ? { aadhar_file_key: aadharFileKey } : {}),
-                ...(collegeIdFileKey ? { college_id_file_key: collegeIdFileKey } : {}),
+                aadhar_file_key: aadharFileKey,
+                college_id_file_key: collegeIdFileKey,
             }
 
             const result = await api.post(`/fest/forms/${encodeURIComponent(summaryForm.form_id)}/members`, payload, { auth: false })
@@ -182,12 +174,14 @@ export default function MemberJoinForm({ form: summaryForm }) {
         return (
             <Panel className="text-center sm:p-10">
                 <CheckCircle2 size={44} className="mx-auto text-emerald-300" aria-hidden="true" />
-                <h2 className="mt-4 text-2xl font-bold">Added to Team List</h2>
+                <h2 className="mt-4 text-2xl font-bold">{group ? 'You are registered' : 'Added to Team List'}</h2>
                 <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#c3b5cd]">
-                    <strong className="text-[#f3ecf7]">{submitted.full_name}</strong> ({submitted.email_id}) has been added to your team leader&apos;s registration list.
+                    <strong className="text-[#f3ecf7]">{submitted.full_name}</strong> ({submitted.email_id}) {group ? 'is registered.' : 'has been added to your team leader’s registration list.'}
                 </p>
                 <p className="mx-auto mt-2 max-w-md text-xs text-[#9c8aa8]">
-                    Your team leader will review, confirm checkout, and register your team for events from their leader portal.
+                    {group
+                        ? 'We will email your login details shortly. There is nothing to pay.'
+                        : 'Your team leader will review, confirm checkout, and register your team for events from their leader portal.'}
                 </p>
                 <div className="mt-6 flex flex-wrap justify-center gap-3">
                     <Button variant="secondary" onClick={resetForAnother}>
@@ -205,7 +199,9 @@ export default function MemberJoinForm({ form: summaryForm }) {
                 <div>
                     <h2 className="text-xl font-bold">Member Registration Form</h2>
                     <p className="mt-1 text-sm text-[#c3b5cd]">
-                        Fill in your details to join your team leader&apos;s registration list. Everything is finalized by your leader.
+                        {group
+                            ? 'Fill in your own details. Your group has already paid, so you are registered as soon as you submit.'
+                            : 'Fill in your details to join your team leader’s registration list. Everything is finalized by your leader.'}
                     </p>
                 </div>
                 <span className="rounded-full border border-[rgba(212,175,78,0.3)] bg-[rgba(212,175,78,0.1)] px-3 py-1 text-xs font-semibold text-[#e7c165]">
@@ -215,7 +211,7 @@ export default function MemberJoinForm({ form: summaryForm }) {
 
             {closed && (
                 <Alert tone="warning" className="mb-5">
-                    {!portalForm.is_open ? 'This registration link is currently closed.' : 'This team link has reached its maximum member capacity.'}
+                    {!portalForm.is_open ? 'This registration link is currently closed.' : 'This link has reached its maximum member capacity.'}
                 </Alert>
             )}
 
@@ -228,15 +224,16 @@ export default function MemberJoinForm({ form: summaryForm }) {
                     errors={errors}
                     onChange={handleChange}
                     disabled={busy || closed}
-                    collegeHint={portalForm.target_college ? 'Pre-filled from your contingent link.' : undefined}
-                    aadharHint={portalForm.require_aadhar ? 'Required 12-digit Aadhaar number.' : 'Optional, 12 digits.'}
+                    collegeHint={portalForm.target_college ? 'Pre-filled from this registration link.' : undefined}
+                    aadharHint="12 digits."
+                    aadharRequired
                 />
 
                 <div className="grid gap-4 border-t border-white/10 pt-5 sm:grid-cols-2">
                     <FileDropzone
                         label="Aadhaar Card (PDF)"
                         hint="PDF only · Max 5 MB"
-                        required={Boolean(portalForm.require_aadhar)}
+                        required
                         accept="application/pdf,.pdf"
                         allowedMimeTypes={['application/pdf']}
                         allowedExtensions={['pdf']}
@@ -250,11 +247,12 @@ export default function MemberJoinForm({ form: summaryForm }) {
                         kind="file"
                     />
                     <FileDropzone
-                        label="College ID Card (PNG)"
-                        hint="PNG image only · Max 5 MB"
-                        accept="image/png,.png"
-                        allowedMimeTypes={['image/png']}
-                        allowedExtensions={['png']}
+                        label="College ID"
+                        hint="PDF, PNG or JPG · Max 5 MB"
+                        required
+                        accept="application/pdf,image/png,image/jpeg,.pdf,.png,.jpg,.jpeg"
+                        allowedMimeTypes={['application/pdf', 'image/png', 'image/jpeg']}
+                        allowedExtensions={['pdf', 'png', 'jpg', 'jpeg']}
                         file={collegeIdFile}
                         onFileSelect={(f) => {
                             setCollegeIdFile(f)
@@ -280,7 +278,7 @@ export default function MemberJoinForm({ form: summaryForm }) {
                 </div>
 
                 <Button type="submit" size="lg" className="w-full" loading={busy} loadingLabel={step || 'Submitting…'} disabled={closed}>
-                    Submit &amp; Join Team List
+                    {group ? 'Register' : 'Submit & Join Team List'}
                 </Button>
             </form>
         </Panel>
