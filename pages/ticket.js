@@ -3,6 +3,7 @@ import { useRouter } from 'next/router'
 import Head from 'next/head'
 import styles from '../styles/ticket.module.css'
 import Link from 'next/link'
+import QRCode from 'react-qr-code'
 import FestTicket from '../components/FestTicket'
 
 const host = process.env.NEXT_PUBLIC_HOST || '/api/backend'
@@ -72,56 +73,6 @@ const kindFromStatus = (status, reason) => {
     return 'invalid'
 }
 
-const blobToDataUrl = (blob) =>
-    new Promise((resolve, reject) => {
-        const reader = new FileReader()
-        reader.onloadend = () => resolve(reader.result)
-        reader.onerror = reject
-        reader.readAsDataURL(blob)
-    })
-
-const prepareSvgClone = async (svg) => {
-    const clone = svg.cloneNode(true)
-    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
-    clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink')
-
-    // Unwrap foreignObject if any so Canvas rasterizer won't choke on it
-    clone.querySelectorAll('foreignObject').forEach((fo) => {
-        const innerSvg = fo.querySelector('svg')
-        if (innerSvg) {
-            const x = fo.getAttribute('x') || '0'
-            const y = fo.getAttribute('y') || '0'
-            const w = fo.getAttribute('width') || '180'
-            const h = fo.getAttribute('height') || '180'
-            innerSvg.setAttribute('x', x)
-            innerSvg.setAttribute('y', y)
-            innerSvg.setAttribute('width', w)
-            innerSvg.setAttribute('height', h)
-            fo.replaceWith(innerSvg)
-        }
-    })
-
-    const images = Array.from(clone.querySelectorAll('image'))
-    await Promise.all(
-        images.map(async (img) => {
-            const href = img.getAttribute('href') || img.getAttribute('xlink:href')
-            if (!href || href.startsWith('data:')) return
-            try {
-                const absoluteUrl = new URL(href, window.location.href).href
-                const res = await fetch(absoluteUrl)
-                const blob = await res.blob()
-                const dataUrl = await blobToDataUrl(blob)
-                img.setAttribute('href', dataUrl)
-                img.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', dataUrl)
-            } catch (err) {
-                console.error('Failed to inline image in SVG:', href, err)
-            }
-        })
-    )
-
-    return clone
-}
-
 const triggerDownload = (blob, filename) => {
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
@@ -183,13 +134,41 @@ function ErrorPanel({ error, onRetry }) {
     )
 }
 
+function TicketDetails({ ticket }) {
+    const events = ticket.events || []
+    const from = ticket.registered_from || []
+    if (!events.length && !from.length) return null
+    return (
+        <dl className={styles.details}>
+            {events.length > 0 && (
+                <div>
+                    <dt>{events.length === 1 ? 'Event' : 'Events'}</dt>
+                    {events.map((event, index) => (
+                        <dd key={`${event.event_id}-${index}`}>
+                            <span>{event.name || 'Event'}</span>
+                            <span>{event.closed ? 'Closed' : event.day ? `Day ${event.day}` : ''}</span>
+                        </dd>
+                    ))}
+                </div>
+            )}
+            {from.length > 0 && (
+                <div>
+                    <dt>Registered from</dt>
+                    <dd>{from.join(', ')}</dd>
+                </div>
+            )}
+        </dl>
+    )
+}
+
 /* ---------- page ---------- */
 
 function TicketPage() {
     const router = useRouter()
     const { token } = router.query
 
-    const ticketSvgRef = useRef(null)
+    const ticketRef = useRef(null)
+    const [ready, setReady] = useState(false)
     const [ticketData, setTicketData] = useState(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null)
@@ -200,77 +179,14 @@ function TicketPage() {
     const retry = useCallback(() => setAttempt((n) => n + 1), [])
 
     const downloadTicket = async () => {
-        const svg = ticketSvgRef.current
-        if (!svg || downloading) return
+        const canvas = ticketRef.current
+        if (!canvas || !ready || downloading) return
         setDownloading(true)
-
-        const baseName = `anwesha-ticket-${ticketData?.anwesha_id || 'pass'}`
-
         try {
-            if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
-                try {
-                    await document.fonts.ready
-                } catch {
-                    /* continue */
-                }
-            }
-
-            const preparedSvg = await prepareSvgClone(svg)
-            const svgString = new XMLSerializer().serializeToString(preparedSvg)
-            const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' })
-
-            let pngSuccess = false
-            try {
-                const svgUrl = URL.createObjectURL(svgBlob)
-                const img = new Image()
-                img.crossOrigin = 'anonymous'
-
-                await new Promise((resolve, reject) => {
-                    img.onload = () => resolve()
-                    img.onerror = (e) => reject(e)
-                    img.src = svgUrl
-                })
-
-                const box = svg.viewBox?.baseVal
-                const boxWidth = box?.width || 900
-                const boxHeight = box?.height || 380
-                const scale = 2160 / Math.max(boxWidth, boxHeight)
-                const canvas = document.createElement('canvas')
-                canvas.width = Math.round(boxWidth * scale)
-                canvas.height = Math.round(boxHeight * scale)
-                const ctx = canvas.getContext('2d')
-
-                if (ctx) {
-                    ctx.imageSmoothingEnabled = true
-                    ctx.imageSmoothingQuality = 'high'
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-                    URL.revokeObjectURL(svgUrl)
-
-                    const pngBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))
-                    if (pngBlob) {
-                        triggerDownload(pngBlob, `${baseName}.png`)
-                        pngSuccess = true
-                    }
-                } else {
-                    URL.revokeObjectURL(svgUrl)
-                }
-            } catch (canvasErr) {
-                console.warn('[Ticket] Canvas PNG export failed, falling back to SVG:', canvasErr)
-            }
-
-            if (!pngSuccess) {
-                // Fallback: download standalone SVG with inlined base64 images
-                triggerDownload(svgBlob, `${baseName}.svg`)
-            }
+            const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))
+            if (blob) triggerDownload(blob, `anwesha-ticket-${ticketData?.anwesha_id || 'pass'}.png`)
         } catch (err) {
             console.error('[Ticket] Error preparing ticket download:', err)
-            try {
-                const fallbackString = new XMLSerializer().serializeToString(svg)
-                const fallbackBlob = new Blob([fallbackString], { type: 'image/svg+xml;charset=utf-8' })
-                triggerDownload(fallbackBlob, `${baseName}.svg`)
-            } catch {
-                /* fallback failed */
-            }
         } finally {
             setDownloading(false)
         }
@@ -367,7 +283,7 @@ function TicketPage() {
                 <link rel="preconnect" href="https://fonts.googleapis.com" />
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
                 <link
-                    href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=JetBrains+Mono:wght@600;700&family=Manrope:wght@600;700;800&family=Playfair+Display:wght@800&family=Poppins:wght@500;600;700&family=Yatra+One&display=swap"
+                    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@800&family=Poppins:wght@500;600;700&display=swap"
                     rel="stylesheet"
                 />
             </Head>
@@ -395,28 +311,33 @@ function TicketPage() {
 
                             <div className={styles.passFrame}>
                                 <FestTicket
-                                    ref={ticketSvgRef}
+                                    ref={ticketRef}
+                                    onReady={() => setReady(true)}
                                     name={ticketData.name || 'Ticket holder'}
                                     anweshaId={ticketData.anwesha_id || 'N/A'}
                                     college={ticketData.college}
                                     qrToken={token}
-                                    tier={ticketData.pass?.tier}
                                     validDays={ticketData.valid_days}
-                                    events={ticketData.events}
-                                    payLater={Boolean(ticketData.pass?.pay_later)}
-                                    stayVariant={ticketData.stay?.variant}
+                                    accommodation={ticketData.accommodation === true}
                                     team={ticketData.team}
-                                    registeredFrom={ticketData.registered_from}
                                     festDays={ticketData.fest_days || []}
                                 />
                             </div>
+
+                            {/* The QR on the pass is small on a phone, so it is shown again in full size */}
+                            <div className={styles.gateQr}>
+                                <QRCode value={token} size={256} level="M" bgColor="#FFFFFF" fgColor="#0B0B10" />
+                                <span>Show this at the gate</span>
+                            </div>
+
+                            <TicketDetails ticket={ticketData} />
 
                             <div className={styles.actions}>
                                 <button
                                     type="button"
                                     className={styles.btnPrimary}
                                     onClick={downloadTicket}
-                                    disabled={downloading}
+                                    disabled={downloading || !ready}
                                     style={downloading ? { opacity: 0.75, cursor: 'wait' } : undefined}
                                 >
                                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: 8 }} aria-hidden="true">
@@ -439,7 +360,9 @@ function TicketPage() {
                             </div>
 
                             <p className={styles.hint}>
-                                Show this QR code at the gate on the highlighted days. Turn your screen brightness up for faster scanning.
+                                <strong>* Carry original Aadhaar and college ID card. Soft copies are not allowed for campus entry.</strong>
+                                <br />
+                                <strong>* Entry is allowed on the given dates only, after 10 AM.</strong>
                             </p>
                         </>
                     )}

@@ -328,6 +328,16 @@ a.statusBtn:hover,
     outline-offset: 4px;
 }
 
+.disclaimer {
+    margin: 14px auto 0;
+    max-width: 46ch;
+    color: #ffffff;
+    font-family: 'Poppins', sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
+}
+
 .features {
     list-style: none;
     margin: clamp(26px, 2.8vw, 40px) 0 0;

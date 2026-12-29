@@ -8,12 +8,12 @@ import StayCards, { StayRules } from '../components/Accommodation/StayCards'
 import StayOnCampus from '../components/Home/StayOnCampus'
 import { GlassCard, GoldText, LiveBadge, SectionIntro } from '../components/Fest/festive'
 import { Alert, ButtonLink, Eyebrow, PageShell } from '../components/Fest/ui'
-import { formatINR } from '../lib/fest'
+import { STAY_DISCLAIMER } from '../lib/fest'
 import { useFestCatalog } from '../lib/useFestCatalog'
 
 const STEPS = [
-    { title: 'Pick a fest pass', text: 'Choose 1, 2 or all 3 days. Every pass includes Day 3.' },
-    { title: 'Add a Basic or Pro stay', text: 'Every stay covers all 3 days at one flat price.' },
+    { title: 'Pick your fest pass', text: 'One pass covers all 3 days of the fest.' },
+    { title: 'Add accommodation', text: 'Your bed is booked for all 3 days at one flat price.' },
     { title: 'Pay online', text: 'Your bed is confirmed as soon as payment clears, and your stay shows in your profile.' },
 ]
 
@@ -26,7 +26,7 @@ const ARRIVAL = [
 export default function AccommodationPage() {
     const router = useRouter()
     const auth = useContext(AuthContext)
-    const { loading, stayOpen, stayVariants, stayStartingPrice } = useFestCatalog()
+    const { loading, stayOpen, passesLive, stayVariants } = useFestCatalog()
 
     return (
         <>
@@ -34,7 +34,7 @@ export default function AccommodationPage() {
                 <title>Accommodation | Anwesha 2027, IIT Patna</title>
                 <meta
                     name="description"
-                    content="Book a Basic or Pro on-campus stay at IIT Patna for all 3 days of Anwesha 2027, together with your fest pass."
+                    content="Book an on-campus stay at IIT Patna for all 3 days of Anwesha 2027, together with your fest pass."
                 />
             </Head>
 
@@ -54,14 +54,14 @@ export default function AccommodationPage() {
                     <section aria-labelledby="stay-options">
                         <SectionIntro
                             id="stay-options"
-                            eyebrow="Choose your stay"
-                            title="Basic or Pro"
+                            eyebrow="Your stay"
+                            title="Accommodation"
                             description="Beds are allotted by gender and are limited, so book early."
                         />
-                        <StayCards variants={stayVariants} loading={loading} />
-                        {!loading && !stayOpen && (
+                        <StayCards variants={stayOpen ? stayVariants : []} loading={loading} />
+                        {!loading && (
                             <Alert tone="gold" className="mt-4">
-                                Stay booking opens together with fest passes. Check back soon.
+                                {stayOpen ? STAY_DISCLAIMER : 'Stay booking is closed right now.'}
                             </Alert>
                         )}
                     </section>
@@ -90,8 +90,8 @@ export default function AccommodationPage() {
                             </p>
                             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                                 {stayOpen ? (
-                                    <ButtonLink href="/anweshapass#stay" size="lg">
-                                        Book with your pass
+                                    <ButtonLink href={passesLive ? '/anweshapass#stay' : '/events'} size="lg">
+                                        {passesLive ? 'Book with your pass' : 'Book with an event'}
                                         <ArrowRight size={18} aria-hidden="true" />
                                     </ButtonLink>
                                 ) : (
@@ -99,7 +99,7 @@ export default function AccommodationPage() {
                                         className="inline-flex cursor-not-allowed items-center justify-center rounded-xl bg-white/10 px-6 py-3 font-semibold text-[#c3b5cd]"
                                         aria-disabled="true"
                                     >
-                                        Booking opens soon
+                                        Stay closed
                                     </span>
                                 )}
                                 <ButtonLink href="/anweshapass#teams" variant="secondary" size="lg">

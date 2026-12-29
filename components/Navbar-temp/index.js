@@ -180,7 +180,7 @@ function Navigation() {
         <>
             <header
                 id="nav_div"
-                className={styles.mainNav}
+                className={cn(styles.mainNav, router.pathname === '/anweshapass' && styles.blended)}
                 ref={refNav}
             >
                 <button

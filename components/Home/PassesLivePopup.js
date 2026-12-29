@@ -4,7 +4,7 @@ import { ArrowRight, BedDouble, CalendarDays } from 'lucide-react'
 import Modal from '../Fest/Modal'
 import { AuthContext } from '../authContext'
 import { api } from '../../lib/api'
-import { formatINR, istDateKey } from '../../lib/fest'
+import { istDateKey } from '../../lib/fest'
 import { useFestCatalog } from '../../lib/useFestCatalog'
 import { HELD_STATUSES } from '../../lib/useFestMe'
 import { GoldText, LiveBadge, Sparkles } from '../Fest/festive'
@@ -59,7 +59,7 @@ function Banner({ dateRange }) {
 
 export default function PassesLivePopup() {
     const auth = useContext(AuthContext)
-    const { passesLive, passes, dateRange, stayOpen, stayStartingPrice } = useFestCatalog()
+    const { passesLive, passes, dateRange, stayOpen } = useFestCatalog()
     const [open, setOpen] = useState(false)
     const loggedIn = Boolean(auth?.isAuth)
     const mustChangePassword = Boolean(auth?.mustChangePassword)
@@ -112,11 +112,11 @@ export default function PassesLivePopup() {
                     <TierMiniCard key={pass.tier} pass={pass} index={index} />
                 ))}
             </ul>
-            {stayOpen && stayStartingPrice !== null && (
+            {stayOpen && (
                 <p className="mt-4 flex items-start gap-2.5 rounded-xl border border-[rgba(231,193,101,0.25)] bg-[rgba(212,175,78,0.08)] px-4 py-3 text-sm text-[#f3ecf7]">
                     <BedDouble size={18} className="mt-0.5 shrink-0 text-[#e7c165]" aria-hidden="true" />
                     <span>
-                        Basic &amp; Pro stays from <strong className="text-[#F2E279]">{formatINR(stayStartingPrice)}</strong> for all 3 days — limited beds.
+                        Accommodation is open for all 3 days. Beds are limited.
                     </span>
                 </p>
             )}

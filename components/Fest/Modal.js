@@ -76,7 +76,7 @@ export default function Modal({ open, onClose, title, description, children, foo
                 aria-describedby={description ? descriptionId : undefined}
                 tabIndex={-1}
                 className={cx(
-                    'flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-[rgba(212,175,78,0.25)] bg-[#1c1023] text-[#f3ecf7] shadow-[0_30px_80px_rgba(0,0,0,0.7)] outline-none sm:rounded-2xl',
+                    'flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-[rgba(212,175,78,0.25)] bg-[color:var(--panel,#1c1023)] text-[#f3ecf7] shadow-[0_30px_80px_rgba(0,0,0,0.7)] outline-none sm:rounded-2xl',
                     SIZES[size] || SIZES.md
                 )}
             >
