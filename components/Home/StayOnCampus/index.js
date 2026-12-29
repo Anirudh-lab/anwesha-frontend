@@ -4,10 +4,9 @@ import { useReducedMotion } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/dist/ScrollTrigger'
 import { MapPin, ShieldCheck, Ticket, Users } from 'lucide-react'
-import { formatINR } from '../../../lib/fest'
+import { STAY_DISCLAIMER } from '../../../lib/fest'
 import { bedsLeft, useFestCatalog } from '../../../lib/useFestCatalog'
 import CampusSkyline from './CampusSkyline'
-import { MarbleButton } from '../shared/HomePrimitives'
 import styles from './StayOnCampus.module.css'
 
 const FEATURES = [
@@ -33,12 +32,12 @@ const FEATURES = [
     },
 ]
 
-// Each building is its own cutout. Light positions are percentages of that cutout.
+// Two cutouts, one scene: there is a single kind of accommodation. Light positions are percentages of that cutout.
 const BUILDINGS = [
     {
-        variant: 'BASIC',
-        name: 'Basic stay',
-        text: 'A bed in a big shared hall. Separate halls for men and women.',
+        id: 'hall',
+        name: 'A bed on campus',
+        text: 'Yours for all 3 days at one flat price.',
         src: '/home27/stay/layer-hall.webp',
         size: [1162, 780],
         alt: 'Miniature shared hall with five beds under string lights',
@@ -47,9 +46,9 @@ const BUILDINGS = [
         lamp: [91.4, 68.6],
     },
     {
-        variant: 'PRO',
-        name: 'Pro stay',
-        text: 'A two-bed room, separate for men and women.',
+        id: 'room',
+        name: 'Limited beds',
+        text: 'Separate for men and women. Book early.',
         src: '/home27/stay/layer-room.webp',
         size: [746, 704],
         alt: 'Miniature two-bed room with a bedside lamp and round rug',
@@ -61,11 +60,11 @@ const BUILDINGS = [
 
 const soldOut = (entry) => bedsLeft(entry, 'MALE') + bedsLeft(entry, 'FEMALE') <= 0
 
-function Building({ item, offer }) {
+function Building({ item }) {
     return (
         <article className={`${styles.building} ${item.className}`}>
             {/* Three nested layers: scroll depth, entrance, then hover, so none fights another. */}
-            <div className={styles.model} data-stay-depth={item.variant === 'PRO' ? '-7' : '-3'}>
+            <div className={styles.model} data-stay-depth={item.id === 'room' ? '-7' : '-3'}>
                 <div className={styles.modelLift} data-stay-building>
                     <span className={styles.ground} aria-hidden="true" />
                     <img
@@ -91,11 +90,6 @@ function Building({ item, offer }) {
             <div className={styles.callout} data-stay-copy>
                 <h3 className={styles.tierTitle}>{item.name}</h3>
                 <p className={styles.tierDesc}>{item.text}</p>
-                {offer && (
-                    <p className={styles.tierPrice}>
-                        {soldOut(offer) ? 'Sold out' : `${formatINR(offer.price)} for all 3 days`}
-                    </p>
-                )}
             </div>
         </article>
     )
@@ -108,12 +102,7 @@ function Building({ item, offer }) {
 export default function StayOnCampus() {
     const sectionRef = useRef(null)
     const reduceMotion = useReducedMotion()
-    const { loading, stayOpen, stayVariants } = useFestCatalog()
-    // Only rooms that can still be booked may set the "from" price.
-    const openPrices = stayVariants
-        .filter((entry) => !soldOut(entry))
-        .map((entry) => Number(entry.price))
-        .filter(Number.isFinite)
+    const { loading, stayOpen, passesLive, stayVariants } = useFestCatalog()
     const allSoldOut = stayOpen && stayVariants.every(soldOut)
 
     useEffect(() => {
@@ -182,9 +171,8 @@ export default function StayOnCampus() {
                 <div className={styles.diorama}>
                     {BUILDINGS.map((item) => (
                         <Building
-                            key={item.variant}
+                            key={item.id}
                             item={item}
-                            offer={stayVariants.find((entry) => entry.variant === item.variant)}
                         />
                     ))}
                 </div>
@@ -197,15 +185,13 @@ export default function StayOnCampus() {
                     ) : allSoldOut ? (
                         <span className={styles.statusBtn}>ALL STAYS SOLD OUT</span>
                     ) : stayOpen ? (
-                        <Link href="/anweshapass#stay" className={styles.liveBtn}>
-                            BOOK WITH YOUR PASS
-                            {openPrices.length ? ` · FROM ${formatINR(Math.min(...openPrices))}` : ''}
+                        <Link href={passesLive ? '/anweshapass#stay' : '/events'} className={styles.liveBtn}>
+                            {passesLive ? 'BOOK WITH YOUR PASS' : 'BOOK WITH AN EVENT'}
                         </Link>
                     ) : (
-                        <MarbleButton size="lg" href="/accommodation">
-                            BOOKING OPENS SOON
-                        </MarbleButton>
+                        <span className={styles.statusBtn}>STAY CLOSED</span>
                     )}
+                    {stayOpen && <p className={styles.disclaimer}>{STAY_DISCLAIMER}</p>}
                 </div>
 
                 <ul className={styles.features}>

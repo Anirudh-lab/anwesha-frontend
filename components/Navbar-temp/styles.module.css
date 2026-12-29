@@ -17,6 +17,14 @@
     font-family: 'Cormorant Garamond', serif;
 }
 
+/* The passes page shows its own background behind the navbar */
+@media (min-width: 1021px) {
+    .mainNav.blended {
+        border-bottom: 0;
+        background: linear-gradient(#0a1016 82%, rgba(10, 16, 22, 0));
+    }
+}
+
 .leftLinks ul,
 .rightLinks ul {
     display: flex;

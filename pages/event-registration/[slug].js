@@ -3,6 +3,7 @@ import React, { useState, useEffect, useContext } from 'react'
 import {
     teamEventRegistrationNew,
 } from '../../components/Event Registration/teamEventRegistration'
+import { TeamStayQuestion, useStayOffer } from '../../components/Event Registration/eventStay'
 import styles from '../../styles/EventRegistration.module.css'
 import { ButtonLoader } from '../../components/Loader'
 import { AuthContext } from '../../components/authContext'
@@ -32,6 +33,8 @@ const EventRegistration = () => {
 
     const [isSubmitting, setIsSubmitting] = useState(false)
     const { run: runWithAadhar, modal: aadharModal } = useAadharRetry()
+    const stayPrice = useStayOffer()
+    const [withStay, setWithStay] = useState(null)
 
     const handleSubmit = async (e) => {
         e.preventDefault()
@@ -45,7 +48,8 @@ const EventRegistration = () => {
                     id,
                     teamName,
                     memberID,
-                    router
+                    router,
+                    { withStay: Boolean(stayPrice && withStay) }
                 )
             )
         } catch (error) {
@@ -154,23 +158,24 @@ const EventRegistration = () => {
                                                 className={styles.member_input}
                                             >
                                                 <span>{index + 1}</span>
-                                                <div>ANW</div>
                                                 <input
                                                     type="text"
                                                     name="Team_Member"
                                                     // required
-                                                    value={item.substring(3)}
+                                                    aria-label={index ? `Anwesha ID of member ${index + 1}` : 'Your Anwesha ID'}
+                                                    placeholder="ANW-1792162204885-D4C4"
+                                                    autoCapitalize="characters"
+                                                    spellCheck={false}
+                                                    value={item}
                                                     readOnly={!index}
                                                     onChange={(e) => {
                                                         let arr = [...memberID]
-                                                        arr[index] =
-                                                            'ANW' + e.target.value
+                                                        arr[index] = e.target.value.trim().toUpperCase()
                                                         setMemberID([...arr])
                                                     }}
                                                     // key={index + 1}
                                                     required
-                                                    minLength={4}
-                                                    maxLength={4}
+                                                    maxLength={40}
                                                 />
                                                 {index >= min_team_size ? (
                                                     <img
@@ -198,6 +203,15 @@ const EventRegistration = () => {
                                         Add Team Member
                                     </button>
                                 ) : null}
+                                {stayPrice && (
+                                    <TeamStayQuestion
+                                        price={stayPrice}
+                                        people={memberID.length}
+                                        fee={Number(registration_fee) || 0}
+                                        value={withStay}
+                                        onChange={setWithStay}
+                                    />
+                                )}
                                 <br />
                                 <div className={styles.register_btn_box}>
                                     <button

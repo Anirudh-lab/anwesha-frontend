@@ -3,6 +3,7 @@ import { useRouter } from 'next/router'
 import Head from 'next/head'
 import { AuthContext } from '../../components/authContext'
 import { soloEventRegistrationNew } from '../../components/Event Registration/soloEventRegistration'
+import { useStayQuestion } from '../../components/Event Registration/eventStay'
 import { ToastContainer, toast } from 'react-toastify'
 import { ArrowLeft, CalendarDays, Clock, FileText, MapPin, Phone, PlayCircle, Trophy, Users } from 'lucide-react'
 import Loader, { ButtonLoader } from '../../components/Loader'
@@ -243,6 +244,7 @@ const EventDetailsPage = () => {
     const [registeringId, setRegisteringId] = useState('')
     const [registrationResult, setRegistrationResult] = useState(null)
     const { run: runWithAadhar, modal: aadharModal } = useAadharRetry()
+    const { ask: askForStay, modal: stayModal } = useStayQuestion()
     const isRegistering = Boolean(registeringId)
 
     useEffect(() => {
@@ -270,7 +272,9 @@ const EventDetailsPage = () => {
         try {
             const isSolo = target.is_solo || (target.max_team_size === 1 && target.min_team_size === 1) || target.max_team_size === 1
             if (isSolo) {
-                const result = await runWithAadhar(() => soloEventRegistrationNew(targetId, router, () => {}))
+                const withStay = await askForStay(target)
+                if (withStay === null) return
+                const result = await runWithAadhar(() => soloEventRegistrationNew(targetId, router, () => {}, { withStay }))
                 if (result && !result.openedGateway) {
                     setRegistrationResult({ ...result, event_name: (target.name || '').split('#')[0] })
                 }
@@ -595,6 +599,7 @@ const EventDetailsPage = () => {
                 <ToastContainer />
             </div>
             <PalingenesisFooter />
+            {stayModal}
             {aadharModal}
         </>
     )

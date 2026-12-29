@@ -317,10 +317,8 @@ function TicketPage() {
                                     anweshaId={ticketData.anwesha_id || 'N/A'}
                                     college={ticketData.college}
                                     qrToken={token}
-                                    tier={ticketData.pass?.tier}
                                     validDays={ticketData.valid_days}
-                                    payLater={Boolean(ticketData.pass?.pay_later)}
-                                    stayVariant={ticketData.stay?.variant}
+                                    accommodation={ticketData.accommodation === true}
                                     team={ticketData.team}
                                     festDays={ticketData.fest_days || []}
                                 />
@@ -362,7 +360,9 @@ function TicketPage() {
                             </div>
 
                             <p className={styles.hint}>
-                                Show this QR code at the gate on the highlighted days. Turn your screen brightness up for faster scanning.
+                                <strong>* Carry original Aadhaar and college ID card. Soft copies are not allowed for campus entry.</strong>
+                                <br />
+                                <strong>* Entry is allowed on the given dates only, after 10 AM.</strong>
                             </p>
                         </>
                     )}

@@ -28,8 +28,8 @@ export default function Document() {
         "name": "Anwesha 2027",
         "description": "The annual socio-cultural festival of IIT Patna featuring pronites, celebrity performances, cultural competitions, workshops, and exhibitions.",
         "url": "https://anwesha.iitp.ac.in",
-        "startDate": "2027-02-06",
-        "endDate": "2027-02-08",
+        "startDate": "2027-02-05",
+        "endDate": "2027-02-07",
         "eventStatus": "https://schema.org/EventScheduled",
         "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
         "location": {

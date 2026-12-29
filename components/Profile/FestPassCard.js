@@ -3,6 +3,8 @@ import { BedDouble, CheckCircle2, Crown, FileText, Ticket, Users } from 'lucide-
 import { toast } from 'react-toastify'
 import { api } from '../../lib/api'
 import { ENTITLEMENT_STATUS, FORM_TYPE_LABEL, PAY_LATER_NOTE, describeDays, genderLabel, passName, stayDescription, stayName } from '../../lib/fest'
+import { payForOrder } from '../../lib/orderPayment'
+import { useFestCatalog } from '../../lib/useFestCatalog'
 import AadharUploadModal from '../Fest/AadharUploadModal'
 import ReviewNotice from '../ExternalPayment/ReviewNotice'
 import { Alert, Badge, Button, ButtonLink, Spinner } from '../Fest/ui'
@@ -36,7 +38,7 @@ function PassBlock({ pass, source }) {
         return (
             <Block icon={Ticket} title="Fest pass">
                 <p className="text-base font-semibold text-white">No fest pass yet</p>
-                <p className="text-sm text-[#d6cce3]">Get a 1-day, 2-day or 3-day pass to enter the fest.</p>
+                <p className="text-sm text-[#d6cce3]">Get a fest pass to enter the fest.</p>
                 <ButtonLink href="/anweshapass#passes" size="sm" className="mt-auto self-start">
                     Get a pass
                 </ButtonLink>
@@ -158,10 +160,12 @@ function Memberships({ memberships }) {
 }
 
 export default function FestPassCard() {
+    const { withStay } = useFestCatalog()
     const [data, setData] = useState(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const [aadharOpen, setAadharOpen] = useState(false)
+    const [paying, setPaying] = useState(false)
 
     const load = useCallback(async () => {
         setLoading(true)
@@ -182,6 +186,15 @@ export default function FestPassCard() {
     const unpaid = (data?.orders || []).find(
         (order) => order.channel === 'WEBSITE' && order.status === 'PENDING_PAYMENT' && (order.payment_review_id || Date.parse(order.hold_expires_at || '') > Date.now())
     )
+
+    const payUnpaid = async () => {
+        setPaying(true)
+        const payment = await payForOrder(unpaid.order_id)
+        setPaying(false)
+        if (payment.ok) return
+        toast.error(payment.message)
+        load()
+    }
 
     return (
         <section className={ui.panel} aria-labelledby="fest-pass-title">
@@ -216,17 +229,17 @@ export default function FestPassCard() {
                             tone="warning"
                             className="mb-4"
                             action={
-                                <ButtonLink href="/anweshapass#passes" size="sm">
+                                <Button size="sm" onClick={payUnpaid} loading={paying} loadingLabel="Opening payment…">
                                     Complete payment
-                                </ButtonLink>
+                                </Button>
                             }
                         >
                             You have an unpaid checkout ({unpaid.order_id}). Complete it before the hold expires.
                         </Alert>
                     ) : null}
-                    <div className="grid gap-4 md:grid-cols-2">
+                    <div className={`grid gap-4 ${stay || withStay ? 'md:grid-cols-2' : ''}`}>
                         <PassBlock pass={pass} source={entitlement?.source} />
-                        <StayBlock stay={stay} hasPass={Boolean(pass && ['ACTIVE', 'PAYMENT_DUE'].includes(pass.status))} />
+                        {(stay || withStay) && <StayBlock stay={stay} hasPass={Boolean(pass && ['ACTIVE', 'PAYMENT_DUE'].includes(pass.status))} />}
                     </div>
 
                     <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-[rgba(178,83,255,0.22)] bg-[rgba(55,15,88,0.35)] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
