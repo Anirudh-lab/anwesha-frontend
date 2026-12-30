@@ -231,12 +231,6 @@
     overflow-wrap: anywhere;
 }
 
-.heroText small {
-    display: block;
-    margin-top: 4px;
-    font-size: 0.95rem;
-}
-
 .heroArt {
     position: relative;
     flex: 0 0 380px;
