@@ -7,7 +7,7 @@ import { prefersStill } from '../Profile/redesign/motion'
 import { TableOfContents } from './TableOfContents'
 import { useReadingLight } from './useReadingLight'
 
-function Waves() {
+export function Waves() {
     return (
         <svg className={styles.waves} viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0 92C220 6 400 14 640 70s520 30 800-52v182H0Z" />

@@ -121,7 +121,7 @@ const Footer = () => {
                         Privacy Policy
                     </Link>
                     <span className={styles.copyright}>
-                        © {new Date().getFullYear()} Anwesha, IIT Patna
+                        © {Math.max(2027, new Date().getFullYear())} Anwesha, IIT Patna
                     </span>
                     <Link href="/terms" className={styles.legalLink}>
                         Terms and conditions

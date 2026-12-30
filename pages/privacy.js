@@ -13,13 +13,7 @@ export default function PrivacyPage() {
                     Privacy <span>Policy</span>
                 </>
             }
-            lead={
-                <>
-                    Your privacy matters.
-                    <small>Effective Date: [To be announced]</small>
-                    <small>Last Updated: [To be announced]</small>
-                </>
-            }
+            lead="Your privacy matters."
             sections={PRIVACY_SECTIONS}
             groups={PRIVACY_GROUPS}
             next={{ href: '/terms', label: 'Terms & Conditions' }}
