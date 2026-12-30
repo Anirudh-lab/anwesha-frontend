@@ -1,121 +1,111 @@
+import { useMemo, useState } from 'react'
+import dynamic from 'next/dynamic'
 import Head from 'next/head'
 import Link from 'next/link'
-import { Fragment, useEffect, useMemo, useState } from 'react'
-import Loader from '../components/Loader'
-import SponsorsStrip from '../components/Events/SponsorsStrip'
-import {
-    buildProvisionalSchedule,
-    buildSchedule,
-    currentDay,
-    loadEvents,
-} from '../components/Schedule/scheduleData'
-import { useFestCatalog } from '../lib/useFestCatalog'
-import styles from '../styles/schedule.module.css'
+import { useRouter } from 'next/router'
+import { FestPage, Sky, WhenNear, festStyles } from '../components/FestPage'
+import Bird from '../components/FestPage/Bird'
+import useNow from '../components/Fest/useNow'
+import Planner from '../components/Schedule/Planner'
+import styles from '../components/Schedule/Schedule.module.css'
+import { currentDay } from '../components/Schedule/scheduleData'
+import { clock, isPast, isToday } from '../components/Schedule/times'
+import useSchedule from '../components/Schedule/useSchedule'
+import { loginUrl } from '../lib/api'
+import { formatTime } from '../lib/fest'
+import { useMyFest } from '../lib/useMyFest'
+
+const EventCard = dynamic(() => import('../components/Schedule/EventCard'), {
+    ssr: false,
+})
+const SponsorsStrip = dynamic(
+    () => import('../components/Events/SponsorsStrip'),
+    { ssr: false }
+)
 
 const PAGE_TITLE = 'Schedule | Anwesha 2027, IIT Patna'
 const PAGE_DESCRIPTION =
     'What’s on at Anwesha 2027, day by day: event timings and venues at the annual socio-cultural festival of IIT Patna.'
 const PAGE_URL = 'https://anwesha.iitp.ac.in/schedule'
 
-// Day picker photos, one per day in order.
-const PHOTOS = [
-    '/schedule/day-1.webp',
-    '/schedule/day-2.webp',
-    '/home27/gallery/film-center.webp',
+const BRIGHTNESS = [0.35, 0.75, 1]
+const FILTERS = [
+    { id: 'all', name: 'All' },
+    { id: 'own', name: 'Your events' },
+    { id: 'competition', name: 'Competitions' },
+    { id: 'show', name: 'Shows' },
+    { id: 'workshop', name: 'Workshops' },
+]
+const KEY = [
+    { name: 'Competitions', colour: '#ffe9cf' },
+    { name: 'Shows', colour: '#c79bf2' },
+    { name: 'Workshops', colour: '#0a9aa6' },
 ]
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
 
-function DayPicker({ days, selected, onSelect, ready }) {
-    const onKeyDown = (event) => {
-        const at = days.findIndex((day) => day.number === selected)
-        const to = {
-            ArrowRight: (at + 1) % days.length,
-            ArrowLeft: (at - 1 + days.length) % days.length,
-            Home: 0,
-            End: days.length - 1,
-        }[event.key]
-        if (to === undefined) return
-        event.preventDefault()
-        onSelect(days[to].number)
-        document.getElementById(`day-tab-${days[to].number}`)?.focus()
-    }
+const DATE_PARTS = { timeZone: 'Asia/Kolkata' }
+const datePart = (day, options) =>
+    day.key
+        ? new Date(`${day.key}T12:00:00+05:30`).toLocaleDateString('en-IN', {
+              ...DATE_PARTS,
+              ...options,
+          })
+        : ''
 
+function DayPicker({ days, selected, ready, now, ownIds, onSelect }) {
+    const noteOf = (day) => {
+        if (!ready) return ''
+        if (isPast(day, now)) return 'Finished'
+        if (day.count === 0) return 'Times soon'
+        const own = day.slots.filter((slot) => ownIds.has(slot.id)).length
+        return `${plural(day.count, 'event')}${own ? `, ${own} yours` : ''}`
+    }
     return (
-        <div className={styles.film}>
-            <div
-                className={styles.frames}
-                role="tablist"
-                aria-label="Fest days"
-                onKeyDown={onKeyDown}
-            >
-                {days.map((day, i) => {
-                    const active = day.number === selected
-                    return (
-                        <button
-                            key={day.number}
-                            type="button"
-                            role="tab"
-                            id={`day-tab-${day.number}`}
-                            aria-controls="day-panel"
-                            aria-selected={active}
-                            tabIndex={active ? 0 : -1}
-                            className={styles.frame}
-                            onClick={() => onSelect(day.number)}
-                        >
-                            <img src={PHOTOS[i % PHOTOS.length]} alt="" />
-                            <span className={styles.frameName}>{day.name}</span>
-                            <span className={styles.frameCount}>
-                                {ready && day.count > 0
-                                    ? plural(day.count, 'event')
-                                    : ''}
-                            </span>
-                        </button>
-                    )
-                })}
-            </div>
+        <div
+            className={`${styles.pickday} ${festStyles.opens}`}
+            role="group"
+            aria-label="Choose a day"
+        >
+            {days.map((day) => (
+                <button
+                    key={day.number}
+                    type="button"
+                    aria-pressed={day === selected}
+                    onClick={() => onSelect(day.number)}
+                >
+                    <b>{datePart(day, { day: 'numeric' }) || day.number}</b>
+                    <span>
+                        <strong>
+                            {ready && isToday(day, now)
+                                ? 'Today'
+                                : `Day ${day.number}`}
+                        </strong>
+                        {datePart(day, { weekday: 'long' })}
+                    </span>
+                    <small>{noteOf(day)}</small>
+                </button>
+            ))}
+            <Bird className={styles.bird} />
         </div>
     )
 }
 
-function Slot({ slot }) {
-    return (
-        <li className={styles.slot}>
-            <div>
-                <h4>
-                    <Link href={slot.href}>{slot.title}</Link>
-                </h4>
-                {slot.category && (
-                    <p className={styles.category}>{slot.category}</p>
-                )}
-            </div>
-            <div className={styles.where}>
-                <p>{slot.venues.join(', ') || 'Venue to be announced'}</p>
-                {slot.until && (
-                    <p className={styles.until}>Until {slot.until}</p>
-                )}
-            </div>
-        </li>
-    )
-}
-
-function Tiles({ id, heading, note, items }) {
+function EventList({ id, heading, note, items }) {
     if (items.length === 0) return null
     return (
-        <section aria-labelledby={id}>
-            <h2 id={id}>{heading}</h2>
-            {note && <p className={styles.moreNote}>{note}</p>}
-            <ul className={styles.tiles}>
+        <section className={styles.list} aria-labelledby={id}>
+            <h2 id={id} className={festStyles.title}>
+                {heading}
+            </h2>
+            {note && <p>{note}</p>}
+            <ul>
                 {items.map((item) => (
                     <li key={item.id}>
-                        <h3>
-                            <Link href={item.href}>{item.title}</Link>
-                        </h3>
-                        <p>
-                            {[item.by || item.category, item.note]
-                                .filter(Boolean)
-                                .join(', ')}
-                        </p>
+                        <Link href={item.href}>{item.title}</Link>
+                        {[item.by || item.category, item.note]
+                            .filter(Boolean)
+                            .join(', ')}
                     </li>
                 ))}
             </ul>
@@ -123,72 +113,58 @@ function Tiles({ id, heading, note, items }) {
     )
 }
 
-function Unslotted({ items }) {
-    if (items.length === 0) return null
-    if (items.length > 6) {
-        return (
-            <p className={styles.unslotted}>
-                {items.length} events are still waiting for a slot.{' '}
-                <Link href="/events">See them all on the Events page</Link>.
-            </p>
-        )
-    }
-    return (
-        <p className={styles.unslotted}>
-            Still waiting for a slot:{' '}
-            {items.map((item, i) => (
-                <Fragment key={item.id}>
-                    {i > 0 && (i === items.length - 1 ? ' and ' : ', ')}
-                    <Link href={item.href}>{item.title}</Link>
-                    {item.category && ` (${item.category})`}
-                </Fragment>
-            ))}
-            .
-        </p>
-    )
-}
-
 export default function Schedule() {
-    const host = process.env.NEXT_PUBLIC_HOST || '/api/backend'
-    const { festDays, dateRange } = useFestCatalog()
-
-    // null while loading; an empty list when nothing is published or the server can't be reached.
-    const [events, setEvents] = useState(null)
+    const { query } = useRouter()
+    const {
+        days,
+        online,
+        otherDates,
+        unslotted,
+        ready,
+        dateRange,
+        provisional,
+        failed,
+    } = useSchedule()
+    const { registrations, enabled: signedIn } = useMyFest()
+    const now = useNow(30000)
     const [picked, setPicked] = useState(null)
+    const [filter, setFilter] = useState('all')
+    const [openSlot, setOpenSlot] = useState(null)
 
-    useEffect(() => {
-        let gone = false
-        loadEvents(host)
-            .catch(() => [])
-            .then((list) => !gone && setEvents(list))
-        return () => {
-            gone = true
-        }
-    }, [host])
-
-    const ready = events !== null
-    const provisional = ready && events.length === 0
-    const schedule = useMemo(
-        () =>
-            events?.length
-                ? buildSchedule(events, festDays)
-                : buildProvisionalSchedule(festDays),
-        [events, festDays]
-    )
-
-    const { days, online, otherDates, unslotted, total } = schedule
+    const today = ready ? currentDay(days, now) : null
+    const byNumber = (number) => days.find((day) => day.number === number)
     const day =
-        days.find((entry) => entry.number === (picked ?? currentDay(days))) ||
+        byNumber(picked) ||
+        byNumber(Number(query.day)) ||
+        byNumber(today) ||
         days[0]
-    const dates =
-        dateRange ||
-        (days[0].date &&
-            [days[0].date, days[days.length - 1].date]
-                .filter((d, i, all) => all.indexOf(d) === i)
-                .join(' to '))
+    const at = days.indexOf(day)
+
+    const ownIds = useMemo(
+        () => new Set((registrations || []).map(({ id }) => id)),
+        [registrations]
+    )
+    // Signing out while "Your events" is chosen
+    const shown = filter === 'own' && !signedIn ? 'all' : filter
+    const { slots, untimed } = useMemo(() => {
+        const list = day.slots.filter(
+            (slot) =>
+                shown === 'all' ||
+                (shown === 'own' ? ownIds.has(slot.id) : slot.kind === shown)
+        )
+        list.sort((a, b) => (a.begin ?? 99) - (b.begin ?? 99))
+        return {
+            slots: list,
+            untimed: list.filter((slot) => typeof slot.begin !== 'number'),
+        }
+    }, [day, shown, ownIds])
+
+    // Only once nothing has a time, not when a single day is empty
+    const noTimes = ready && days.every((entry) => entry.count === 0)
+    const hasOwn = day.slots.some((slot) => ownIds.has(slot.id))
 
     return (
-        <div className={styles.page}>
+        <FestPage motionKey={ready ? 'ready' : ''}>
             <Head>
                 <title>{PAGE_TITLE}</title>
                 <meta name="description" content={PAGE_DESCRIPTION} />
@@ -210,141 +186,238 @@ export default function Schedule() {
                     content={PAGE_DESCRIPTION}
                     key="twitter:description"
                 />
-                <link
-                    href="https://fonts.googleapis.com/css2?family=Italianno&family=Quicksand:wght@400;500&display=swap"
-                    rel="stylesheet"
-                />
             </Head>
 
-            <div className={styles.stage}>
-                <header className={styles.masthead}>
-                    <h1>
-                        Schedule <span>Anwesha’27</span>
-                    </h1>
-                    <p>
-                        {ready &&
-                            `${plural(total, 'event')} over ${plural(
-                                days.length,
-                                'day'
-                            )}. `}
-                        Pick a day to see what’s on. Rules and registration are
-                        on the <Link href="/events">Events page</Link>.
-                    </p>
-                    {provisional && (
-                        <p className={styles.provisional}>
-                            These timings are provisional. They’ll update here
-                            once the final schedule is out.
-                        </p>
-                    )}
+            <section
+                className={styles.top}
+                data-hero
+                style={{
+                    '--p': BRIGHTNESS[Math.min(at, 2)],
+                    '--d': at,
+                    '--days': days.length,
+                }}
+            >
+                <Sky className={styles.sky} sunClass={styles.sun} />
+                <header className={`${styles.head} ${festStyles.opens}`}>
+                    <h1>Schedule</h1>
+                    <ul className={festStyles.facts}>
+                        <li>{dateRange || 'Dates to be announced'}</li>
+                        <li>IIT Patna, Bihta</li>
+                        <li>
+                            {today
+                                ? `It is ${formatTime(now)} now`
+                                : 'All times are Indian time'}
+                        </li>
+                    </ul>
                 </header>
-
                 <DayPicker
                     days={days}
-                    selected={day.number}
-                    onSelect={setPicked}
+                    selected={day}
                     ready={ready}
+                    now={now}
+                    ownIds={ownIds}
+                    onSelect={setPicked}
                 />
+            </section>
 
-                <ul className={styles.facts}>
-                    <li>IIT Patna, Bihta</li>
-                    <li>{dates || 'Dates to be announced'}</li>
-                    <li>All times in IST</li>
-                </ul>
-
-                <div
-                    className={styles.timetable}
-                    role="tabpanel"
-                    id="day-panel"
-                    aria-labelledby={`day-tab-${day.number}`}
-                    aria-busy={!ready}
-                >
-                    <aside className={styles.summary}>
-                        <h2>{day.name}</h2>
-                        <p className={styles.date}>
-                            {day.date || 'Date to be announced'}
-                        </p>
-                        {ready && day.count > 0 && (
+            <div className={festStyles.dark}>
+                {!noTimes && (
+                    <section aria-labelledby="day-title" aria-busy={!ready}>
+                        <div className={festStyles.headrow}>
+                            <h2 id="day-title" className={festStyles.title}>
+                                Day {day.number}
+                                {day.key &&
+                                    `, ${datePart(day, { weekday: 'long' })}`}
+                            </h2>
+                            <div
+                                className={styles.chips}
+                                role="group"
+                                aria-label="Show"
+                            >
+                                {FILTERS.filter(
+                                    ({ id }) => id !== 'own' || signedIn
+                                ).map(({ id, name }) => (
+                                    <button
+                                        key={id}
+                                        type="button"
+                                        aria-pressed={shown === id}
+                                        onClick={() => setFilter(id)}
+                                    >
+                                        {name}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                        {provisional && (
+                            <p className={`${festStyles.warn} ${styles.early}`}>
+                                {failed
+                                    ? 'We could not load the latest schedule. These times are from an earlier plan and can change.'
+                                    : 'These times are not final. The final schedule will show here as soon as it is out.'}
+                            </p>
+                        )}
+                        {ready && !signedIn && !provisional && (
+                            <p className={styles.hint}>
+                                <Link
+                                    className={`${festStyles.link} ${festStyles.light}`}
+                                    href={loginUrl('/schedule')}
+                                >
+                                    Sign in
+                                </Link>{' '}
+                                to see your own events in orange.
+                            </p>
+                        )}
+                        {!ready ? (
+                            <div className={styles.waiting} role="status">
+                                <span className={festStyles.unseen}>
+                                    Loading the schedule
+                                </span>
+                                <i />
+                                <i />
+                                <i />
+                                <i />
+                            </div>
+                        ) : slots.length === 0 ? (
+                            <div className={styles.none}>
+                                <p>
+                                    {day.count === 0
+                                        ? 'The times for this day are not out yet.'
+                                        : shown === 'own'
+                                        ? 'You have not joined anything on this day.'
+                                        : 'Nothing of this kind on this day.'}
+                                </p>
+                                {day.count === 0 ? (
+                                    <Link
+                                        className={festStyles.button}
+                                        href="/events"
+                                    >
+                                        See all events
+                                    </Link>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        className={festStyles.button}
+                                        onClick={() => setFilter('all')}
+                                    >
+                                        Show all events
+                                    </button>
+                                )}
+                            </div>
+                        ) : (
                             <>
-                                <p className={styles.hours}>
-                                    {[plural(day.count, 'event'), day.hours]
-                                        .filter(Boolean)
-                                        .join(', ')}
-                                </p>
-                                <h3>Where it happens</h3>
-                                <ul className={styles.venues}>
-                                    {day.venues.map((venue) => (
-                                        <li key={venue}>{venue}</li>
+                                <Planner
+                                    key={`${day.number}-${shown}`}
+                                    day={day}
+                                    slots={slots}
+                                    now={now}
+                                    ownIds={ownIds}
+                                    onOpen={setOpenSlot}
+                                />
+                                {untimed.length > 0 && (
+                                    <div className={styles.untimed}>
+                                        <h3>Time not fixed yet</h3>
+                                        <ul>
+                                            {untimed.map((slot) => (
+                                                <li key={slot.id}>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setOpenSlot(slot)
+                                                        }
+                                                    >
+                                                        {slot.title}
+                                                    </button>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                )}
+                                <ul className={styles.key}>
+                                    {(hasOwn
+                                        ? [
+                                              {
+                                                  name: 'Your events',
+                                                  colour: '#ffa31a',
+                                              },
+                                              ...KEY,
+                                          ]
+                                        : KEY
+                                    ).map(({ name, colour }) => (
+                                        <li key={name}>
+                                            <i style={{ background: colour }} />
+                                            {name}
+                                        </li>
                                     ))}
-                                    {day.venuesPending && (
-                                        <li>To be announced</li>
-                                    )}
                                 </ul>
-                                <Link href="/map" className={styles.map}>
-                                    Open campus map
-                                </Link>
-                                <p className={styles.caution}>
-                                    Timings can change, so check back on the
-                                    day.
-                                </p>
                             </>
                         )}
-                    </aside>
+                    </section>
+                )}
 
-                    {!ready ? (
-                        <Loader label="Loading the schedule…" />
-                    ) : day.count === 0 ? (
-                        <p className={styles.empty}>
-                            The timings for this day aren’t out yet. Meanwhile,{' '}
-                            <Link href="/events">browse all events</Link>.
-                        </p>
-                    ) : (
-                        <ol className={styles.groups} key={day.number}>
-                            {day.groups.map((group) => (
-                                <li key={group.time} className={styles.group}>
-                                    <h3
-                                        data-pending={
-                                            group.time === 'Time TBA'
-                                                ? 'true'
-                                                : undefined
-                                        }
-                                    >
-                                        {group.time}
-                                    </h3>
-                                    <ul>
-                                        {group.slots.map((slot) => (
-                                            <Slot key={slot.id} slot={slot} />
-                                        ))}
-                                    </ul>
-                                </li>
-                            ))}
-                        </ol>
-                    )}
-                </div>
-            </div>
-
-            {ready &&
-                online.length + otherDates.length + unslotted.length > 0 && (
-                    <div className={styles.more}>
-                        <Tiles
-                            id="online-heading"
+                {ready && (
+                    <>
+                        <EventList
+                            id="unslotted"
+                            heading={
+                                noTimes
+                                    ? 'The times are not out yet'
+                                    : 'Waiting for a time'
+                            }
+                            note={
+                                noTimes
+                                    ? 'We are still fixing the times and places. These events are confirmed.'
+                                    : 'These events are confirmed. We are still fixing when they start.'
+                            }
+                            items={unslotted}
+                        />
+                        <EventList
+                            id="online"
                             heading="Online events"
                             note={
                                 online.some((item) => item.note)
-                                    ? 'Enter from anywhere'
-                                    : 'Enter from anywhere, dates to be announced'
+                                    ? 'Enter from anywhere.'
+                                    : 'Enter from anywhere. The dates will be announced.'
                             }
                             items={online}
                         />
-                        <Tiles
-                            id="other-heading"
+                        <EventList
+                            id="other-dates"
                             heading="On other dates"
                             items={otherDates}
                         />
-                        <Unslotted items={unslotted} />
-                    </div>
+                    </>
                 )}
 
-            <SponsorsStrip />
-        </div>
+                <section className={styles.after}>
+                    <div>
+                        <h2>Find your way</h2>
+                        <p>
+                            See every place on the campus map. Times can change,
+                            so look here again on the day.
+                        </p>
+                    </div>
+                    <Link className={festStyles.button} href="/map">
+                        Open the campus map
+                    </Link>
+                    <Link className={festStyles.button} href="/profile">
+                        Go to my profile
+                    </Link>
+                </section>
+            </div>
+
+            <WhenNear height={260}>
+                <SponsorsStrip />
+            </WhenNear>
+
+            {openSlot && (
+                <EventCard
+                    key={openSlot.id}
+                    slot={openSlot}
+                    day={day}
+                    now={now}
+                    ownIds={ownIds}
+                    onClose={() => setOpenSlot(null)}
+                />
+            )}
+        </FestPage>
     )
 }

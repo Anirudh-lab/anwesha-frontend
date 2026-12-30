@@ -24,7 +24,7 @@ const VENUE_NAMES = {
     nssroom: 'NSS Room',
 }
 
-const venuesOf = (raw) =>
+export const venuesOf = (raw) =>
     String(raw || '')
         .split('/')
         .map((part) => part.trim())
@@ -41,7 +41,38 @@ const toMs = (value) => {
 }
 
 // Anything before 5 AM belongs to the night before.
-const dayKey = (ms) => istDateKey(ms - 5 * HOUR)
+export const DAY_START = 5
+export const DAY_END = 24 + DAY_START
+export const dayKey = (ms) => istDateKey(ms - DAY_START * HOUR)
+
+/** Hours since midnight of a fest day: 14.5 is 2:30 pm, 25 is 1 am in the night after it. */
+export const hourOn = (key, ms) =>
+    (ms - new Date(`${key}T00:00:00+05:30`).getTime()) / HOUR
+
+/**
+ * The part of an event that falls on one fest day, or null. An event that began earlier begins at DAY_START, one that
+ * goes on ends at DAY_END. `finish` is null when no end is known.
+ */
+export const hoursOnDay = (key, startTime, endTime) => {
+    const start = toMs(startTime)
+    if (!key || start === null) return null
+    const end = Math.max(toMs(endTime) || 0, start)
+    if (key < dayKey(start) || key > dayKey(end)) return null
+    const last = key === dayKey(end) ? hourOn(key, end) : DAY_END
+    return {
+        begin: key === dayKey(start) ? hourOn(key, start) : DAY_START,
+        finish: end === start ? null : last,
+    }
+}
+
+const SHOW =
+    /\b(pro ?(nite|night)s?|concert|dj|ceremony|(music|star|closing) night)\b/i
+
+/** Competition, show or workshop, for the colours and filters. */
+const kindOf = (title, about, isSpecial) => {
+    if (/workshop/i.test(`${title} ${about}`)) return 'workshop'
+    return isSpecial || SHOW.test(title) ? 'show' : 'competition'
+}
 const timeLabel = (ms) => formatTime(ms).toUpperCase()
 
 /* ---------- live data: the same endpoints as the events page ---------- */
@@ -100,6 +131,7 @@ const summarise = (day) => {
     const venues = [...new Set(slots.flatMap((slot) => slot.venues))]
     return {
         ...day,
+        slots,
         groups,
         venues,
         venuesPending: slots.some((slot) => slot.venues.length === 0),
@@ -153,6 +185,11 @@ export function buildSchedule(events, festDays = []) {
             titles.get(ev.parent_event_id) || ev.subtitle || ev.primaryCategory,
         venues: venuesOf(ev.venue),
         href: ev.href,
+        kind: kindOf(
+            ev.title,
+            [ev.subtitle, ...ev.categories].join(' '),
+            ev.is_special
+        ),
     })
 
     const online = shown.filter((ev) => ev.mode === 'Online')
@@ -187,6 +224,7 @@ export function buildSchedule(events, festDays = []) {
             const ends = day.key === lastKey
             day.slots.push({
                 ...entry(ev),
+                ...hoursOnDay(day.key, start, end),
                 order: starts ? start : -1,
                 time: starts ? timeLabel(start) : 'Ongoing',
                 until:
@@ -240,6 +278,7 @@ export function buildProvisionalSchedule(festDays = []) {
         category: item.category,
         venues: venuesOf(item.venue),
         href: `/events/${encodeURIComponent(item.name || item.title)}`,
+        kind: kindOf(item.title, item.category),
     })
     const days = emptyDays(festDays).map(named)
     for (const item of PROVISIONAL_SLOTS) {
@@ -247,6 +286,8 @@ export function buildProvisionalSchedule(festDays = []) {
         const end = item.end ? clock(item.end) : null
         days.find((day) => day.number === item.day)?.slots.push({
             ...entry(item),
+            begin: start ? start.order / 60 : null,
+            finish: end ? end.order / 60 : null,
             order: start?.order,
             time: start?.label || 'Time TBA',
             until: end?.label || '',
@@ -275,6 +316,5 @@ export function buildProvisionalSchedule(festDays = []) {
 }
 
 /** The fest day it is right now, or null outside the fest. */
-export const currentDay = (days) =>
-    days.find((day) => day.key && day.key === dayKey(Date.now()))?.number ||
-    null
+export const currentDay = (days, now = Date.now()) =>
+    days.find((day) => day.key && day.key === dayKey(now))?.number || null
