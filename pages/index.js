@@ -127,7 +127,7 @@ const IndexPage = () => {
                 <ScrollThread />
                 <HeroSection />
                 {/* Seams fade each boundary through the night so no two backgrounds meet in a line */}
-                <SectionSeam above={120} below={28} />
+                <SectionSeam above={48} below={28} />
                 <EventsSpotlight
                     events={events}
                     loading={eventsLoading}

@@ -11,8 +11,6 @@ import styles from '../../styles/event-details.module.css'
 import SubEventCard from '../../components/Fest/SubEventCard'
 import useAadharRetry from '../../components/Fest/useAadharRetry'
 import { resolveLocalPoster } from '../../components/Events/eventsData'
-import PalingenesisHeader from '../../components/AboutUs/PalingenesisHeader'
-import PalingenesisFooter from '../../components/AboutUs/PalingenesisFooter'
 
 const IST = { timeZone: 'Asia/Kolkata' }
 
@@ -310,11 +308,9 @@ const EventDetailsPage = () => {
                     <title>Loading Event - Anwesha 2027</title>
                     <link rel="icon" href="/logo_no_bg.svg" />
                 </Head>
-                <PalingenesisHeader />
                 <div className={styles.eventPage}>
                     <Loader label="Loading event…" fullPage />
                 </div>
-                <PalingenesisFooter />
             </>
         )
     }
@@ -326,7 +322,6 @@ const EventDetailsPage = () => {
                     <title>Event Not Found - Anwesha 2027</title>
                     <link rel="icon" href="/logo_no_bg.svg" />
                 </Head>
-                <PalingenesisHeader />
                 <div className={styles.eventPage}>
                     <div className={styles.state}>
                         <h1>Event not found</h1>
@@ -336,7 +331,6 @@ const EventDetailsPage = () => {
                         </button>
                     </div>
                 </div>
-                <PalingenesisFooter />
             </>
         )
     }
@@ -404,7 +398,6 @@ const EventDetailsPage = () => {
                     rel="stylesheet"
                 />
             </Head>
-            <PalingenesisHeader />
             <div className={styles.eventPage}>
                 <div className={styles.eventShell}>
                     <button className={styles.backLink} onClick={() => router.push('/events')}>
@@ -598,7 +591,6 @@ const EventDetailsPage = () => {
                 </div>
                 <ToastContainer />
             </div>
-            <PalingenesisFooter />
             {stayModal}
             {aadharModal}
         </>

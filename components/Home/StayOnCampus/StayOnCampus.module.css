@@ -127,37 +127,33 @@
     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
 }
 
-/* ---------- the miniature ---------- */
-/* Isometric art falls away to the right, which leaves two clear corners for the copy. */
+/* Centered Basic Stay miniature showcase */
 .diorama {
     position: relative;
     width: 100%;
-    max-width: 1040px;
-    margin: clamp(20px, 2.4vw, 34px) auto 0;
-    aspect-ratio: 950 / 540;
+    max-width: 720px;
+    margin: clamp(20px, 2.4vw, 34px) auto clamp(28px, 3vw, 44px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 .building {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
+    position: relative;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
 }
 
 .model {
-    position: absolute;
+    position: relative;
     pointer-events: auto;
 }
 
 .hall .model {
-    left: 0;
-    top: 0;
-    width: 61.2%;
-}
-
-.room .model {
-    left: 60.4%;
-    top: 25%;
-    width: 39.3%;
+    width: min(100%, 620px);
 }
 
 .modelLift {
@@ -230,20 +226,15 @@
 }
 
 .callout {
-    position: absolute;
+    position: relative;
+    margin-top: clamp(10px, 1.5vw, 20px);
+    max-width: 460px;
+    pointer-events: auto;
     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
 }
 
 .hall .callout {
-    left: 14%;
-    bottom: 0;
-    max-width: 300px;
-}
-
-.room .callout {
-    left: 54%;
-    bottom: 0;
-    max-width: 300px;
+    margin-inline: auto;
 }
 
 .tierTitle {
@@ -268,6 +259,83 @@
     font-family: 'DM Serif Display', serif;
     font-size: 19px;
     color: #f6d27f;
+}
+
+.tierAction {
+    margin-top: 16px;
+    pointer-events: auto;
+}
+
+.bookingAction {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.queryBox {
+    margin: clamp(24px, 2.8vw, 40px) auto 0;
+    padding: clamp(18px, 2vw, 26px) clamp(16px, 2.4vw, 28px) 0;
+    max-width: 680px;
+    border-top: 1px solid rgba(222, 178, 91, 0.22);
+    text-align: center;
+}
+
+.queryText {
+    margin: 0;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(16px, 1.25vw, 19px);
+    font-weight: 500;
+    line-height: 1.6;
+    color: rgba(244, 240, 250, 0.88);
+}
+
+.queryLink,
+.queryPhone {
+    position: relative;
+    display: inline-block;
+    color: #f6d27f;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.2s ease;
+}
+
+.queryPhone {
+    color: #fff3df;
+}
+
+.queryPhone strong {
+    color: #f6d27f;
+    font-weight: 600;
+}
+
+.queryLink::after,
+.queryPhone::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1px;
+    height: 1.5px;
+    background: #f6d27f;
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.queryLink:hover,
+.queryLink:focus-visible,
+.queryPhone:hover,
+.queryPhone:focus-visible {
+    color: #ffe9a6;
+}
+
+.queryLink:hover::after,
+.queryLink:focus-visible::after,
+.queryPhone:hover::after,
+.queryPhone:focus-visible::after {
+    transform: scaleX(1);
 }
 
 /* ---------- booking ---------- */
