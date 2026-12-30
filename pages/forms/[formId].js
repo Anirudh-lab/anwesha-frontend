@@ -75,8 +75,8 @@ export default function RegistrationFormPage() {
     return (
         <>
             <Head>
-                <title>{`${page.form?.title || 'Registration'} | Anwesha 2027`}</title>
-                <meta name="description" content="Registration for Anwesha 2027" key="description" />
+                <title>{`${page.form?.title || 'Registration'}`}</title>
+                <meta name="description" content="Event and contingent registration" key="description" />
                 <meta name="robots" content="noindex" />
             </Head>
             <RegistrationForm
