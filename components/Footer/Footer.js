@@ -17,7 +17,7 @@ const SOCIALS = [
 // Exact Figma Frame 239505 horizontal link order wired to real project routes.
 const FOOTER_LINKS = [
     { label: 'Events', href: '/events' },
-    { label: 'Merch', href: '/merch' },
+    { label: 'Map', href: '/map' },
     { label: 'Gallery', href: '/gallery' },
     { label: 'Teams', href: '/ourteam' },
     { label: 'Sponsors', href: '/oursponsors' },
@@ -121,7 +121,7 @@ const Footer = () => {
                         Privacy Policy
                     </Link>
                     <span className={styles.copyright}>
-                        © {new Date().getFullYear()} Anwesha, IIT Patna
+                        © 2027 Anwesha, IIT Patna
                     </span>
                     <Link href="/terms" className={styles.legalLink}>
                         Terms and conditions
