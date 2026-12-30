@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { Card, festStyles } from '../FestPage'
-import { clashOf, stateOf, timeText } from './times'
+import { clashOf, clock, stateOf, timeText } from './times'
 import styles from './Schedule.module.css'
 
 const KINDS = {
@@ -39,6 +39,13 @@ export default function EventCard({ slot, day, now, ownIds, onClose }) {
             day.slots.filter((other) => ownIds.has(other.id))
         )
 
+    const together = day.slots.filter(
+        (other) =>
+            other !== slot &&
+            typeof slot.begin === 'number' &&
+            other.begin === slot.begin
+    )
+
     return (
         <dialog
             ref={dialogRef}
@@ -74,6 +81,20 @@ export default function EventCard({ slot, day, now, ownIds, onClose }) {
                         <dd>{KINDS[slot.kind]}</dd>
                     </div>
                 </dl>
+                {together.length > 0 && (
+                    <div className={styles.together}>
+                        <h3>Also starts at {clock(slot.begin)}</h3>
+                        <ul>
+                            {together.map((other) => (
+                                <li key={other.id}>
+                                    <b>{other.title}</b>
+                                    {other.venues.join(', ') ||
+                                        'Place not fixed yet'}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
                 {clash && (
                     <p className={festStyles.warn}>
                         At the same time as {clash.title}, which you have

@@ -5,11 +5,7 @@ import {
     formatTime,
     istDateKey,
 } from '../../lib/fest'
-import {
-    PROVISIONAL_ONLINE,
-    PROVISIONAL_SLOTS,
-    PROVISIONAL_UNSLOTTED,
-} from './provisionalSlots'
+import plan from './schedule.json'
 
 const HOUR = 3600000
 const FEST_DAYS = 3
@@ -74,6 +70,13 @@ const kindOf = (title, about, isSpecial) => {
     return isSpecial || SHOW.test(title) ? 'show' : 'competition'
 }
 const timeLabel = (ms) => formatTime(ms).toUpperCase()
+const hourLabel = (hours) => {
+    const minutes = Math.round(hours * 60)
+    const hour = Math.floor(minutes / 60) % 24
+    return `${hour % 12 || 12}:${String(minutes % 60).padStart(2, '0')} ${
+        hour < 12 ? 'AM' : 'PM'
+    }`
+}
 
 /* ---------- live data: the same endpoints as the events page ---------- */
 
@@ -259,59 +262,140 @@ export function buildSchedule(events, festDays = []) {
     }
 }
 
-/* ---------- provisional timetable ---------- */
+/* ---------- the timetable in schedule.json ----------
+ * This is the file to update when times and places are fixed. For every event:
+ *   title      the name on the page
+ *   eventName  only when the event page has another name for it
+ *   category   a few words about it
+ *   start, end "14:30" (24 hours, Indian time), or "" while it is not fixed. An end before the start is after midnight.
+ *   venue      "CLH", or "CLH / Block 9" for two places, or "" while it is not fixed
+ *   kind       only to correct the colour: "competition", "show" or "workshop"
+ * Online events and events without a day also have a `poster`, a picture in /public, or "" for a coloured cover.
+ * A day with "published": false shows "Schedule coming soon", its events stay in the file but not on the page.
+ * Set "final" to true to take away the message that times can change.
+ */
 
-const clock = (time) => {
-    const [h, m] = time.split(':').map(Number)
-    return {
-        order: h * 60 + m,
-        label: `${h % 12 || 12}:${String(m).padStart(2, '0')} ${
-            h < 12 ? 'AM' : 'PM'
-        }`,
+/** Hours since midnight of the fest day, or null. Before 5 AM is the night after it. */
+const hoursOf = (time, title) => {
+    if (!time) return null
+    const [, h, m] = /^(\d{1,2}):(\d{2})$/.exec(time) || []
+    if (!h || h > 23 || m > 59) {
+        console.warn(`schedule.json: "${time}" of ${title} is not a time`)
+        return null
     }
+    const hours = Number(h) + m / 60
+    return hours < DAY_START ? hours + 24 : hours
 }
 
-export function buildProvisionalSchedule(festDays = []) {
-    const entry = (item) => ({
-        id: item.title,
-        title: item.title,
-        category: item.category,
-        venues: venuesOf(item.venue),
-        href: `/events/${encodeURIComponent(item.name || item.title)}`,
-        kind: kindOf(item.title, item.category),
-    })
-    const days = emptyDays(festDays).map(named)
-    for (const item of PROVISIONAL_SLOTS) {
-        const start = item.start ? clock(item.start) : null
-        const end = item.end ? clock(item.end) : null
-        days.find((day) => day.number === item.day)?.slots.push({
-            ...entry(item),
-            begin: start ? start.order / 60 : null,
-            finish: end ? end.order / 60 : null,
-            order: start?.order,
-            time: start?.label || 'Time TBA',
-            until: end?.label || '',
-            from: start?.label || '',
-            to: end || start,
-        })
+const plain = (name) =>
+    String(name || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '')
+
+/**
+ * The timetable of the file. Events of the backend with the same name give their id and link, so "Yours" and the event
+ * page work. Events that are only in the backend are added with their own times.
+ */
+export function buildPlannedSchedule(events, festDays = []) {
+    const byName = new Map()
+    for (const ev of events)
+        for (const name of [ev.title, ev.rawName])
+            if (plain(name) && !byName.has(plain(name)))
+                byName.set(plain(name), ev)
+    const used = new Set()
+    const entry = (item) => {
+        const live =
+            byName.get(plain(item.eventName)) || byName.get(plain(item.title))
+        if (live) used.add(live.id)
+        return {
+            id: live?.id || item.title,
+            title: item.title,
+            category: item.category,
+            poster: item.poster || '',
+            venues: venuesOf(item.venue),
+            href:
+                live?.href ||
+                `/events/${encodeURIComponent(item.eventName || item.title)}`,
+            kind:
+                item.kind ||
+                kindOf(item.title, item.category, live?.is_special),
+        }
     }
-    const names = new Set(
-        [
-            ...PROVISIONAL_SLOTS,
-            ...PROVISIONAL_ONLINE,
-            ...PROVISIONAL_UNSLOTTED,
-        ].map((item) => item.title)
+
+    const planned = new Map(
+        plan.days.map(({ day, events: items }) => [
+            day,
+            items.map((item) => {
+                const begin = hoursOf(item.start, item.title)
+                const end = hoursOf(item.end, item.title)
+                const finish =
+                    begin === null || end === null
+                        ? null
+                        : Math.min(end < begin ? end + 24 : end, DAY_END)
+                return { ...entry(item), begin, finish }
+            }),
+        ])
     )
+    const online = plan.online.map((item) => ({
+        ...entry(item),
+        by: `By ${item.club}`,
+        note: '',
+    }))
+    const unslotted = plan.dayNotFixed.map(entry)
+
+    const dated = festDays.some((day) => toMs(day.opens_at))
+        ? festDays
+        : plan.days.map(({ day, date }) => ({
+              day,
+              opens_at: date && `${date}T09:00:00+05:30`,
+          }))
+    const rest = buildSchedule(
+        events.filter((ev) => !used.has(ev.id)),
+        dated
+    )
+    const hidden = new Set(
+        plan.days.filter((day) => !day.published).map(({ day }) => day)
+    )
+    const days = rest.days.map((day) => {
+        if (hidden.has(day.number)) return summarise({ ...day, slots: [] })
+        const midnight = toMs(`${day.key}T00:00:00+05:30`) || 0
+        const slots = (planned.get(day.number) || []).map((slot) => {
+            const label = (hours) =>
+                hours === null
+                    ? null
+                    : {
+                          order: midnight + hours * HOUR,
+                          label: hourLabel(hours),
+                      }
+            const start = label(slot.begin)
+            const end = label(slot.finish)
+            return {
+                ...slot,
+                order: start?.order,
+                time: start?.label || 'Time TBA',
+                until: end?.label || '',
+                from: start?.label || '',
+                to: end || start,
+            }
+        })
+        return summarise({ ...day, slots: [...slots, ...day.slots] })
+    })
     return {
-        days: days.map(summarise),
-        total: names.size,
-        online: PROVISIONAL_ONLINE.map((item) => ({
-            ...entry(item),
-            by: `By ${item.club}`,
-            note: '',
-        })),
-        otherDates: [],
-        unslotted: PROVISIONAL_UNSLOTTED.map(entry),
+        ...rest,
+        days,
+        total: new Set(
+            [
+                ...days.flatMap((day) => day.slots),
+                ...online,
+                ...unslotted,
+                ...rest.online,
+                ...rest.otherDates,
+                ...rest.unslotted,
+            ].map(({ id }) => id)
+        ).size,
+        online: [...online, ...rest.online],
+        unslotted: [...unslotted, ...rest.unslotted],
+        final: plan.final,
     }
 }
 

@@ -1,4 +1,5 @@
 import { memo, useMemo } from 'react'
+import { MapPin } from 'lucide-react'
 import { PARTS, clock, nowIn, planOf, stateOf, timeText } from './times'
 import styles from './Schedule.module.css'
 
@@ -21,8 +22,11 @@ function Bar({ bar, state, own, order, onOpen }) {
                 onClick={() => onOpen(slot)}
             >
                 <b>{slot.title}</b>
-                <span>{timeText(slot)}</span>
-                <span className={styles.at}>{place}</span>
+                <span className={styles.time}>{timeText(slot)}</span>
+                <span className={styles.at}>
+                    <MapPin size={14} aria-hidden="true" />
+                    {place}
+                </span>
                 {mark && <em>{mark}</em>}
             </button>
         </li>
@@ -48,6 +52,7 @@ function Planner({ day, slots, now, ownIds, onOpen }) {
     return (
         <div
             className={styles.wide}
+            data-still
             tabIndex={0}
             role="group"
             aria-label={`Events of ${day.name}`}
@@ -92,7 +97,7 @@ function Planner({ day, slots, now, ownIds, onOpen }) {
                         <ul>
                             {part.bars.map((bar) => (
                                 <Bar
-                                    key={bar.slot.id}
+                                    key={`${bar.slot.id}-${bar.slot.begin}`}
                                     bar={bar}
                                     order={order++}
                                     own={ownIds.has(bar.slot.id)}

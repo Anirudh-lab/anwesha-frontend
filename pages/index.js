@@ -10,6 +10,7 @@ import HeroSection from '../components/Home/HeroSection'
 import EventsSpotlight from '../components/Home/EventsSpotlight'
 import SpecialEventsSection from '../components/Home/SpecialEventsSection'
 import FestPassesSection from '../components/Home/FestPassesSection'
+import ContingentCall from '../components/Home/ContingentCall'
 import StayOnCampus from '../components/Home/StayOnCampus'
 import MerchandiseSection from '../components/Home/Merchandise'
 import GalleryFilmstrip from '../components/Home/GalleryFilmstrip'
@@ -51,8 +52,8 @@ const makePosterUrl = (url) => {
 /**
  * Anwesha '27 homepage, staged as one night at the fest. Every act has its own place and light:
  *   Hero (the painted world) > Events (stage) > Special events > Passes (theatre) >
- *   Stay (campus at night) > Merch (sunrise rail) > Gallery (darkroom) >
- *   Aftermovie (cinema) > Theme (the ring made whole) > Sponsors
+ *   Contingent call > Theme (the ring made whole) > Stay (campus at night) > Merch (sunrise rail) >
+ *   Gallery (darkroom) > Aftermovie (cinema) > Sponsors
  */
 const IndexPage = () => {
     useFreshScrollTriggers()
@@ -139,7 +140,10 @@ const IndexPage = () => {
                 <SpecialEventsSection />
                 <SectionSeam above={60} below={40} />
                 <FestPassesSection  />
-                <SectionSeam above={90} below={90} />
+                <ContingentCall />
+                <SectionSeam above={90} below={60} />
+                <ThemeSection />
+                <SectionSeam above={140} below={90} />
                 <StayOnCampus />
                 <SectionSeam above={90} below={70} />
                 <MerchandiseSection />
@@ -147,9 +151,7 @@ const IndexPage = () => {
                 <GalleryFilmstrip />
                 <SectionSeam above={100} below={90} />
                 <AftermovieSection />
-                <SectionSeam above={90} below={60} />
-                <ThemeSection />
-                <SectionSeam above={140} below={70} />
+                <SectionSeam above={90} below={70} />
                 <SponsorsSection />
             </div>
         </>
