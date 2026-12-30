@@ -463,6 +463,11 @@
     .row[data-count] .slot:nth-child(even):nth-child(n + 3) {
         margin-top: 0;
     }
+
+    /* an odd one out sits centred below both columns, clear of their drift */
+    .row[data-count] .slot:nth-child(odd):nth-child(n + 3):last-child {
+        margin-top: 24px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
