@@ -290,6 +290,13 @@
     line-height: 1.45;
 }
 
+.hint {
+    margin: 9px 0 0;
+    font-size: 14px;
+    line-height: 1.45;
+    opacity: 0.75;
+}
+
 .gender {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

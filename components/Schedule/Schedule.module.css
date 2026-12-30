@@ -1,109 +1,40 @@
-/* The top part. --d is the chosen day from 0, --p the brightness of the sky. */
-.top {
+/* The page lies on the wall of clocks */
+.night {
+    --night: #0c0d0f;
     position: relative;
-    overflow: hidden;
-    padding-bottom: 64px;
-    background: #1b0c3b;
 }
 
-.sky {
-    position: absolute;
-    inset: 0;
+.night > .clear {
+    position: relative;
+    background: none;
 }
 
-.sky svg {
-    height: 270px;
-}
-
-.sun {
-    position: absolute;
-    left: calc(62% + var(--d) * 11%);
-    bottom: calc(60px + var(--p) * 60px);
-    transition: left 1.4s var(--ease), bottom 1.4s var(--ease);
+.clear .body {
+    background: none;
 }
 
 .head {
-    position: relative;
-    z-index: 3;
-    padding: 52px clamp(20px, 5cqw, 76px) 0;
+    display: grid;
+    justify-items: center;
+    padding: 60px clamp(20px, 5cqw, 76px) 30px;
+    text-align: center;
 }
 
 .head h1 {
-    font: 400 clamp(66px, 10cqw, 148px) / 0.86 'Jaro', 'Impact', sans-serif;
-    line-height: 0.86 !important;
+    font: 400 clamp(84px, 21cqw, 330px) / 0.8 'Jaro', 'Impact', sans-serif;
+    line-height: 0.8 !important;
 }
 
-/* ---------- Days ---------- */
-
-.pickday {
-    --from: 80px;
-    position: relative;
-    z-index: 3;
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    gap: 20px;
-    margin: 210px clamp(20px, 5cqw, 76px) 0;
-}
-
-.pickday .bird {
-    left: calc((var(--d) + 0.5) * 100% / var(--days));
-    top: -74px;
-    width: 220px;
-    height: 220px;
-    margin: -110px 0 0 -110px;
-    transform: scaleX(-1);
-    animation: none;
-    transition: left 1.1s var(--ease);
-}
-
-.pickday button {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 2px 14px;
+.zone {
+    display: flex;
+    gap: 9px;
     align-items: center;
-    min-height: 116px;
-    padding: 16px 22px;
-    border: 2px solid #ffe9cf99;
-    border-radius: 18px;
-    background: #1b0c3bd9;
-    color: var(--paper);
-    font: 500 16px/1.3 'Poppins', sans-serif;
-    text-align: left;
-    cursor: pointer;
-    transition: background 0.3s, color 0.3s;
-}
-
-.pickday button:hover {
-    border-color: var(--paper);
-    background: #2b1558;
-}
-
-.pickday button[aria-pressed='true'] {
-    border-color: var(--paper);
-    background: var(--paper);
+    margin-top: 36px;
+    padding: 8px 16px;
+    border-radius: 10px;
+    background: #ffc766;
     color: var(--ink);
-}
-
-.pickday b {
-    grid-row: 1/3;
-    font: 400 76px/0.8 'Jaro', 'Impact', sans-serif;
-}
-
-.pickday strong {
-    margin-bottom: 4px;
-    display: block;
-    font: 400 26px/1 'Jaro', 'Impact', sans-serif;
-}
-
-.pickday span {
-    align-self: end;
-}
-
-.pickday small {
-    align-self: start;
-    min-height: 1.3em;
-    font-size: 14px;
+    font-weight: 600;
 }
 
 /* ---------- Filters ---------- */
@@ -113,28 +44,29 @@
     flex-wrap: wrap;
     gap: 8px;
     max-width: 100%;
+    margin-bottom: 20px;
     scrollbar-width: none;
 }
 
 .chips button {
     min-height: 44px;
     padding: 0 16px;
-    border: 2px solid #ffe9cf66;
+    border: 2px solid #14102b66;
     border-radius: 10px;
     background: none;
-    color: var(--paper);
+    color: var(--ink);
     font: 500 15px/1 'Poppins', sans-serif;
     cursor: pointer;
 }
 
 .chips button:hover {
-    border-color: var(--paper);
+    border-color: var(--ink);
 }
 
 .chips button[aria-pressed='true'] {
-    border-color: var(--paper);
-    background: var(--paper);
-    color: var(--ink);
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
 }
 
 .hint {
@@ -163,7 +95,7 @@
     padding-bottom: 10px;
     background: repeating-linear-gradient(
             90deg,
-            #ffe9cf26 0 1px,
+            #14102b2e 0 1px,
             #0000 1px calc(100% / var(--hours))
         )
         var(--names) var(--head) / calc(100% - var(--names)) 100% no-repeat;
@@ -176,14 +108,14 @@
 .hour {
     align-self: end;
     height: 36px;
-    color: #ffd9ae;
+    color: var(--grey);
     font-size: 14px;
     font-weight: 500;
 }
 
 .place {
     padding: 14px calc(100% - var(--names) + 10px) 0 0;
-    border-top: 2px solid #ffe9cf33;
+    border-top: 2px solid #14102b40;
     font-size: 15px;
     font-weight: 600;
     line-height: 1.25;
@@ -207,6 +139,11 @@
     animation: unroll 0.65s var(--ease) calc(var(--i) * 25ms) backwards;
 }
 
+/* A page that was turned is already printed */
+[data-turned] .bar {
+    animation: none;
+}
+
 /* Bars open from left to right when the day changes. The space around is for the hover ring. */
 @keyframes unroll {
     from {
@@ -223,8 +160,8 @@
     flex-direction: column;
     align-items: flex-start;
     min-width: 0;
-    padding: 9px 12px;
-    border: 0;
+    padding: 7px 10px;
+    border: 2px solid var(--ink);
     border-radius: 12px;
     background: var(--paper);
     color: var(--ink);
@@ -234,7 +171,7 @@
 }
 
 .slot:hover {
-    box-shadow: 0 0 0 3px #1b0c3b, 0 0 0 5px var(--paper);
+    box-shadow: 4px 4px 0 var(--ink);
 }
 
 .slot[data-kind='show'] {
@@ -260,13 +197,26 @@
     overflow-wrap: break-word;
 }
 
-/* The row already shows the place, so this is only for screen readers until the phone list */
-.slot .at {
+/* The hours above the table already show the time, so this is only for screen readers until the phone list */
+.slot .time {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+}
+
+.slot .at {
+    display: flex;
+    gap: 5px;
+    margin-top: 2px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.slot .at svg {
+    flex: none;
+    margin-top: 2px;
 }
 
 .slot em {
@@ -322,6 +272,7 @@
 .key i {
     width: 18px;
     height: 18px;
+    border: 2px solid var(--ink);
     border-radius: 5px;
 }
 
@@ -343,7 +294,7 @@
 .untimed button {
     min-height: 44px;
     padding: 4px 16px;
-    border: 0;
+    border: 2px solid var(--ink);
     border-radius: 10px;
     background: var(--paper);
     color: var(--ink);
@@ -364,7 +315,7 @@
 .waiting i {
     height: 66px;
     border-radius: 12px;
-    background: #ffe9cf1f;
+    background: #14102b1a;
 }
 
 .waiting i:nth-of-type(odd) {
@@ -376,8 +327,7 @@
     margin-left: 38%;
 }
 
-.none,
-.after {
+.none {
     display: flex;
     flex-wrap: wrap;
     gap: 16px 24px;
@@ -386,55 +336,82 @@
 
 .none {
     min-height: 200px;
-    border-block: 2px solid #ffe9cf33;
+    border-block: 2px solid #14102b40;
     font-size: 20px;
 }
 
-.after {
-    padding: 28px 30px;
-    border: 2px solid #ffe9cf40;
-    border-radius: 22px;
-}
+/* ---------- The campus ---------- */
 
-.after > div {
-    flex: 1 1 380px;
-}
-
-.after h2 {
-    margin-bottom: 8px;
-    font: 400 42px/1 'Jaro', 'Impact', sans-serif;
-    line-height: 1 !important;
-}
-
-/* ---------- Events without a time ---------- */
-
-.list > p {
-    max-width: 56ch;
-    margin-top: 12px;
-}
-
-.list ul {
+.way {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 0 28px;
-    margin-top: 26px;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    gap: 40px;
+    align-items: center;
 }
 
-.list li {
-    padding: 13px 0;
-    border-top: 2px solid #ffe9cf33;
-    color: #ffd9ae;
+.way p {
+    max-width: 40ch;
+    margin-top: 14px;
+    color: #c9c3ba;
+    font-size: 17px;
+}
+
+.way h3 {
+    margin: 26px 0 10px;
+    font: 600 16px/1.3 'Poppins', sans-serif;
+}
+
+.way ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.way li {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 8px;
+    background: #191b1e;
     font-size: 15px;
 }
 
-.list a {
-    display: block;
-    color: var(--paper);
-    font: 400 24px/1.2 'Jaro', 'Impact', sans-serif;
+.way li svg {
+    flex: none;
+    color: var(--sun);
 }
 
-.list a:hover {
-    color: #ffb84a;
+.way div > a:first-of-type {
+    max-width: 380px;
+    margin: 28px 0 10px;
+}
+
+.campus {
+    position: relative;
+    display: block;
+    /* The campus reaches a little over the edge of the text column */
+    margin: 0 -20px 0 -60px;
+}
+
+.campus img {
+    width: 100%;
+    max-width: none;
+    height: auto;
+    filter: drop-shadow(0 34px 26px #000a);
+    transition: transform 0.8s var(--ease);
+}
+
+.campus:hover img {
+    transform: translateY(-8px) scale(1.02);
+}
+
+.campus small {
+    position: absolute;
+    right: 24px;
+    bottom: 0;
+    color: #c9c3ba;
+    font-size: 13px;
 }
 
 /* ---------- One event ---------- */
@@ -473,6 +450,27 @@
     margin-top: 14px;
 }
 
+.together {
+    margin-top: 16px;
+}
+
+.together h3 {
+    font: 600 16px/1.4 'Poppins', sans-serif;
+}
+
+.together li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 16px;
+    padding: 6px 0;
+    border-bottom: 2px solid #14102b1f;
+}
+
+.together b {
+    font-weight: 600;
+}
+
 .note {
     margin-top: 16px;
 }
@@ -482,61 +480,14 @@
 }
 
 @container (max-width: 940px) {
-    .top {
-        padding-bottom: 40px;
-    }
-
     .head {
-        padding: 32px 20px 0;
-    }
-
-    .sky svg {
-        height: 170px;
-    }
-
-    .sun {
-        left: calc(26% + var(--d) * 24%);
-        bottom: calc(70px + var(--p) * 30px);
-    }
-
-    .pickday {
-        gap: 8px;
-        margin: 150px 12px 0;
-    }
-
-    .pickday .bird {
-        top: -50px;
-        width: 140px;
-        height: 140px;
-        margin: -70px 0 0 -70px;
-    }
-
-    .pickday button {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 6px;
-        justify-items: center;
-        align-content: start;
-        padding: 14px 6px;
-        text-align: center;
-    }
-
-    .pickday b {
-        grid-row: auto;
-        font-size: 54px;
-    }
-
-    .pickday span {
-        font-size: 14px;
-    }
-
-    .pickday strong {
-        font-size: 22px;
+        padding: 40px 12px 14px;
     }
 
     .chips {
         flex-wrap: nowrap;
         max-width: calc(100% + 16px);
-        margin: 0 -8px;
+        margin: 0 -8px 14px;
         padding: 4px 8px;
         overflow-x: auto;
     }
@@ -575,7 +526,7 @@
     .part h3 {
         display: block;
         padding: 0 8px 2px;
-        color: #ffb84a;
+        color: #a00650;
         font: 400 28px/1 'Jaro', 'Impact', sans-serif;
     }
 
@@ -596,6 +547,13 @@
         padding-right: 84px;
     }
 
+    .slot .time {
+        position: static;
+        width: auto;
+        height: auto;
+        clip-path: none;
+    }
+
     .slot em {
         position: absolute;
         top: 13px;
@@ -603,26 +561,25 @@
         margin: 0;
     }
 
-    .slot .at {
-        position: static;
-        width: auto;
-        height: auto;
-        clip-path: none;
-    }
-
-    .after {
-        padding: 24px 20px;
-    }
-
-    .after a {
-        width: 100%;
-    }
-
     .hint,
     .key,
-    .list,
     .untimed {
         padding: 0 8px;
+    }
+
+    .way {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+        padding: 0 8px;
+    }
+
+    .way div > a:first-of-type {
+        max-width: none;
+    }
+
+    .campus {
+        order: -1;
+        margin: 0 -8px;
     }
 
     .waiting {

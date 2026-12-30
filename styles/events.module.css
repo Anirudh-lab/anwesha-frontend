@@ -41,11 +41,12 @@
 
 /* Seamless golden particle wave background when no events are shown */
 .emptyWaveWrap {
+    --photo: url('/events/latest/detail-bg-2k.webp');
     width: 100%;
     background-color: #000000;
     background-image:
         radial-gradient(ellipse 80% 70% at 50% 45%, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.45) 100%),
-        url('/events/latest/detail-bg.jpg');
+        var(--photo);
     background-position: center center;
     background-repeat: no-repeat;
     background-size: cover;
@@ -60,16 +61,25 @@
    EVENTS 1 — Golden Wave Spotlight Hero + Search + 3 Featured Cards
    ============================================================ */
 .events1Section {
+    --photo: url('/events/latest/detail-bg-2k.webp');
     position: relative;
     width: 100%;
     background-color: #000000;
     background-image:
         linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.08) 76%, #000000 100%),
-        url('/events/latest/detail-bg.jpg');
+        var(--photo);
     background-position: center center;
     background-repeat: no-repeat;
     background-size: cover;
     padding: clamp(92px, 8.8vw, 132px) clamp(14px, 4.4vw, 72px) clamp(36px, 5vw, 68px);
+}
+
+/* 4K photo for large and high-density screens */
+@media (min-width: 1921px), (min-width: 1200px) and (min-resolution: 1.5dppx) {
+    .emptyWaveWrap,
+    .events1Section {
+        --photo: url('/events/latest/detail-bg-4k.webp');
+    }
 }
 
 .events1Inner {

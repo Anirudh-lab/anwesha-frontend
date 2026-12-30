@@ -1,40 +1,42 @@
 import { useEffect, useRef } from 'react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/dist/ScrollTrigger'
 import TeamCard from './TeamCard'
 import styles from './Team.module.css'
 
-const TONES = [
-    'pink',
-    'mist',
-    'cream',
-    'marigold',
-    'coral',
-    'sky',
-    'teal',
-    'violet',
-]
+const TONES = ['wine', 'forest', 'navy', 'bronze', 'teal', 'slate']
 
-/** A committee: its heading, then its people in one staggered line of pills. */
+// The same words in any order count as the same name
+const plain = (text) =>
+    (
+        String(text || '')
+            .toLowerCase()
+            .match(/[a-z]+/g) || []
+    )
+        .filter((word) => word !== 'and')
+        .map((word) => word.replace(/s$/, ''))
+        .sort()
+        .join(' ')
+
+/** A committee: its heading, then its people, all in the committee's own colour. */
 export default function TeamSection({ section, index }) {
     const ref = useRef(null)
     const { members } = section
+    const title = `${section.titleLine1} ${section.titleLine2}`.trim()
 
     useEffect(() => {
         const cards = [...ref.current.querySelectorAll('[data-card]')]
 
-        // Pills open one after another as the row scrolls in.
+        // Portraits rise one after another as the row scrolls in.
         const enter = new IntersectionObserver(
             (entries) => {
                 entries
                     .filter((e) => e.isIntersecting)
                     .forEach(({ target }, i) => {
-                        target.style.setProperty('--delay', `${i * 90}ms`)
+                        target.style.setProperty('--delay', `${i * 80}ms`)
                         target.dataset.in = ''
                         enter.unobserve(target)
                     })
             },
-            { rootMargin: '0px 0px -12% 0px', threshold: 0.12 }
+            { rootMargin: '0px 0px -8% 0px', threshold: 0.12 }
         )
         cards.forEach((card) => enter.observe(card))
 
@@ -51,33 +53,9 @@ export default function TeamSection({ section, index }) {
             cards.forEach((card) => centre.observe(card))
         }
 
-        // Neighbouring pills drift against each other with the scroll.
-        gsap.registerPlugin(ScrollTrigger)
-        const media = gsap.matchMedia()
-        media.add('(prefers-reduced-motion: no-preference)', () => {
-            cards.forEach((card, i) => {
-                const by = i % 2 ? -26 : 26
-                gsap.fromTo(
-                    card.firstElementChild,
-                    { y: by },
-                    {
-                        y: -by,
-                        ease: 'none',
-                        scrollTrigger: {
-                            trigger: card,
-                            start: 'top bottom',
-                            end: 'bottom top',
-                            scrub: 0.6,
-                        },
-                    }
-                )
-            })
-        })
-
         return () => {
             enter.disconnect()
             centre?.disconnect()
-            media.revert()
         }
     }, [members])
 
@@ -85,17 +63,23 @@ export default function TeamSection({ section, index }) {
         <section
             ref={ref}
             className={styles.section}
+            data-tone={TONES[index % TONES.length]}
             aria-labelledby={`team-${section.key}`}
         >
             <h2 id={`team-${section.key}`} className={styles.heading}>
-                {section.titleLine1} {section.titleLine2}
+                {title}
             </h2>
             <ul className={styles.row} data-count={Math.min(members.length, 6)}>
-                {members.map((member, i) => (
+                {members.map((member) => (
                     <TeamCard
                         key={`${member.name}-${member.image}`}
                         member={member}
-                        tone={TONES[(index * 3 + i) % TONES.length]}
+                        // The heading already says it when the role is just the committee's name
+                        role={
+                            plain(member.role) === plain(title)
+                                ? ''
+                                : member.role
+                        }
                         eager={index === 0}
                     />
                 ))}

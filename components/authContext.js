@@ -10,6 +10,7 @@ import {
     promptGoogleOneTap,
     setDefaultGoogleHandler,
 } from '../lib/googleAuth'
+import { isGmail, PERSONAL_EMAIL_MESSAGE } from '../lib/personalEmail'
 
 const host = process.env.NEXT_PUBLIC_HOST || '/api/backend'
 
@@ -284,6 +285,15 @@ const AuthProvider = ({ children }) => {
 
     const signInWithGoogleCredential = useCallback(async (credential, options = {}) => {
         try {
+            // Creating an account needs a Gmail address, also through Google
+            if (router.pathname === '/userRegister' && !isGmail(decodeJwt(credential)?.email)) {
+                toast.error(`${PERSONAL_EMAIL_MESSAGE} Already registered? Use the sign in page.`, {
+                    position: 'top-right',
+                    autoClose: 6000,
+                    theme: 'light',
+                })
+                return { ok: false, status: 0, data: {}, message: PERSONAL_EMAIL_MESSAGE }
+            }
             const result = await authenticateWithGoogleIdToken(credential)
             if (!result.ok) {
                 toast.error(result.message, {

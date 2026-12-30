@@ -4,8 +4,7 @@ import { useReducedMotion } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/dist/ScrollTrigger'
 import { MapPin, ShieldCheck, Ticket, Users } from 'lucide-react'
-import { formatINR, STAY_DISCLAIMER } from '../../../lib/fest'
-import { bedsLeft, useFestCatalog } from '../../../lib/useFestCatalog'
+import { bedsLeft, useCatalogAutoRefresh, useFestCatalog } from '../../../lib/useFestCatalog'
 import CampusSkyline from './CampusSkyline'
 import { MarbleButton } from '../shared/HomePrimitives'
 import styles from './StayOnCampus.module.css'
@@ -91,8 +90,10 @@ function Building({ item, action }) {
 export default function StayOnCampus() {
     const sectionRef = useRef(null)
     const reduceMotion = useReducedMotion()
-    const { stayOpen, passesLive, stayVariants, stayStartingPrice } = useFestCatalog()
+    const { stayOpen, stayVariants } = useFestCatalog()
     const allSoldOut = stayOpen && stayVariants.every(soldOut)
+    // Turns to "Bookings open" by itself when the backend opens it
+    useCatalogAutoRefresh(!stayOpen)
 
     useEffect(() => {
         if (reduceMotion) return undefined
@@ -161,24 +162,9 @@ export default function StayOnCampus() {
                     <Building
                         item={BASIC_STAY}
                         action={
-                            allSoldOut ? (
-                                <span className={styles.statusBtn}>ALL STAYS SOLD OUT</span>
-                            ) : (
-                                <div className={styles.bookingAction}>
-                                    {stayOpen && stayStartingPrice ? (
-                                        <p className={styles.tierPrice}>
-                                            Starting at {formatINR(stayStartingPrice)}
-                                        </p>
-                                    ) : null}
-                                    <MarbleButton
-                                        size="sm"
-                                        href={stayOpen ? (passesLive ? '/anweshapass#stay' : '/events') : '/accommodation'}
-                                    >
-                                        BOOKING OPEN
-                                    </MarbleButton>
-                                    {stayOpen && <p className={styles.disclaimer}>{STAY_DISCLAIMER}</p>}
-                                </div>
-                            )
+                            <MarbleButton size="sm" disabled>
+                                {allSoldOut ? 'SOLD OUT' : stayOpen ? 'BOOKINGS OPEN' : 'OPENS SOON'}
+                            </MarbleButton>
                         }
                     />
                 </div>

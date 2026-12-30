@@ -7,6 +7,9 @@ import {
     getSponsorImageCandidates,
     normalizeSponsorLink,
 } from '../lib/sponsorsData'
+import { SUPPORT_EMAIL } from '../lib/externalPayment'
+
+const SPONSOR_MAIL = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Sponsoring Anwesha 2027')}`
 
 function groupSponsorsByPartner(sponsors) {
     const groups = []
@@ -166,6 +169,13 @@ export default function Oursponsors() {
                         </div>
                     )}
                 </div>
+
+                <section id="sponsor-us" className={styles.sponsorUs} aria-labelledby="sponsor-us-title">
+                    <h2 id="sponsor-us-title">Want to sponsor our fest?</h2>
+                    <p>
+                        Write to us at <a href={SPONSOR_MAIL}>{SUPPORT_EMAIL}</a>
+                    </p>
+                </section>
 
                 {current.titleSponsors.length > 0 && (
                     <>

@@ -1,4 +1,5 @@
 .eventPage {
+    --photo: url('/events/latest/detail-bg-2k.webp');
     --gold: #f5b96f;
     --ink: #f8f0df;
     --muted: #c8bfa9;
@@ -12,11 +13,18 @@
     background-color: #000000;
     background-image:
         radial-gradient(ellipse 80% 70% at 50% 45%, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0.58) 100%),
-        url('/events/latest/detail-bg.jpg');
+        var(--photo);
     background-position: center center;
     background-repeat: no-repeat;
     background-size: cover;
     background-attachment: fixed;
+}
+
+/* 4K photo for large and high-density screens */
+@media (min-width: 1921px), (min-width: 1200px) and (min-resolution: 1.5dppx) {
+    .eventPage {
+        --photo: url('/events/latest/detail-bg-4k.webp');
+    }
 }
 
 .eventShell {

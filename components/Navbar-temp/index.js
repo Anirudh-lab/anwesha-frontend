@@ -6,13 +6,10 @@ import { AuthContext } from '../authContext'
 import { useRouter } from 'next/router'
 import { ButtonLoader } from '../Loader'
 import { ChevronRight, LogOut, Menu, X } from 'lucide-react'
-import { useRive, useStateMachineInput } from '@rive-app/react-canvas'
 import { useFestCatalog } from '../../lib/useFestCatalog'
 import { LiveBadge } from '../Fest/festive'
 
 const host = process.env.NEXT_PUBLIC_HOST || '/api/backend'
-const STATE_MACHINE_NAME = 'Basic State Machine'
-const INPUT_NAME = 'Switch'
 
 // Exact Figma Frame 239569 top-bar links split symmetrically around the centered logo.
 const LEFT_LINKS = [
@@ -76,26 +73,7 @@ function Navigation() {
         }
     }, [router.events, router.asPath])
 
-    const { rive, RiveComponent } = useRive({
-        src: '/navbar/hamburger-time.riv',
-        autoplay: true,
-        stateMachines: STATE_MACHINE_NAME,
-    })
-    const onClickInput = useStateMachineInput(
-        rive,
-        STATE_MACHINE_NAME,
-        INPUT_NAME
-    )
-
     const refNav = useRef(null)
-    const riveOpen = useRef(false)
-
-    useEffect(() => {
-        if (onClickInput && riveOpen.current !== drawerOpen) {
-            onClickInput.fire()
-            riveOpen.current = drawerOpen
-        }
-    }, [drawerOpen, onClickInput])
 
     useEffect(() => {
         setDrawerOpen(false)
@@ -183,9 +161,6 @@ function Navigation() {
                     aria-expanded={drawerOpen}
                     aria-controls="drawer"
                 >
-                    <span className={styles.hamburgerRive} aria-hidden="true">
-                        <RiveComponent className={styles.hamburgerIcon} />
-                    </span>
                     <span className={styles.hamburgerFallback} aria-hidden="true">
                         {drawerOpen ? <X size={26} /> : <Menu size={26} />}
                     </span>

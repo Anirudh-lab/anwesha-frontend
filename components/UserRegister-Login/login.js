@@ -490,8 +490,11 @@ const UserLoginForm = () => {
                                     text="continue_with"
                                     disabled={linkingPassword}
                                     onCredential={handleVerifyGoogleAndAddPassword}
-                                    loadingColor="rgba(20, 16, 43, 0.65)"
-                                />
+                                    faceClassName={styles.googleBtn}
+                                >
+                                    <GoogleIcon />
+                                    <span aria-hidden="true">Verify with Google</span>
+                                </GoogleSignInButton>
                                 <p className={styles.googlePromptHint}>
                                     Clicking above verifies {email.trim() || 'your email'} via Google before setting the password.
                                 </p>
@@ -518,8 +521,11 @@ const UserLoginForm = () => {
                             <GoogleSignInButton
                                 text="continue_with"
                                 disabled={loaded || linkingPassword}
-                                loadingColor="rgba(20, 16, 43, 0.65)"
-                            />
+                                faceClassName={styles.googleBtn}
+                            >
+                                <GoogleIcon />
+                                <span aria-hidden="true">Continue with Google</span>
+                            </GoogleSignInButton>
                         ) : (
                             <button
                                 type="button"

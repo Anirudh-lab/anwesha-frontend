@@ -3,11 +3,11 @@ import useScrollMotion from './useScrollMotion'
 import styles from './FestPage.module.css'
 
 /** The whole page. Change `motionKey` when sections appear or go, so the scroll motion is set up again. */
-export function FestPage({ motionKey = '', children }) {
+export function FestPage({ motionKey = '', className = '', children }) {
     const rootRef = useRef(null)
     useScrollMotion(rootRef, motionKey)
     return (
-        <div className={styles.page} ref={rootRef}>
+        <div className={`${styles.page} ${className}`} ref={rootRef}>
             {children}
         </div>
     )

@@ -163,10 +163,6 @@
     -webkit-tap-highlight-color: transparent;
 }
 
-.hamburgerRive {
-    display: none;
-}
-
 .hamburgerFallback {
     display: inline-flex;
     align-items: center;

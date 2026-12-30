@@ -10,9 +10,21 @@
     min-height: 100svh;
     padding-top: var(--nav);
     /* The gradient shows until the photo loads. */
-    background: url('/assets/contact-rain.webp') center / cover no-repeat,
+    background: linear-gradient(100deg, #020812 0%, #06284f 48%, #020812 100%);
+    background-image: url('/assets/contact-rain-2k.webp'),
         linear-gradient(100deg, #020812 0%, #06284f 48%, #020812 100%);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
     color: #fff;
+}
+
+/* 4K photo for large and high-density screens */
+@media (min-width: 1921px), (min-width: 1200px) and (min-resolution: 1.5dppx) {
+    .page {
+        background-image: url('/assets/contact-rain-4k.webp'),
+            linear-gradient(100deg, #020812 0%, #06284f 48%, #020812 100%);
+    }
 }
 
 /* ---------- left: intro ---------- */

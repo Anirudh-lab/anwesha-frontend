@@ -13,12 +13,12 @@ export const THEME_CONFIG = {
     imageAlt: 'Golden interlocking Mobius sculpture',
     description: [
         [
-            'Meet',
-            { gold: 'Grimmy,' },
-            'a lone skeleton wandering the Abyss, where whispers of forgotten souls linger. In this realm of shadows and echoes, he unravels haunting secrets, braving eerie landscapes and unseen terrors. Join Grimmy as he dares to uncover the mysteries buried in the depths of the Abyss!',
+            'Step into',
+            { gold: 'Mundane à Merveille,' },
+            'a journey from the ordinary to the extraordinary, where everyday moments hide quiet wonders. In this world of colour and music, a grey street becomes a stage, a blank page becomes a story, and the familiar begins to glow. Join Anwesha as it uncovers the magic hidden in the everyday!',
         ],
         [
-            'Join Grimmy on this fun adventure and let your imagination soar beyond the ordinary!',
+            'Join us on this joyful adventure and let your imagination soar beyond the ordinary!',
         ],
     ],
 }

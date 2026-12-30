@@ -16,6 +16,7 @@ export function MarbleButton({
     className = '',
     ariaLabel,
     type = 'button',
+    disabled = false,
 }) {
     const textureSrc =
         size === 'sm'
@@ -42,7 +43,7 @@ export function MarbleButton({
         </>
     )
 
-    if (href) {
+    if (href && !disabled) {
         return (
             <Link
                 href={href}
@@ -61,7 +62,8 @@ export function MarbleButton({
         <button
             type={type}
             className={classes}
-            {...magnetic}
+            {...(disabled ? {} : magnetic)}
+            disabled={disabled}
             onClick={onClick}
             aria-label={ariaLabel}
         >

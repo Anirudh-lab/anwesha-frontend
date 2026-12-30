@@ -1,5 +1,5 @@
 /**
- * Zero-dependency WebGL2 instanced folded-paper-swan phoenix.
+ * Zero-dependency WebGL2 instanced phoenix made of small paper cranes.
  *
  * Structure matches the Anwesha '27 layered phoenix:
  *  - Sweeping arched feather ROWS across both wings (gold ridge -> orange -> pink -> purple -> teal tips)
@@ -75,7 +75,8 @@ function buildPhoenix(compact) {
             hx: x,
             hy: y,
             hz: z,
-            size,
+            // Birds fly outwards: those right of the middle face right
+            size: x > 0 ? -size : size,
             angle,
             r: clamp(c[0] * jit, 0, 1),
             g: clamp(c[1] * jit, 0, 1),
@@ -126,7 +127,7 @@ function buildPhoenix(compact) {
                     1.0
                 )
                 // Larger lush birds at shoulder & leading edge, tapering cleanly toward outer pointed tip
-                const size = (0.062 - rf * 0.012) * (1.0 - u * 0.24) * (0.92 + rnd() * 0.18)
+                const size = (0.066 - rf * 0.011) * (1.0 - u * 0.24) * (0.92 + rnd() * 0.18)
 
                 pushBird(x, y, rowZ + (rnd() - 0.5) * 0.04, size, angle, colT, 0, rnd() * Math.PI * 2, u)
             }
@@ -147,12 +148,12 @@ function buildPhoenix(compact) {
             const x = cf * halfW + (rnd() - 0.5) * 0.022
             const jy = (rnd() - 0.5) * 0.020
             const colT = clamp((1 - v) * 0.26 + Math.abs(cf) * 0.20 + (rnd() - 0.5) * 0.06, 0, 0.48)
-            const size = 0.056 + (v > 0.5 ? 0.010 : 0) + rnd() * 0.008
+            const size = 0.048 + (v > 0.5 ? 0.008 : 0) + rnd() * 0.007
             pushBird(x, y + jy, 0.10 + (rnd() - 0.5) * 0.06, size, cf * -0.22 + (rnd() - 0.5) * 0.28, colT, 1)
         }
     }
 
-    // 3. DISTINCT S-CURVED NECK, CLEAR HEAD FACE & CORAL-RED BEAK (facing right, matching ref image!)
+    // 3. S-CURVED NECK
     const neckSteps = compact ? 11 : 15
     for (let i = 0; i < neckSteps; i++) {
         const s = i / (neckSteps - 1)
@@ -163,51 +164,74 @@ function buildPhoenix(compact) {
         for (let j = 0; j < pairCount; j++) {
             const off = (j / (pairCount - 1 || 1) - 0.5) * (0.052 - s * 0.010)
             const colT = clamp(Math.abs(off) * 1.2 + (rnd() - 0.5) * 0.05, 0, 0.14)
-            pushBird(cx + off, cy, 0.12 + (rnd() - 0.5) * 0.04, 0.048, -0.18 + (rnd() - 0.5) * 0.24, colT, 1)
+            pushBird(cx + off, cy, 0.12 + (rnd() - 0.5) * 0.04, 0.04, -0.18 + (rnd() - 0.5) * 0.24, colT, 1)
         }
     }
 
-    // Clear golden-yellow head cluster so the phoenix face stands out unmistakably
-    const headGold = [1.0, 0.90, 0.36]
-    const headPts = [
-        [-0.02, 0.58], [0.02, 0.59], [-0.04, 0.62], [0.0, 0.63],
-        [0.04, 0.61], [0.02, 0.55], [-0.03, 0.55], [0.06, 0.58],
+    // 4. CREST: plumes sweeping back from the crown, drawn first so the head covers their roots
+    const crestRamp = [
+        [1.0, 0.62, 0.2],
+        [1.0, 0.2, 0.5],
+        [0.72, 0.2, 0.94],
+        [0.2, 0.56, 1.0],
+        [0.1, 0.88, 0.95],
     ]
-    headPts.forEach(([hx, hy], idx) => {
-        pushBird(hx, hy, 0.16, 0.044, -0.35 + idx * 0.08, 0.04, 1, idx * 0.6, 0, headGold)
+    const crestPlumes = [
+        { lift: 1.5, bend: 0.5, len: 0.15 },
+        { lift: 1.95, bend: 0.62, len: 0.2 },
+        { lift: 2.4, bend: 0.62, len: 0.19 },
+        { lift: 2.85, bend: 0.5, len: 0.14 },
+    ]
+    crestPlumes.forEach(({ lift, bend, len }, plume) => {
+        const count = compact ? 7 : 10
+        let x = -0.012
+        let y = 0.612
+        for (let i = 0; i < count; i++) {
+            const s = i / (count - 1)
+            const dir = lift + bend * s
+            x += (Math.cos(dir) * len) / count
+            y += (Math.sin(dir) * len) / count
+            const colour = crestRamp[Math.round(s * (crestRamp.length - 1))]
+            // Longer feathers at the tip give each plume a small fan
+            pushBird(x, y, 0.12, 0.018 + s * 0.012, dir - Math.PI, 0.8, 1, i * 0.4 + plume, 0, colour)
+        }
     })
 
-    // Pointed coral-red beak + subtle throat feather sweep facing right
-    const beakRed = [1.0, 0.34, 0.22]
-    const beakPink = [0.98, 0.20, 0.44]
-    for (let i = 0; i < 6; i++) {
-        const s = i / 5
-        pushBird(0.08 + s * 0.10, 0.58 - s * 0.045, 0.15, 0.038 - s * 0.008, -1.25, 0.36, 1, i, 0, s < 0.6 ? beakRed : beakPink)
-    }
-    // Delicate trailing cheek/neck plumes curving right
-    for (let i = 0; i < 5; i++) {
-        const s = i / 4
-        pushBird(0.07 + s * 0.12, 0.53 + Math.sin(s * 2.2) * 0.02 - s * 0.06, 0.10, 0.034 - s * 0.005, -0.8 + s * 0.4, 0.42, 1, i, 0, beakPink)
+    // Rounded golden head on top of the neck
+    const headCount = compact ? 26 : 44
+    for (let i = 0; i < headCount; i++) {
+        // Outer birds first, so the middle of the face lies on top
+        const rr = Math.sqrt(1 - i / headCount)
+        const a = i * 2.39996
+        const gold = [1.0, 0.86 - rr * 0.16, 0.34 - rr * 0.14]
+        pushBird(0.012 + Math.cos(a) * rr * 0.062, 0.59 + Math.sin(a) * rr * 0.05, 0.16, 0.024, (rnd() - 0.5) * 0.5, 0.04, 1, i * 0.6, 0, gold)
     }
 
-    // 4. DISTINCT ARCING CREST CROWN sweeping UP & LEFT from the head (teal -> royal blue -> violet -> magenta)
-    const crestColors = [
-        [0.10, 0.88, 0.94], // cyan/teal front crest tip
-        [0.12, 0.72, 0.98], // bright sky blue
-        [0.44, 0.26, 0.98], // vivid violet
-        [0.74, 0.14, 0.88], // electric purple
-        [0.98, 0.14, 0.58], // hot pink
-    ]
-    const crestArc = compact ? 10 : 16
-    for (let i = 0; i < crestArc; i++) {
-        const s = i / (crestArc - 1) // 0 = right crown base, 1 = curved left crest plume
-        const x = 0.01 - Math.pow(s, 0.92) * 0.16 + Math.sin(s * Math.PI) * -0.02
-        const y = 0.63 + Math.sin(s * Math.PI * 0.85) * 0.14 + s * 0.04
-        const cIdx = Math.min(crestColors.length - 1, Math.floor((1 - s) * crestColors.length))
-        pushBird(x, y, 0.14, 0.038 + Math.sin(s * Math.PI) * 0.008, 0.45 + s * 0.6, 0.85, 1, i * 0.4, 0, crestColors[cIdx])
-        if (!compact && i % 2 === 0) {
-            pushBird(x - 0.025, y - 0.028, 0.12, 0.032, 0.6 + s * 0.5, 0.8, 1, i, 0, crestColors[Math.min(crestColors.length - 1, cIdx + 1)])
+    // Beak facing right: a short lower half, then a longer upper half that hooks over it
+    const beakLine = (points, count, from, to, dark, light) => {
+        const [p0, p1, p2] = points
+        for (let i = 0; i < count; i++) {
+            const s = i / (count - 1)
+            const k = 1 - s
+            const x = k * k * p0[0] + 2 * k * s * p1[0] + s * s * p2[0]
+            const y = k * k * p0[1] + 2 * k * s * p1[1] + s * s * p2[1]
+            const dx = k * (p1[0] - p0[0]) + s * (p2[0] - p1[0])
+            const dy = k * (p1[1] - p0[1]) + s * (p2[1] - p1[1])
+            const colour = dark.map((v, c) => v + (light[c] - v) * s)
+            pushBird(x, y, 0.17, from + (to - from) * s, Math.atan2(dy, dx), 0.36, 1, 0, 0, colour)
         }
+    }
+    const beakCount = compact ? 9 : 14
+    beakLine([[0.058, 0.568], [0.09, 0.564], [0.122, 0.556]], beakCount, 0.024, 0.01, [0.86, 0.2, 0.12], [0.92, 0.28, 0.14])
+    beakLine([[0.056, 0.59], [0.138, 0.598], [0.15, 0.54]], beakCount + 4, 0.036, 0.009, [1.0, 0.46, 0.14], [1.0, 0.26, 0.16])
+
+    // Eye: a dark dot in a pale ring
+    for (let i = 0; i < 7; i++) {
+        const a = (i / 7) * Math.PI * 2
+        pushBird(0.03 + Math.cos(a) * 0.011, 0.604 + Math.sin(a) * 0.011, 0.18, 0.009, a, 0, 1, 0, 0, [1.0, 0.97, 0.88])
+    }
+    for (let i = 0; i < 8; i++) {
+        pushBird(0.03, 0.604, 0.19, 0.0085, (i / 8) * Math.PI * 2, 0, 1, 0, 0, [0.09, 0.05, 0.15])
     }
 
     // 5. SEVEN FLOWING TAIL PLUMES WITH DENSE CYAN STARBURST "EYE" RINGS
@@ -240,7 +264,7 @@ function buildPhoenix(compact) {
                     y + (rnd() - 0.5) * 0.018,
                     (rnd() - 0.5) * 0.06,
                     size * (0.9 + rnd() * 0.2),
-                    Math.PI + pl.spread * 0.8 + (rnd() - 0.5) * 0.3,
+                    pl.spread * 0.8 + (rnd() - 0.5) * 0.3,
                     colT,
                     2,
                     rnd() * 6.28,
@@ -262,7 +286,7 @@ function buildPhoenix(compact) {
                 ey + Math.sin(a) * ringR * 1.05,
                 0.04,
                 0.034,
-                a + Math.PI * 0.5,
+                a - (ex + Math.cos(a) * ringR > 0 ? Math.PI - WING_ANGLE : WING_ANGLE),
                 0.98,
                 2,
                 a,
@@ -283,61 +307,59 @@ function buildPhoenix(compact) {
         const x = Math.cos(a) * radX
         const y = Math.sin(a) * radY + 0.02
         const colT = rnd()
-        pushBird(x, y, (rnd() - 0.5) * 0.25, 0.034 + rnd() * 0.016, a + Math.PI * 0.5 + (rnd() - 0.5) * 0.8, colT, 3, rnd() * 6.28, radX)
+        pushBird(x, y, (rnd() - 0.5) * 0.25, 0.034 + rnd() * 0.016, (rnd() - 0.5) * 0.9, colT, 3, rnd() * 6.28, radX)
     }
 
     return birds
 }
 
-// Exact origami crane / dart shape from the close-up reference (8 triangles = 24 vertices):
-//  - Tall, sharp narrow upward spire (nose) split down a crisp raised center crease
-//  - Thin, swept horizontal side wingtips tapering from a compact diamond mid-body
-//  - Short, pointed bottom diamond tail with strong sunlit-left vs shaded-right contrast
+// The paper crane from public/home27/hero/layer-bird.webp, traced fold by fold in the
+// picture's own pixels (622 x 360, facing left). Later triangles are drawn over earlier ones.
+const TINT = 0 // the bird's own colour
+const PAPER = 1 // white inside of the paper
+const LIGHT = 2 // the paler side wing
+const FLOATS_PER_VERT = 5
+const WING_ANGLE = Math.atan2(198, 178) // where the raised wing points
+// [tone, shade, a, b, c], a point is [x, y, wing]: wing 1 beats with the raised wing, -1 with the side one
+const CRANE = [
+    // Raised wing, with its white edge
+    [TINT, 0.98, [478, 2, 1], [340, 200], [410, 244]],
+    [TINT, 1.22, [478, 2, 1], [318, 196], [345, 208]],
+    [PAPER, 1.0, [400, 95, 0.55], [316, 196], [346, 206]],
+    // Body behind the side wing
+    [TINT, 0.84, [332, 204], [252, 281], [410, 242]],
+    [TINT, 0.7, [252, 281], [410, 242], [368, 320]],
+    [TINT, 0.92, [410, 242], [433, 343], [360, 316]],
+    // Chest and belly
+    [TINT, 1.0, [202, 357], [250, 281], [372, 320]],
+    [TINT, 0.46, [204, 352], [226, 268], [288, 282]],
+    [PAPER, 0.96, [202, 357], [262, 198], [334, 205]],
+    [TINT, 0.95, [262, 200], [282, 179], [298, 200]],
+    // Neck, folded along its middle
+    [TINT, 1.24, [48, 121], [264, 197], [230, 274]],
+    [TINT, 1.04, [48, 121], [230, 274], [78, 174]],
+    [TINT, 0.78, [78, 174], [230, 274], [202, 357]],
+    // Head
+    [TINT, 0.62, [4, 191], [48, 121], [78, 174]],
+    // Side wing, nearest to us
+    [LIGHT, 1.18, [620, 187, -1], [252, 281], [410, 238]],
+    [LIGHT, 0.8, [620, 187, -1], [252, 281], [370, 319]],
+]
+
 function buildBirdGeometry() {
     const verts = []
-    const pushTri = (a, b, c, shade, wingA, wingB, wingC) => {
-        verts.push(
-            a[0], a[1], a[2], shade, wingA,
-            b[0], b[1], b[2], shade, wingB,
-            c[0], c[1], c[2], shade, wingC
-        )
-    }
-
-    const nose = [0, 1.32, 0.06]         // tall sharp upward spire
-    const peak = [0, 0.06, 0.26]         // raised dorsal center crease
-    const tail = [0, -0.60, 0.04]        // shorter compact pointed tail
-
-    const bodyL = [-0.42, -0.02, 0.02]   // fuller body diamond left edge
-    const bodyBL = [-0.28, -0.26, 0.0]   // trailing root left
-    const bodyR = [0.42, -0.02, 0.02]    // fuller body diamond right edge
-    const bodyBR = [0.28, -0.26, 0.0]    // trailing root right
-
-    const tipL = [-1.18, -0.10, 0.06]    // crisp left horizontal wingtip
-    const tipR = [1.18, -0.10, 0.06]     // crisp right horizontal wingtip
-
-    // Tall sharp front spire (lit left face, shaded right face)
-    pushTri(nose, bodyL, peak, 1.28, 0, -0.15, 0)
-    pushTri(nose, peak, bodyR, 0.78, 0, 0, 0.15)
-
-    // Compact lower diamond tail (lit left face, shaded right face)
-    pushTri(peak, bodyL, tail, 1.02, 0, -0.15, 0)
-    pushTri(peak, tail, bodyR, 0.58, 0, 0, 0.15)
-
-    // Thin pointed left wing blade (folds cleanly on flap)
-    pushTri(peak, tipL, bodyL, 1.18, 0, -1.0, -0.15)
-    pushTri(bodyL, tipL, bodyBL, 0.80, -0.15, -1.0, -0.15)
-
-    // Thin pointed right wing blade (slightly darker side for crisp 3D depth)
-    pushTri(peak, bodyR, tipR, 0.96, 0, 0.15, 1.0)
-    pushTri(bodyR, bodyBR, tipR, 0.62, 0.15, 0.15, 1.0)
-
+    CRANE.forEach(([tone, shade, ...points]) => {
+        points.forEach(([x, y, wing = 0]) => {
+            verts.push((x - 300) / 240, (200 - y) / 240, tone, shade, wing)
+        })
+    })
     return new Float32Array(verts)
 }
 
 const VS = `#version 300 es
 precision highp float;
 
-in vec3 aVert;
+in vec3 aVert; // x, y, tone
 in float aShade;
 in float aWing;
 
@@ -358,25 +380,20 @@ out vec3 vColor;
 out float vAlpha;
 
 void main() {
-    float flap = sin(uTime * 4.4 + aAnim.x) * (0.45 + 0.55 * abs(aWing));
-    vec3 p = aVert;
+    float flap = sin(uTime * 4.4 + aAnim.x);
+    vec2 p = aVert.xy;
 
-    // Fold wings around the body spine
-    float ang = flap * aWing * 0.85;
-    float cs = cos(ang);
-    float sn = sin(ang);
-    float rx = p.x * cs - p.z * sn;
-    float rz = p.x * sn + p.z * cs;
-    p.x = rx;
-    p.z = rz;
+    // Wing tips beat around their roots, the body answers with a small lift
+    p.y += flap * (aWing * 0.26 - 0.03);
+    p.x += flap * max(aWing, 0.0) * 0.12;
 
-    // Subtle lift during flap
-    p.y += flap * 0.04;
+    // A negative size is a bird facing right
+    p.x *= sign(aMeta.x);
 
     // Rotate bird in 2D plane
     float rc = cos(aMeta.y);
     float rs = sin(aMeta.y);
-    vec2 rp = vec2(p.x * rc - p.y * rs, p.x * rs + p.y * rc) * aMeta.x;
+    vec2 rp = vec2(p.x * rc - p.y * rs, p.x * rs + p.y * rc) * abs(aMeta.x);
 
     vec2 px = uCenter + vec2(aPos.x + rp.x, -(aPos.y + rp.y)) * uScale;
     vec2 ndc = (px / uRes) * 2.0 - 1.0;
@@ -387,7 +404,10 @@ void main() {
     float ring = exp(-pow((d - uPulseR) / 0.11, 2.0)) * uPulseAmp;
 
     float bright = (0.96 + 0.24 * uProgress) * aShade + aAnim.y * 0.26;
-    vec3 c = aColor * bright;
+    vec3 paper = aColor;
+    if (aVert.z > 1.5) paper = mix(aColor, mix(vec3(1.0, 0.86, 0.46), vec3(0.8, 0.88, 1.0), aColor.b), 0.16);
+    else if (aVert.z > 0.5) paper = mix(aColor, vec3(1.0, 0.95, 0.88), 0.5);
+    vec3 c = paper * bright;
     c = mix(c, pow(max(c, vec3(0.0)), vec3(0.88)), 0.45);
     c += vec3(1.0, 0.86, 0.48) * ring * 0.95;
 
@@ -470,7 +490,7 @@ export function createPhoenixScene(canvas, glowEl, { centerInCanvas = false } = 
     const isCompactInit = (canvas.clientWidth || window.innerWidth) < 600
     let birds = buildPhoenix(isCompactInit)
     const birdGeom = buildBirdGeometry()
-    const vertsPerBird = birdGeom.length / 5
+    const vertsPerBird = birdGeom.length / FLOATS_PER_VERT
     const FLOATS_PER_INST = 10
     let instData = new Float32Array(birds.length * FLOATS_PER_INST)
 
@@ -541,7 +561,7 @@ export function createPhoenixScene(canvas, glowEl, { centerInCanvas = false } = 
             const leftZoneW = Math.max(240, cw - rightSheetW - side * 2)
             centerX = (side + leftZoneW * 0.46) * dpr
             centerY = Math.max(ch * 0.63, 390) * dpr
-            scale = Math.min(leftZoneW * 0.46, ch * 0.34, 340) * dpr
+            scale = Math.min(leftZoneW * 0.46, ch * 0.315, 340) * dpr
         } else {
             centerX = cw * 0.5 * dpr
             centerY = (cw < 600 ? ch * 0.62 : ch * 0.59) * dpr
