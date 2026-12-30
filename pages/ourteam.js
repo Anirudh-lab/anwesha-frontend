@@ -7,7 +7,7 @@ import TeamSection from '../components/Team/TeamSection'
 import styles from '../components/Team/Team.module.css'
 import { fetchTeamSectionsFromSheet } from '../lib/teamSheet'
 
-const TEAM_CACHE_KEY = 'anwesha_team_sections_v1'
+const TEAM_CACHE_KEY = 'anwesha_team_sections_v3'
 let memoryCachedSections = null
 
 function readCachedTeamSections() {
@@ -144,7 +144,7 @@ export default function Ourteam({ initialSections = [] }) {
             </Head>
 
             <ScrollThread />
-            <TeamHero />
+            <TeamHero sections={sections} />
 
             <div className={styles.sections}>
                 {loading && sections.length === 0 && (
@@ -170,6 +170,16 @@ export default function Ourteam({ initialSections = [] }) {
                         index={index}
                     />
                 ))}
+                {sections.length > 0 && (
+                    <section className={styles.everyone}>
+                        <h2>And many more</h2>
+                        <p>
+                            Not everyone could be in this picture. If you
+                            contributed anything to Anwesha, big or small, you
+                            are part of this team.
+                        </p>
+                    </section>
+                )}
             </div>
         </div>
     )
