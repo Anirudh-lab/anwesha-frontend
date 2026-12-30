@@ -25,10 +25,13 @@ function Flight({ progress }) {
         const box = boxRef.current
         const hero = box.closest('[data-hero]')
         const measure = () => {
+            // Leaving the page removes the line a moment before this stops watching
+            const path = flownRef.current
+            if (!path) return
             size.current = [
                 box.clientWidth,
                 box.clientHeight,
-                flownRef.current.getTotalLength(),
+                path.getTotalLength(),
             ]
         }
         const onMove = (event) => {
