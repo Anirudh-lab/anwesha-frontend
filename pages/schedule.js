@@ -1,7 +1,6 @@
 import Head from 'next/head'
 import Link from 'next/link'
 import { Fragment, useEffect, useMemo, useState } from 'react'
-import PalingenesisFooter from '../components/AboutUs/PalingenesisFooter'
 import Loader from '../components/Loader'
 import SponsorsStrip from '../components/Events/SponsorsStrip'
 import {
@@ -346,7 +345,6 @@ export default function Schedule() {
                 )}
 
             <SponsorsStrip />
-            <PalingenesisFooter />
         </div>
     )
 }

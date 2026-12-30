@@ -37,10 +37,6 @@ const Footer = () => {
     const pathname = usePathname()
     const isCA_page = pathname === '/campusambassador' || pathname === '/social-icon'
 
-  if (pathname === "/schedule") {
-    return null;
-  }
-
   return (
     <footer className={clsx(styles.footer, isCA_page && "w-[100vw]")}>
             {/* Geometric triangle pattern from Figma Frame 239505, behind everything else */}

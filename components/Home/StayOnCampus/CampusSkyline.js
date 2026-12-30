@@ -1,18 +1,26 @@
 import React from 'react'
 import styles from './StayOnCampus.module.css'
 
-// The space above the Pro room (x 1100-1380) stays dark because its text sits there.
-// [x, width, height, floors, windows per floor] in a 1600 x 320 view; ground is y = 320.
+// Full-width campus skyline behind Basic Stay; [x, width, height, floors, windows per floor] in 1600 x 320, ground at y = 320.
 const FAR = [
     [40, 150, 120, 4, 6],
     [214, 90, 176, 6, 3],
     [330, 190, 104, 3, 8],
+    [548, 120, 146, 5, 4],
+    [690, 155, 110, 3, 6],
+    [870, 135, 158, 5, 5],
+    [1030, 165, 118, 4, 6],
+    [1220, 148, 142, 5, 5],
     [1392, 86, 178, 6, 3],
     [1492, 190, 116, 3, 8],
 ]
 const NEAR = [
     [-20, 200, 92, 3, 7],
     [250, 130, 118, 4, 5],
+    [420, 165, 96, 3, 6],
+    [950, 145, 106, 4, 5],
+    [1135, 170, 92, 3, 6],
+    [1310, 112, 128, 4, 4],
     [1436, 210, 88, 3, 8],
 ]
 

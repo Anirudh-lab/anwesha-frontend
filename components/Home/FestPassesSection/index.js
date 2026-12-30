@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { AuthContext } from '../../authContext'
+import { useCatalogAutoRefresh, useFestCatalog } from '../../../lib/useFestCatalog'
 import styles from './PassesDrop.module.css'
 
 const pad = (n) => String(n).padStart(2, '0')
@@ -61,6 +62,7 @@ function Bird() {
  */
 export default function PassesDrop({ dropAt, live, href = '/anweshapass', registerHref = '/userRegister' }) {
     const isAuth = Boolean(useContext(AuthContext)?.isAuth)
+    const { passesLive } = useFestCatalog()
     const target = dropAt ? new Date(dropAt).getTime() : NaN
     const hasDate = Number.isFinite(target)
     // Null until mounted, so the server and browser render the same thing first.
@@ -100,7 +102,8 @@ export default function PassesDrop({ dropAt, live, href = '/anweshapass', regist
         return () => clearInterval(id)
     }, [live, hasDate, target])
 
-    const isLive = typeof live === 'boolean' ? live : hasDate && now !== null && now >= target
+    const isLive = typeof live === 'boolean' ? live : Boolean(passesLive) || (hasDate && now !== null && now >= target)
+    useCatalogAutoRefresh(typeof live !== 'boolean' && !isLive)
     const left = hasDate && now !== null && !isLive ? split(target - now) : null
 
     return (

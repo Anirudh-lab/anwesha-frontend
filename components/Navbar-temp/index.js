@@ -26,7 +26,7 @@ const RIGHT_LINKS = [
     { label: 'Teams', href: '/ourteam', match: ['/ourteam'] },
     { label: 'Sponsors', href: '/oursponsors', match: ['/oursponsors'] },
     { label: 'About us', href: '/aboutus', match: ['/aboutus'] },
-    { label: 'Contact US', href: '/contact', match: ['/contact'] },
+    { label: 'Contact us', href: '/contact', match: ['/contact'] },
 ]
 
 const DRAWER_LINKS = [
@@ -40,7 +40,7 @@ const DRAWER_LINKS = [
     { label: 'Teams', href: '/ourteam', match: ['/ourteam'] },
     { label: 'Sponsors', href: '/oursponsors', match: ['/oursponsors'] },
     { label: 'About us', href: '/aboutus', match: ['/aboutus'] },
-    { label: 'Contact US', href: '/contact', match: ['/contact'] },
+    { label: 'contact us', href: '/contact', match: ['/contact'] },
 ]
 
 const cn = (...classes) => classes.filter(Boolean).join(' ')
