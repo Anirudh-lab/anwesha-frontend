@@ -10,9 +10,12 @@ import Loader, { ButtonLoader } from '../../components/Loader'
 import styles from '../../styles/event-details.module.css'
 import SubEventCard from '../../components/Fest/SubEventCard'
 import useAadharRetry from '../../components/Fest/useAadharRetry'
-import { resolveLocalPoster } from '../../components/Events/eventsData'
-import PalingenesisHeader from '../../components/AboutUs/PalingenesisHeader'
-import PalingenesisFooter from '../../components/AboutUs/PalingenesisFooter'
+import {
+    DEFAULT_POSTER,
+    isAbsolutePosterUrl,
+    isLocalAssetPath,
+    makePosterUrl as resolvePosterUrl,
+} from '../../components/Events/eventsData'
 
 const IST = { timeZone: 'Asia/Kolkata' }
 
@@ -68,30 +71,9 @@ const EventDetailsPage = () => {
     const host = process.env.NEXT_PUBLIC_HOST || '/api/backend'
     const mediaBase = process.env.NEXT_PUBLIC_MEDIA_BASE || host
 
-    const makePosterUrl = (url) => {
-        if (!url) return '/events/poster.png'
-        if (url.startsWith('http://') || url.startsWith('https://')) return url
-        if (
-            url === '/events/poster.png' ||
-            url === '/events/poster1.png' ||
-            url === 'events/poster.png' ||
-            url === 'events/poster1.png' ||
-            url.startsWith('/images/') ||
-            url.startsWith('/pics/') ||
-            url.startsWith('/home/') ||
-            url.startsWith('/assets/') ||
-            url.startsWith('/multicity/')
-        ) {
-            return url.startsWith('/') ? url : `/${url}`
-        }
-        const base = (mediaBase || '').replace(/\/$/, '')
-        const path = url.startsWith('/') ? url : `/${url}`
-        return `${base}${path}`
-    }
-
     useEffect(() => {
         if (!eventId) return
-        
+
         const fetchEvent = async () => {
             setLoading(true)
             setEvent(null)
@@ -100,29 +82,48 @@ const EventDetailsPage = () => {
                 const matchesEvent = (e) => {
                     if (!e) return false
                     if (e.id === eventId || e._id === eventId) return true
-                    const name = (e.name || e['Event Name'] || e['Event'] || '').toLowerCase().replace(/[\s_-]+/g, '')
+                    const name = (e.name || e.title || '').toLowerCase().replace(/[\s_-]+/g, '')
                     return Boolean(name && name === targetIdLower)
                 }
 
                 let foundEvent = null
 
+                // 1. Fetch single event directly from the live backend API
                 try {
-                    // First try to fetch all events and find the specific one
-                    const res = await fetch(`${host}/events`, {
+                    const singleRes = await fetch(`${host}/events/${encodeURIComponent(eventId)}`, {
                         method: 'GET',
                         headers: { 'Content-Type': 'application/json' },
                     })
-                    if (res.ok) {
-                        const data = await res.json()
-                        const eventsArray = Array.isArray(data) ? data : (data.events || [])
-                        foundEvent = eventsArray.find(matchesEvent)
+                    if (singleRes.ok) {
+                        const singleData = await singleRes.json()
+                        const candidate = singleData.event || singleData.data || singleData
+                        if (candidate && (candidate.id || candidate._id || candidate.name)) {
+                            foundEvent = candidate
+                        }
                     }
                 } catch {
-                    // continue to fallback endpoints
+                    // continue to collection endpoints
                 }
-                
+
+                // 2. Fallback to live /events list (supports slug/name URLs)
                 if (!foundEvent) {
-                    // Try special events
+                    try {
+                        const res = await fetch(`${host}/events`, {
+                            method: 'GET',
+                            headers: { 'Content-Type': 'application/json' },
+                        })
+                        if (res.ok) {
+                            const data = await res.json()
+                            const eventsArray = Array.isArray(data) ? data : (data.events || data.data || [])
+                            foundEvent = eventsArray.find(matchesEvent)
+                        }
+                    } catch {
+                        // continue to special events endpoint
+                    }
+                }
+
+                // 3. Fallback to live /events/special list
+                if (!foundEvent) {
                     try {
                         const specialRes = await fetch(`${host}/events/special`, {
                             method: 'GET',
@@ -130,42 +131,13 @@ const EventDetailsPage = () => {
                         })
                         if (specialRes.ok) {
                             const specialData = await specialRes.json()
-                            const specialList = Array.isArray(specialData) ? specialData : (specialData.events || specialData.special_events || specialData.specialEvents || specialData.data || [])
+                            const specialList = Array.isArray(specialData)
+                                ? specialData
+                                : (specialData.events || specialData.special_events || specialData.specialEvents || specialData.data || [])
                             foundEvent = specialList.find(matchesEvent)
                         }
                     } catch {
-                        // continue to fallback endpoints
-                    }
-                }
-
-                if (!foundEvent) {
-                    // Try single event endpoint directly
-                    try {
-                        const singleRes = await fetch(`${host}/events/${eventId}`, {
-                            method: 'GET',
-                            headers: { 'Content-Type': 'application/json' },
-                        })
-                        if (singleRes.ok) {
-                            const singleData = await singleRes.json()
-                            foundEvent = singleData.event || singleData.data || singleData
-                        }
-                    } catch {
-                        // continue to local fallback
-                    }
-                }
-
-                if (!foundEvent) {
-                    // Fallback to local events_data.json
-                    try {
-                        const localRes = await fetch('/events/events_data.json')
-                        if (localRes.ok) {
-                            const localData = await localRes.json()
-                            if (Array.isArray(localData)) {
-                                foundEvent = localData.find(matchesEvent)
-                            }
-                        }
-                    } catch {
-                        // ignore fallback error
+                        // no event found from live API
                     }
                 }
 
@@ -186,27 +158,16 @@ const EventDetailsPage = () => {
 
                 if (foundEvent) {
                     let resolvedPoster = ''
-                    const candidatePoster = foundEvent.poster_url || foundEvent.poster || foundEvent.poster_file
-                    if (candidatePoster && (candidatePoster.startsWith('http://') || candidatePoster.startsWith('https://'))) {
+                    const candidatePoster = foundEvent.poster_url || foundEvent.poster || foundEvent.poster_file || foundEvent.image
+                    if (isAbsolutePosterUrl(candidatePoster)) {
                         resolvedPoster = candidatePoster
-                    } else if (
-                        candidatePoster &&
-                        (candidatePoster === '/events/poster.png' ||
-                         candidatePoster === '/events/poster1.png' ||
-                         candidatePoster === 'events/poster.png' ||
-                         candidatePoster === 'events/poster1.png' ||
-                         candidatePoster.startsWith('/images/') ||
-                         candidatePoster.startsWith('/pics/') ||
-                         candidatePoster.startsWith('/home/') ||
-                         candidatePoster.startsWith('/assets/') ||
-                         candidatePoster.startsWith('/multicity/'))
-                    ) {
+                    } else if (isLocalAssetPath(candidatePoster)) {
                         resolvedPoster = candidatePoster.startsWith('/') ? candidatePoster : `/${candidatePoster}`
                     } else if (candidatePoster) {
-                        // S3 key (e.g. events/EVT-...) - fetch the signed URL
+                        // S3 key (e.g. events/EVT-...) - fetch the signed URL dynamically
                         try {
                             const targetId = foundEvent.id || foundEvent._id || eventId
-                            const posterRes = await fetch(`${host}/events/${targetId}/poster`)
+                            const posterRes = await fetch(`${host}/events/${encodeURIComponent(targetId)}/poster`)
                             if (posterRes.ok) {
                                 const posterData = await posterRes.json()
                                 if (posterData?.success && posterData?.url) {
@@ -219,16 +180,14 @@ const EventDetailsPage = () => {
                     }
 
                     if (!resolvedPoster) {
-                        resolvedPoster =
-                            resolveLocalPoster(foundEvent.name || foundEvent['Event Name'] || '') ||
-                            makePosterUrl(candidatePoster)
+                        resolvedPoster = resolvePosterUrl(candidatePoster, mediaBase) || DEFAULT_POSTER
                     }
 
                     setEvent({
                         ...foundEvent,
                         poster: resolvedPoster,
                         poster_url: resolvedPoster,
-                        name: foundEvent.name || foundEvent["Event Name"] || '',
+                        name: foundEvent.name || foundEvent.title || '',
                     })
                 }
             } catch (e) {
@@ -237,9 +196,9 @@ const EventDetailsPage = () => {
                 setLoading(false)
             }
         }
-        
+
         fetchEvent()
-    }, [eventId, host])
+    }, [eventId, host, mediaBase])
 
     const [registeringId, setRegisteringId] = useState('')
     const [registrationResult, setRegistrationResult] = useState(null)
@@ -310,11 +269,9 @@ const EventDetailsPage = () => {
                     <title>Loading Event - Anwesha 2027</title>
                     <link rel="icon" href="/logo_no_bg.svg" />
                 </Head>
-                <PalingenesisHeader />
                 <div className={styles.eventPage}>
                     <Loader label="Loading event…" fullPage />
                 </div>
-                <PalingenesisFooter />
             </>
         )
     }
@@ -326,7 +283,6 @@ const EventDetailsPage = () => {
                     <title>Event Not Found - Anwesha 2027</title>
                     <link rel="icon" href="/logo_no_bg.svg" />
                 </Head>
-                <PalingenesisHeader />
                 <div className={styles.eventPage}>
                     <div className={styles.state}>
                         <h1>Event not found</h1>
@@ -336,7 +292,6 @@ const EventDetailsPage = () => {
                         </button>
                     </div>
                 </div>
-                <PalingenesisFooter />
             </>
         )
     }
@@ -404,7 +359,6 @@ const EventDetailsPage = () => {
                     rel="stylesheet"
                 />
             </Head>
-            <PalingenesisHeader />
             <div className={styles.eventPage}>
                 <div className={styles.eventShell}>
                     <button className={styles.backLink} onClick={() => router.push('/events')}>
@@ -468,7 +422,7 @@ const EventDetailsPage = () => {
                                                 .catch(() => {
                                                     e.target.src = '/events/poster.png';
                                                 });
-                                        } else if (e.target.src !== '/events/poster.png') {
+                                        } else if (!e.target.src.endsWith('/events/poster.png')) {
                                             e.target.src = '/events/poster.png';
                                         }
                                     }}
@@ -598,7 +552,6 @@ const EventDetailsPage = () => {
                 </div>
                 <ToastContainer />
             </div>
-            <PalingenesisFooter />
             {stayModal}
             {aadharModal}
         </>

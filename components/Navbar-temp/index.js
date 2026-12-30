@@ -168,14 +168,6 @@ function Navigation() {
         )
     }
 
-    if (
-        router.pathname === '/aboutus' ||
-        router.pathname === '/events' ||
-        router.pathname === '/events/[eventId]'
-    ) {
-        return null
-    }
-
     return (
         <>
             <header

@@ -37,12 +37,7 @@ const Footer = () => {
     const pathname = usePathname()
     const isCA_page = pathname === '/campusambassador' || pathname === '/social-icon'
 
-  if (
-    pathname === "/aboutus" ||
-    pathname === "/events" ||
-    pathname === "/schedule" ||
-    pathname?.startsWith("/events/")
-  ) {
+  if (pathname === "/schedule") {
     return null;
   }
 
