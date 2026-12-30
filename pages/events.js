@@ -1,10 +1,8 @@
 import Head from 'next/head'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import PalingenesisHeader from '../components/AboutUs/PalingenesisHeader'
 import EventsHero from '../components/Events/EventsHero'
 import EventsGrid from '../components/Events/EventsGrid'
 import SponsorsStrip from '../components/Events/SponsorsStrip'
-import PalingenesisFooter from '../components/AboutUs/PalingenesisFooter'
 import {
     DEFAULT_POSTER,
     getSpotlightEvents,
@@ -169,8 +167,6 @@ const Events = () => {
                 />
             </Head>
 
-            <PalingenesisHeader />
-
             {/* Section 1: Pure Black Spotlight Hero — EXPLORE THE EVENTS, Search & 3 Featured Cards */}
             <EventsHero
                 searchQuery={searchQuery}
@@ -194,9 +190,6 @@ const Events = () => {
 
             {/* Sponsors Band */}
             <SponsorsStrip />
-
-            {/* Matching Palingenesis Reverie Footer (same as About Us) */}
-            <PalingenesisFooter />
         </div>
     )
 }

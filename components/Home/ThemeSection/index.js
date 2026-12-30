@@ -1,22 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/dist/ScrollTrigger'
+import { THEME_CONFIG } from './themeConfig'
 import styles from './ThemeSection.module.css'
 
 // Same condition as the stylesheet: here the section is a plain, still layout.
 const STILL = '(prefers-reduced-motion: reduce), (max-height: 540px)'
 const NARROW = '(max-width: 900px)'
 
-const STORY = [
-    [
-        'Meet',
-        { gold: 'Grimmy,' },
-        'a lone skeleton wandering the Abyss, where whispers of forgotten souls linger. In this realm of shadows and echoes, he unravels haunting secrets, braving eerie landscapes and unseen terrors. Join Grimmy as he dares to uncover the mysteries buried in the depths of the Abyss!',
-    ],
-    [
-        'Join Grimmy on this fun adventure and let your imagination soar beyond the ordinary!',
-    ],
-]
+const STORY = THEME_CONFIG.description
 
 const words = (part) => {
     const text = typeof part === 'string' ? part : part.gold
@@ -176,23 +168,25 @@ export default function ThemeSection() {
                 <div className={styles.dawn} aria-hidden="true" />
                 <div className={styles.header}>
                     <h2 id="theme-heading" className={styles.heading} data-theme-heading>
-                        THIS YEAR&apos;S THEME
+                        {THEME_CONFIG.heading}
                     </h2>
-                    <p className={styles.subtitle} data-theme-subtitle>
-                        MUNDANE &Agrave; MERVEILLE
-                    </p>
+                    {THEME_CONFIG.tagline && (
+                        <p className={styles.subtitle} data-theme-subtitle>
+                            {THEME_CONFIG.tagline}
+                        </p>
+                    )}
                 </div>
 
                 <p className={styles.title} aria-hidden="true">
-                    <span data-theme-title="a">MUNDANE</span>{' '}
-                    <span data-theme-title="b">&Agrave; MERVEILLE</span>
+                    <span data-theme-title="a">{THEME_CONFIG.displayTitle[0]}</span>{' '}
+                    <span data-theme-title="b">{THEME_CONFIG.displayTitle[1]}</span>
                 </p>
 
                 <div className={styles.halo} data-theme-halo aria-hidden="true" />
                 <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
                 <img
                     src="/home27/theme/mobius-gold.webp"
-                    alt="Golden interlocking Mobius sculpture"
+                    alt={THEME_CONFIG.imageAlt}
                     className={styles.stillRing}
                     loading="lazy"
                 />

@@ -1,8 +1,6 @@
 import Head from 'next/head'
-import PalingenesisHeader from '../components/AboutUs/PalingenesisHeader'
 import CoordinatorsSection from '../components/AboutUs/CoordinatorsSection'
 import InitiativesSection from '../components/AboutUs/InitiativesSection'
-import PalingenesisFooter from '../components/AboutUs/PalingenesisFooter'
 import SponsorsStrip from '../components/Events/SponsorsStrip'
 import styles from '../styles/aboutUs.module.css'
 
@@ -42,8 +40,6 @@ const Aboutus = () => {
                 />
             </Head>
 
-            <PalingenesisHeader />
-
             <div className={styles.contentArea}>
                 <div className={styles.contentInner}>
                     <CoordinatorsSection />
@@ -52,7 +48,6 @@ const Aboutus = () => {
             </div>
 
             <SponsorsStrip />
-            <PalingenesisFooter />
         </div>
     )
 }
