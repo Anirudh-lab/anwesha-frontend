@@ -1,0 +1,297 @@
+@import url('https://fonts.googleapis.com/css2?family=Anton&display=swap');
+
+.stage {
+    --ink: #06211f;
+    --mx: 0;
+    --spring: cubic-bezier(0.34, 1.5, 0.5, 1);
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    /* Everything in a column is measured by its width */
+    --w: min(22vw, max(28svh, 190px), 320px);
+    --type: min(19vw, max(22svh, 120px));
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: calc(100svh - 70px);
+    margin-top: 70px;
+    overflow: clip;
+    background: var(--ink);
+    color: #ffffff;
+    font-family: 'Poppins', sans-serif;
+}
+
+/* ---------- The flood ---------- */
+.floods span {
+    position: absolute;
+    inset: 0;
+    background: var(--colour);
+    clip-path: circle(0 at var(--from) 100%);
+    transition: clip-path 0.7s var(--ease);
+}
+
+.floods span[data-on] {
+    z-index: 1;
+    clip-path: circle(150% at var(--from) 100%);
+}
+
+/* ---------- The title ---------- */
+.title {
+    position: relative;
+    z-index: 2;
+    padding: 26px 16px 0;
+    text-align: center;
+    transition: color 0.3s;
+}
+
+.stage[data-flooded] .title {
+    color: var(--ink);
+}
+
+.title h1 {
+    margin: 0;
+    font-family: 'Anton', Impact, sans-serif;
+    font-size: var(--type);
+    font-weight: 400;
+    line-height: 1 !important;
+    text-transform: uppercase;
+}
+
+.words {
+    display: grid;
+    height: 1.16em;
+    overflow: hidden;
+    place-items: center;
+}
+
+.word {
+    grid-area: 1 / 1;
+    display: flex;
+    font-size: calc(1em * var(--fit));
+}
+
+.word span {
+    transform: translateY(125%);
+    transition: transform 0.5s var(--ease) calc(var(--i) * 18ms);
+}
+
+.word[data-shown] span {
+    transform: none;
+}
+
+.title p {
+    margin: 6px 0 0;
+    font-size: clamp(15px, 1.25vw, 19px);
+    font-weight: 500;
+}
+
+/* ---------- The columns ---------- */
+.columns {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin: 0;
+    padding: calc(var(--w) * 0.24) 0 0;
+    list-style: none;
+}
+
+/* Columns run on below the stage, so one can jump up without showing its end */
+.column {
+    --drop: 0.12;
+    position: relative;
+    flex: none;
+    width: var(--w);
+    margin-bottom: -140px;
+    padding-bottom: calc(168px + var(--w) * 0.36);
+    border-radius: 999px 999px 0 0;
+    background: var(--colour);
+    transform: translateY(calc(var(--w) * var(--drop)));
+    transition: transform 0.55s var(--spring);
+    animation: launch 0.9s var(--spring) calc(var(--n) * 110ms) backwards;
+}
+
+.column:nth-child(4n + 2) {
+    --drop: 0.36;
+}
+
+.column:nth-child(4n + 3) {
+    --drop: 0.04;
+}
+
+.column:nth-child(4n) {
+    --drop: 0.28;
+}
+
+.column[data-active] {
+    --drop: -0.06;
+}
+
+.portrait {
+    position: relative;
+    height: calc(var(--w) * 1.22);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--colour) 62%, var(--ink));
+}
+
+/* Round at the bottom, open at the top: the head stands out of the pill */
+.figure {
+    position: absolute;
+    inset: calc(var(--w) * -0.2) 0 0;
+    overflow: hidden;
+    border-radius: 0 0 999px 999px;
+}
+
+.figure img {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    max-width: none;
+    user-select: none;
+}
+
+.cutout {
+    top: calc(var(--w) * 0.08);
+    filter: brightness(var(--light));
+    transform: translateX(calc(var(--mx) * var(--w) * 0.08));
+    transform-origin: 50% 100%;
+    transition: transform 0.45s var(--ease);
+}
+
+.column[data-active] .cutout {
+    transform: translateX(calc(var(--mx) * var(--w) * 0.08)) scale(1.07)
+        rotate(calc(var(--mx) * 7deg));
+}
+
+/* No cut-out: the photo stays inside the pill */
+.photo {
+    bottom: 0;
+    height: calc(var(--w) * 1.22);
+    border-radius: 999px;
+    object-fit: cover;
+    object-position: 50% 22%;
+}
+
+/* ---------- Name and handles ---------- */
+.plate {
+    position: relative;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    min-height: 92px;
+    margin: calc(var(--w) * -0.24) 8px 0;
+    padding: 12px 14px 6px;
+    border-radius: 46px;
+    background: var(--ink);
+    color: #ffffff;
+    text-align: center;
+}
+
+.plate h2 {
+    margin: 0;
+    font-size: clamp(15px, calc(var(--w) * 0.076), 23px);
+    font-weight: 600;
+    line-height: 1.2 !important;
+}
+
+.handle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    min-height: 40px;
+    color: var(--colour);
+    font-size: clamp(13px, calc(var(--w) * 0.055), 16px);
+    font-weight: 500;
+}
+
+.handle svg {
+    flex: none;
+}
+
+.handle span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.handle:hover {
+    color: #ffffff;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.badge {
+    position: absolute;
+    top: -20px;
+    right: 6px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 3px solid var(--ink);
+    border-radius: 50%;
+    background: #ffffff;
+    color: var(--ink);
+    transition: transform 0.35s var(--spring);
+}
+
+.badge:hover {
+    transform: scale(1.15) rotate(-12deg);
+}
+
+.plate a:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 2px;
+    border-radius: 999px;
+}
+
+.status {
+    position: relative;
+    margin: 0;
+    padding: 0 20px 30vh;
+    font-size: 18px;
+    text-align: center;
+}
+
+@keyframes launch {
+    from {
+        transform: translateY(120%);
+    }
+}
+
+/* ---------- Phones: two by two ---------- */
+@media (max-width: 700px) {
+    .stage {
+        --w: min(calc(50vw - 11px), 300px);
+        --type: 19vw;
+        justify-content: flex-start;
+    }
+
+    .columns {
+        flex-wrap: wrap;
+        padding-top: calc(var(--w) * 0.4);
+    }
+
+    .column {
+        margin-bottom: -80px;
+        padding-bottom: calc(150px + var(--w) * 0.36);
+    }
+
+    .plate {
+        margin-inline: 5px;
+        padding-inline: 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stage *,
+    .column {
+        animation: none;
+        transition: none;
+    }
+
+    .cutout,
+    .column[data-active] .cutout {
+        transform: none;
+    }
+}

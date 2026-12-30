@@ -130,9 +130,6 @@ export default function PhotoDetail({ startIndex, rectOf, onClose }) {
                         <p className={styles.artist}>{photo.artist}</p>
                     )}
                     <p>{photo.description}</p>
-                    <p className={styles.count}>
-                        {index + 1} / {photos.length}
-                    </p>
                 </figcaption>
             </figure>
             <div className={styles.detailNav}>
