@@ -4,9 +4,7 @@ import EventsHero from '../components/Events/EventsHero'
 import EventsGrid from '../components/Events/EventsGrid'
 import SponsorsStrip from '../components/Events/SponsorsStrip'
 import {
-    DEFAULT_POSTER,
     getSpotlightEvents,
-    normalizeArchivedEvents,
     normalizeEvent,
     sortEventsForGrid,
 } from '../components/Events/eventsData'
@@ -19,7 +17,7 @@ const PAGE_URL = 'https://anwesha.iitp.ac.in/events'
 
 const Events = () => {
     const host = process.env.NEXT_PUBLIC_HOST || '/api/backend'
-    const mediaBase = process.env.NEXT_PUBLIC_MEDIA_BASE || host
+    const mediaBase = process.env.NEXT_PUBLIC_MEDIA_BASE || ''
 
     const [events, setEvents] = useState([])
     const [specialEvents, setSpecialEvents] = useState([])
@@ -33,73 +31,54 @@ const Events = () => {
         setError('')
 
         try {
-            const res = await fetch(`${host}/events`, {
-                method: 'GET',
-                headers: { 'Content-Type': 'application/json' },
-            })
-            if (!res.ok) throw new Error(`Request failed (${res.status})`)
+            const [eventsRes, specialRes] = await Promise.all([
+                fetch(`${host}/events`, {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' },
+                }),
+                fetch(`${host}/events/special`, {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' },
+                }).catch(() => null),
+            ])
 
-            const data = await res.json()
-            const eventsArray = Array.isArray(data) ? data : data.events || []
-            const normalized = eventsArray.map((ev) =>
-                normalizeEvent(ev, mediaBase, false)
-            )
+            if (!eventsRes.ok) {
+                throw new Error(`Request failed (${eventsRes.status})`)
+            }
+
+            const data = await eventsRes.json()
+            const eventsArray = Array.isArray(data) ? data : data.events || data.data || []
+            const normalized = eventsArray.map((ev) => normalizeEvent(ev, mediaBase))
             const topLevel = normalized.filter((ev) => !ev.parent_event_id)
 
-            if (topLevel.length > 0) {
-                setEvents(topLevel)
-                setSubEvents(normalized.filter((ev) => ev.parent_event_id))
+            setEvents(topLevel)
+            setSubEvents(normalized.filter((ev) => ev.parent_event_id))
 
-                try {
-                    const specialRes = await fetch(`${host}/events/special`, {
-                        method: 'GET',
-                        headers: { 'Content-Type': 'application/json' },
-                    })
-                    if (specialRes.ok) {
-                        const specialData = await specialRes.json()
-                        const specialList = Array.isArray(specialData)
-                            ? specialData
-                            : specialData.events ||
-                              specialData.special_events ||
-                              specialData.specialEvents ||
-                              specialData.data ||
-                              []
-                        setSpecialEvents(
-                            specialList
-                                .map((ev) => normalizeEvent(ev, mediaBase, false))
-                                .filter((ev) => !ev.parent_event_id)
-                        )
-                    } else {
-                        setSpecialEvents([])
-                    }
-                } catch {
-                    setSpecialEvents([])
-                }
-                return
-            }
-
-            throw new Error('No live events returned')
-        } catch {
-            // Fallback to the repository's existing events_data.json when offline
-            try {
-                const archiveRes = await fetch('/events/events_data.json')
-                if (!archiveRes.ok) throw new Error('Archive unavailable')
-                const archiveJson = await archiveRes.json()
-                // Show only the 24 Figma poster-backed events (excludes posterless RangMerch & Photostory fallback row)
-                const figmaEvents = normalizeArchivedEvents(archiveJson).filter(
-                    (ev) => ev.poster && ev.poster !== DEFAULT_POSTER
+            if (specialRes && specialRes.ok) {
+                const specialData = await specialRes.json()
+                const specialList = Array.isArray(specialData)
+                    ? specialData
+                    : specialData.events ||
+                      specialData.special_events ||
+                      specialData.specialEvents ||
+                      specialData.data ||
+                      []
+                setSpecialEvents(
+                    specialList
+                        .map((ev) => normalizeEvent(ev, mediaBase))
+                        .filter((ev) => !ev.parent_event_id)
                 )
-                setEvents(figmaEvents)
+            } else {
                 setSpecialEvents([])
-                setSubEvents([])
-            } catch {
-                setEvents([])
-                setSpecialEvents([])
-                setSubEvents([])
-                setError(
-                    'We could not load the events list right now. Please check your connection and try again.'
-                )
             }
+        } catch (err) {
+            console.error('Failed to fetch events from API:', err)
+            setEvents([])
+            setSpecialEvents([])
+            setSubEvents([])
+            setError(
+                'Unable to load events from the server right now. Please check your connection or backend configuration and try again.'
+            )
         } finally {
             setLoading(false)
         }
@@ -137,6 +116,8 @@ const Events = () => {
         return getSpotlightEvents(orderedEvents, specialEvents)
     }, [isSearching, filteredEvents, orderedEvents, specialEvents])
 
+    const showEmptyWave = !loading && filteredEvents.length === 0
+
     return (
         <div className={styles.page}>
             <Head>
@@ -167,26 +148,28 @@ const Events = () => {
                 />
             </Head>
 
-            {/* Section 1: Pure Black Spotlight Hero — EXPLORE THE EVENTS, Search & 3 Featured Cards */}
-            <EventsHero
-                searchQuery={searchQuery}
-                onSearchChange={setSearchQuery}
-                spotlightEvents={spotlightEvents}
-                isSearching={isSearching}
-                loading={loading}
-                hasResults={filteredEvents.length > 0}
-            />
+            <div className={showEmptyWave ? styles.emptyWaveWrap : undefined}>
+                {/* Section 1: Golden Wave Spotlight Hero — EXPLORE THE EVENTS, Search & 3 Featured Cards */}
+                <EventsHero
+                    searchQuery={searchQuery}
+                    onSearchChange={setSearchQuery}
+                    spotlightEvents={spotlightEvents}
+                    isSearching={isSearching}
+                    loading={loading}
+                    hasResults={filteredEvents.length > 0}
+                />
 
-            {/* Section 2: Pure Black Full Events Grid with Figma Ratios & Glowing Golden Row Lines */}
-            <EventsGrid
-                events={filteredEvents}
-                loading={loading}
-                error={error}
-                isSearching={isSearching}
-                searchQuery={searchQuery}
-                onResetSearch={() => setSearchQuery('')}
-                onRetry={loadEvents}
-            />
+                {/* Section 2: Full Events Grid with Figma Ratios & Glowing Golden Row Lines */}
+                <EventsGrid
+                    events={filteredEvents}
+                    loading={loading}
+                    error={error}
+                    isSearching={isSearching}
+                    searchQuery={searchQuery}
+                    onResetSearch={() => setSearchQuery('')}
+                    onRetry={loadEvents}
+                />
+            </div>
 
             {/* Sponsors Band */}
             <SponsorsStrip />

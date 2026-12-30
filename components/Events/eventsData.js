@@ -1,37 +1,3 @@
-const LOCAL_POSTER_MAP = {
-    animecon: '/events/latest/animecon.png',
-    arteest: '/events/latest/arteest.png',
-    bespoke: '/events/latest/bespoke.png',
-    chronoshift: '/events/latest/chronoshift.png',
-    comedycrunch: '/events/latest/comedy-crunch.png',
-    cookoff: '/events/latest/cook-off.png',
-    darpan: '/events/latest/darpan.png',
-    ekal: '/events/latest/ekal.png',
-    escaperoom: '/events/latest/escape-room.png',
-    'heelturn(solo-duetandgroup)': '/events/latest/heel-turn.png',
-    heelturn: '/events/latest/heel-turn.png',
-    imaginationstation: '/events/latest/imagination-station.png',
-    incorporartion: '/events/latest/incorporartion.png',
-    incorporation: '/events/latest/incorporartion.png',
-    kalapravah: '/events/latest/kalapravah.png',
-    'maidan-e-jung': '/events/latest/maidan-e-jung.png',
-    maidanejung: '/events/latest/maidan-e-jung.png',
-    mixology: '/events/latest/mixology.png',
-    mrmsanwesha: '/events/latest/mr-ms-anwesha.png',
-    'mr-msanwesha': '/events/latest/mr-ms-anwesha.png',
-    parakh: '/events/latest/parakh.png',
-    protoui: '/events/latest/protoui.png',
-    prorui: '/events/latest/protoui.png',
-    reelverse: '/events/latest/reelverse.png',
-    satanztantrum: '/events/latest/satanz-tantrum.png',
-    satanstantrum: '/events/latest/satanz-tantrum.png',
-    silentexpo: '/events/latest/silent-expo.png',
-    stepup: '/events/latest/step-up.png',
-    syngphony: '/events/latest/syngphony.png',
-    symphony: '/events/latest/syngphony.png',
-    verve: '/events/latest/verve.png',
-}
-
 export const DEFAULT_POSTER = '/events/poster.png'
 
 const IST = { timeZone: 'Asia/Kolkata' }
@@ -50,36 +16,37 @@ export function slugifyEventName(value) {
         .replace(/^-+|-+$/g, '')
 }
 
-export function resolveLocalPoster(name) {
-    const key = normalizeKey(name)
-    if (!key) return null
-    if (LOCAL_POSTER_MAP[key]) return LOCAL_POSTER_MAP[key]
-    for (const [pattern, path] of Object.entries(LOCAL_POSTER_MAP)) {
-        if (key.includes(normalizeKey(pattern))) return path
-    }
-    return null
+export function isAbsolutePosterUrl(url) {
+    return Boolean(url && (url.startsWith('http://') || url.startsWith('https://')))
 }
 
-export function makePosterUrl(url, mediaBase, fallbackName) {
-    const localMatch = resolveLocalPoster(fallbackName)
-    if (!url) return localMatch || DEFAULT_POSTER
-    if (url.startsWith('http://') || url.startsWith('https://')) return url
-    if (
+export function isLocalAssetPath(url) {
+    if (!url) return false
+    return (
         url === '/events/poster.png' ||
         url === '/events/poster1.png' ||
         url === 'events/poster.png' ||
         url === 'events/poster1.png' ||
-        url.startsWith('/events/') ||
-        url.startsWith('events/') ||
         url.startsWith('/images/') ||
         url.startsWith('/pics/') ||
         url.startsWith('/home/') ||
         url.startsWith('/assets/') ||
         url.startsWith('/multicity/')
-    ) {
+    )
+}
+
+export function isS3PosterKey(url) {
+    if (!url) return false
+    return !isAbsolutePosterUrl(url) && !isLocalAssetPath(url)
+}
+
+export function makePosterUrl(url, mediaBase) {
+    if (!url) return DEFAULT_POSTER
+    if (isAbsolutePosterUrl(url)) return url
+    if (isLocalAssetPath(url)) {
         return url.startsWith('/') ? url : `/${url}`
     }
-    if (!mediaBase) return localMatch || DEFAULT_POSTER
+    if (!mediaBase) return ''
     const base = String(mediaBase).replace(/\/$/, '')
     const path = url.startsWith('/') ? url : `/${url}`
     return `${base}${path}`
@@ -91,7 +58,7 @@ export function inferCategoryFromEvent(ev) {
         : []
     if (tags.length > 0) return tags
 
-    const text = `${ev.Event || ''} ${ev[' Club'] || ''} ${ev.club || ''} ${ev.name || ''}`.toLowerCase()
+    const text = `${ev.Event || ''} ${ev.club || ''} ${ev.name || ''}`.toLowerCase()
     const inferred = []
     if (/dance|heelturn|step up/.test(text)) inferred.push('Dance')
     if (/sing|music|band|syngphony|satanz/.test(text)) inferred.push('Music')
@@ -130,7 +97,6 @@ export function formatShortDate(startTime, rawDate) {
         }
     }
     const clean = String(rawDate || '').trim()
-    // Ignore malformed placeholder values like "1" in archived json
     if (!clean || /^\d{1,2}$/.test(clean)) return ''
     return clean
 }
@@ -161,12 +127,12 @@ export function getMode(ev) {
     return ''
 }
 
-export function normalizeEvent(ev, mediaBase, isArchived = false) {
-    const rawName = ev.name || ev['Event Name'] || ev.Event || ''
+export function normalizeEvent(ev, mediaBase) {
+    const rawName = ev.name || ev.title || ev['Event Name'] || ev.Event || ''
     const { title, subtitle } = formatEventTitle(rawName)
     const id = ev.id || ev._id || slugifyEventName(title || rawName)
-    const posterCandidate = ev.poster_url || ev.poster || ev.poster_file
-    const poster = makePosterUrl(posterCandidate, mediaBase, title || rawName)
+    const posterCandidate = ev.poster_url || ev.poster || ev.poster_file || ev.image
+    const poster = makePosterUrl(posterCandidate, mediaBase)
     const categories = inferCategoryFromEvent({ ...ev, name: rawName })
     const rawDescription = String(ev.description || ev.Description || '')
         .replace(/<[^>]*>?/gm, ' ')
@@ -180,18 +146,18 @@ export function normalizeEvent(ev, mediaBase, isArchived = false) {
         rawName,
         title: title || 'Untitled Event',
         subtitle: subtitle || (ev.Event ? String(ev.Event).trim() : ''),
-        club: String(ev[' Club'] || ev.club || '').trim(),
+        club: String(ev.club || ev[' Club'] || '').trim(),
         poster,
+        rawPosterKey: posterCandidate || '',
         categories,
         primaryCategory: categories[0] || 'Cultural',
         mode: getMode(ev),
         dateLabel: formatShortDate(ev.start_time, ev.Date),
         venue: String(ev.venue || ev.Venue || '').trim(),
-        feeLabel: isArchived ? '' : formatFee(ev.registration_fee),
+        feeLabel: formatFee(ev.registration_fee),
         teamLabel: formatTeamLabel(ev),
         shortDescription: rawDescription,
-        isArchived,
-        href: `/events/${encodeURIComponent(ev.id || ev._id || title || rawName)}`,
+        href: `/events/${encodeURIComponent(id)}`,
         rulebookUrl:
             ev.video && !/youtu/i.test(ev.video)
                 ? ev.video
@@ -201,85 +167,34 @@ export function normalizeEvent(ev, mediaBase, isArchived = false) {
     }
 }
 
-export function normalizeArchivedEvents(rawList) {
-    if (!Array.isArray(rawList)) return []
-    const byKey = new Map()
-
-    rawList.forEach((entry) => {
-        const name = String(entry['Event Name'] || '').trim()
-        if (!name) return
-        const key = normalizeKey(name)
-        const existing = byKey.get(key)
-        if (!existing) {
-            byKey.set(key, { ...entry })
-            return
-        }
-        // Merge non-empty fields from duplicate archive rows (e.g., Online mode row)
-        const merged = { ...existing }
-        Object.entries(entry).forEach(([k, v]) => {
-            const val = String(v || '').trim()
-            const cur = String(merged[k] || '').trim()
-            if (val && !cur) merged[k] = v
-            if (k === 'Mode' && val && cur && val.toLowerCase() !== cur.toLowerCase()) {
-                merged.Mode = 'Online'
-            }
-        })
-        byKey.set(key, merged)
-    })
-
-    return Array.from(byKey.values()).map((ev) => normalizeEvent(ev, '', true))
-}
-
-const ARCHIVED_SPOTLIGHT_ORDER = ['animecon', 'comedycrunch', 'arteest']
-
 export function getSpotlightEvents(events, specialEvents) {
     if (Array.isArray(specialEvents) && specialEvents.length > 0) {
         return specialEvents.slice(0, 3)
     }
     if (!Array.isArray(events) || events.length === 0) return []
-
-    const preferred = []
-    for (const key of ARCHIVED_SPOTLIGHT_ORDER) {
-        const match = events.find((ev) => normalizeKey(ev.title) === key)
-        if (match) preferred.push(match)
-    }
-    if (preferred.length === 3) return preferred
-
-    const usedIds = new Set(preferred.map((ev) => ev.id))
-    for (const ev of events) {
-        if (preferred.length >= 3) break
-        if (!usedIds.has(ev.id)) {
-            preferred.push(ev)
-            usedIds.add(ev.id)
+    const specials = events.filter((ev) => ev.is_special)
+    if (specials.length > 0) {
+        const picked = [...specials.slice(0, 3)]
+        const usedIds = new Set(picked.map((ev) => ev.id))
+        for (const ev of events) {
+            if (picked.length >= 3) break
+            if (!usedIds.has(ev.id)) {
+                picked.push(ev)
+                usedIds.add(ev.id)
+            }
         }
+        return picked
     }
-    return preferred
+    return events.slice(0, 3)
 }
 
 export function sortEventsForGrid(events) {
     if (!Array.isArray(events) || events.length === 0) return []
-    const topIds = ARCHIVED_SPOTLIGHT_ORDER
-    const top = []
-    const rest = []
-    const topMap = new Map()
-
-    events.forEach((ev) => {
-        const key = normalizeKey(ev.title)
-        if (topIds.includes(key)) {
-            topMap.set(key, ev)
-        } else {
-            rest.push(ev)
-        }
+    return [...events].sort((a, b) => {
+        const orderA = Number.isFinite(Number(a.order)) ? Number(a.order) : Number.MAX_SAFE_INTEGER
+        const orderB = Number.isFinite(Number(b.order)) ? Number(b.order) : Number.MAX_SAFE_INTEGER
+        if (orderA !== orderB) return orderA - orderB
+        if (a.is_special !== b.is_special) return a.is_special ? -1 : 1
+        return 0
     })
-
-    for (const key of topIds) {
-        if (topMap.has(key)) top.push(topMap.get(key))
-    }
-
-    // Keep poster-backed events first so the opening rows match the Figma grid
-    const withPoster = rest.filter((ev) => ev.poster && ev.poster !== DEFAULT_POSTER)
-    const withoutPoster = rest.filter((ev) => !ev.poster || ev.poster === DEFAULT_POSTER)
-
-    return [...top, ...withPoster, ...withoutPoster]
 }
- 

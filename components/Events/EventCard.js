@@ -1,20 +1,71 @@
 import Link from 'next/link'
-import { useState } from 'react'
-import { DEFAULT_POSTER, resolveLocalPoster } from './eventsData'
+import { useEffect, useRef, useState } from 'react'
+import { DEFAULT_POSTER, isS3PosterKey } from './eventsData'
 import styles from '../../styles/events.module.css'
 
 export default function EventCard({ event, variant = 'grid', eager = false }) {
-    const [imgSrc, setImgSrc] = useState(event.poster || DEFAULT_POSTER)
+    const initialSrc = event.poster || ''
+    const [imgSrc, setImgSrc] = useState(initialSrc || DEFAULT_POSTER)
     const [imgFailed, setImgFailed] = useState(false)
+    const retriedRef = useRef(false)
+
+    useEffect(() => {
+        let cancelled = false
+        retriedRef.current = false
+
+        if (event.poster) {
+            setImgSrc(event.poster)
+            setImgFailed(false)
+            return undefined
+        }
+
+        const targetId = event.id || event._id
+        if (targetId && isS3PosterKey(event.rawPosterKey)) {
+            const host = process.env.NEXT_PUBLIC_HOST || '/api/backend'
+            setImgSrc('')
+            setImgFailed(false)
+            fetch(`${host}/events/${encodeURIComponent(targetId)}/poster`)
+                .then((res) => (res.ok ? res.json() : null))
+                .then((data) => {
+                    if (cancelled) return
+                    if (data?.success && data?.url) {
+                        setImgSrc(data.url)
+                    } else {
+                        setImgFailed(true)
+                    }
+                })
+                .catch(() => {
+                    if (!cancelled) setImgFailed(true)
+                })
+            return () => {
+                cancelled = true
+            }
+        }
+
+        setImgSrc(DEFAULT_POSTER)
+        setImgFailed(false)
+        return undefined
+    }, [event.poster, event.rawPosterKey, event.id, event._id])
 
     const isPlaceholder = imgFailed || !imgSrc || imgSrc === DEFAULT_POSTER
-    // Local archived poster PNGs in public/events/ already have their title & subtitle baked into the artwork
-    const hasBakedText = !isPlaceholder && event.isArchived && imgSrc.startsWith('/events/')
 
     const handleImageError = () => {
-        const localFallback = resolveLocalPoster(event.title)
-        if (localFallback && imgSrc !== localFallback) {
-            setImgSrc(localFallback)
+        const host = process.env.NEXT_PUBLIC_HOST || '/api/backend'
+        const targetId = event.id || event._id
+        if (targetId && !retriedRef.current) {
+            retriedRef.current = true
+            fetch(`${host}/events/${encodeURIComponent(targetId)}/poster?fresh=true`)
+                .then((res) => (res.ok ? res.json() : null))
+                .then((data) => {
+                    if (data?.success && data?.url) {
+                        setImgSrc(data.url)
+                    } else {
+                        setImgFailed(true)
+                    }
+                })
+                .catch(() => {
+                    setImgFailed(true)
+                })
         } else {
             setImgFailed(true)
         }
@@ -54,20 +105,13 @@ export default function EventCard({ event, variant = 'grid', eager = false }) {
                             onError={handleImageError}
                             className={styles.posterImage}
                         />
-                        {!hasBakedText && (
-                            <>
-                                <div className={styles.posterScrim} aria-hidden="true" />
-                                <div className={styles.posterCaption}>
-                                    <h3 className={styles.posterTitle}>{event.title}</h3>
-                                    {subtitle && (
-                                        <p className={styles.posterSubtitle}>{subtitle}</p>
-                                    )}
-                                </div>
-                            </>
-                        )}
-                        {hasBakedText && (
-                            <h3 className={styles.srOnly}>{event.title}</h3>
-                        )}
+                        <div className={styles.posterScrim} aria-hidden="true" />
+                        <div className={styles.posterCaption}>
+                            <h3 className={styles.posterTitle}>{event.title}</h3>
+                            {subtitle && (
+                                <p className={styles.posterSubtitle}>{subtitle}</p>
+                            )}
+                        </div>
                     </>
                 )}
             </Link>
