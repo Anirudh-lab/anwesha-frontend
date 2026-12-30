@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react'
 import emailjs from '@emailjs/browser'
 import { toast } from 'react-toastify'
+import page from '../styles/terms.module.css'
 import styles from '../styles/contact.module.css'
 
 const CONTACT_EMAIL = 'anweshatroubleshoot@gmail.com'
@@ -34,22 +35,29 @@ const Contact = () => {
     }
 
     return (
-        <div className={styles.page}>
-            <section className={styles.intro}>
-                <h1 className={styles.title}>Contact Us</h1>
-                <p className={styles.description}>
+        <div className={page.parentcontainer}>
+            <h1 className={page.head}>
+                <strong>Contact Us</strong>
+                <hr className={page.hr} />
+            </h1>
+
+            <div className={page.sec}>
+                <p className={page.para}>
                     Not sure about something? The team at Anwesha, IIT Patna is
                     here to listen and help you out.
                 </p>
-                <a href={`mailto:${CONTACT_EMAIL}`} className={styles.email}>
-                    <img src="/email_icon.svg" alt="" />
-                    <span>{CONTACT_EMAIL}</span>
-                </a>
-            </section>
+            </div>
 
-            <section className={styles.panel}>
-                <h2 className={styles.formTitle}>
-                    We&#39;d Love to Hear from You!
+            <div className={page.sec}>
+                <h2 className={page.subheading}>Email us</h2>
+                <p className={`${page.para} ${styles.email}`}>
+                    <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+                </p>
+            </div>
+
+            <div className={page.sec}>
+                <h2 className={page.subheading}>
+                    We&#39;d love to hear from you
                 </h2>
 
                 <form ref={form} onSubmit={sendEmail} className={styles.form}>
@@ -103,7 +111,7 @@ const Contact = () => {
                         {sending ? 'Sending…' : 'Submit'}
                     </button>
                 </form>
-            </section>
+            </div>
         </div>
     )
 }
