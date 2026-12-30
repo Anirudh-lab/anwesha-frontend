@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from 'react'
 import { FileUp, ShieldCheck } from 'lucide-react'
 import Modal from './Modal'
 import { Alert, Button, Field, Input } from './ui'
+import useDocumentCheck from './useDocumentCheck'
 import { api, uploadToSignedUrl } from '../../lib/api'
 
 const MAX_BYTES = 5 * 1024 * 1024
@@ -40,8 +41,10 @@ export default function AadharUploadModal({
     const [numberError, setNumberError] = useState('')
     const [formError, setFormError] = useState('')
     const [step, setStep] = useState('')
+    const { checking, error: documentError, check, reset } = useDocumentCheck()
 
     useEffect(() => {
+        reset()
         if (!open) return
         setFile(null)
         setNumber(initialNumber || '')
@@ -49,29 +52,34 @@ export default function AadharUploadModal({
         setNumberError('')
         setFormError('')
         setStep('')
-    }, [open, initialNumber])
+    }, [open, initialNumber, reset])
 
     const busy = Boolean(step)
 
-    const handleFile = (event) => {
-        const selected = event.target.files?.[0]
+    const handleFile = async (event) => {
+        const input = event.target
+        const selected = input.files?.[0]
         setFormError('')
         if (!selected) return
+        reset()
         const contentType = detectContentType(selected)
         if (!contentType) {
             setFile(null)
             setFileError('Choose a PDF, PNG or JPG file.')
-            event.target.value = ''
+            input.value = ''
             return
         }
         if (selected.size > MAX_BYTES) {
             setFile(null)
             setFileError(`This file is ${formatSize(selected.size)}. The limit is 5 MB.`)
-            event.target.value = ''
+            input.value = ''
             return
         }
         setFileError('')
-        setFile(selected)
+        setFile(null)
+        const passed = await check(selected)
+        if (passed) setFile(selected)
+        else if (passed === false) input.value = ''
     }
 
     const validate = () => {
@@ -92,7 +100,7 @@ export default function AadharUploadModal({
 
     const handleSubmit = async (event) => {
         event.preventDefault()
-        if (busy || !validate()) return
+        if (busy || checking || !validate()) return
         const contentType = detectContentType(file)
         const digits = number.replace(/\s+/g, '')
         setFormError('')
@@ -138,7 +146,7 @@ export default function AadharUploadModal({
                     <Button variant="ghost" onClick={onClose} disabled={busy}>
                         Cancel
                     </Button>
-                    <Button type="submit" form={fileInputId + '-form'} loading={busy} loadingLabel={step}>
+                    <Button type="submit" form={fileInputId + '-form'} loading={busy || checking} loadingLabel={step || 'Checking document…'} disabled={!file}>
                         Upload Aadhaar
                     </Button>
                 </>
@@ -147,17 +155,17 @@ export default function AadharUploadModal({
             <form id={fileInputId + '-form'} onSubmit={handleSubmit} className="space-y-5" noValidate>
                 {formError && <Alert tone="danger">{formError}</Alert>}
 
-                <Field id={fileInputId} label="Aadhaar card file" required error={fileError} hint="PDF, PNG or JPG, up to 5 MB.">
+                <Field id={fileInputId} label="Aadhaar card file" required error={fileError || documentError} hint="PDF, PNG or JPG, up to 5 MB.">
                     <label
                         htmlFor={fileInputId}
                         className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-[rgba(212,175,78,0.35)] bg-[#241530] px-4 py-6 text-center transition hover:border-[#e7c165] focus-within:border-[#e7c165]"
                     >
                         <FileUp size={22} className="text-[#e7c165]" aria-hidden="true" />
                         <span className="text-sm font-semibold text-[#f3ecf7]">
-                            {file ? file.name : 'Choose a file'}
+                            {checking ? 'Checking document…' : file ? file.name : 'Choose a file'}
                         </span>
                         <span className="text-xs text-[#9c8aa8]">
-                            {file ? formatSize(file.size) : 'Tap to browse your device'}
+                            {checking ? 'This takes a moment' : file ? formatSize(file.size) : 'Tap to browse your device'}
                         </span>
                         <input
                             id={fileInputId}
@@ -166,8 +174,8 @@ export default function AadharUploadModal({
                             onChange={handleFile}
                             disabled={busy}
                             className="sr-only"
-                            aria-invalid={Boolean(fileError) || undefined}
-                            aria-describedby={fileError ? `${fileInputId}-error` : `${fileInputId}-hint`}
+                            aria-invalid={Boolean(fileError || documentError) || undefined}
+                            aria-describedby={fileError || documentError ? `${fileInputId}-error` : `${fileInputId}-hint`}
                         />
                     </label>
                 </Field>

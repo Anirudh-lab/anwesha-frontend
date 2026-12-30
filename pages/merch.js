@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { FaRocket } from 'react-icons/fa'
 import { useState } from 'react'
 import styles from '../components/UserRegister-Login/style.module.css'
 
@@ -43,7 +44,7 @@ const MerchandisePage = () => {
           MERCHANDISE ORDERS
           <br />
           <span style={{ fontSize: '0.8em', opacity: 0.8 }}>
-            WE WILL COME SOON 🚀
+            WE WILL COME SOON <FaRocket aria-hidden="true" style={{ display: 'inline', verticalAlign: '-0.15em' }} />
           </span>
         </h1>
 
