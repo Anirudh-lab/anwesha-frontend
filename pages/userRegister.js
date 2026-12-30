@@ -4,9 +4,9 @@ import { useRouter } from 'next/router'
 import { ToastContainer, toast } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import RegisterForm from '../components/home27/RegisterForm'
-import details from '../components/prof_staff_details'
 import { captureReferral } from '../lib/referral'
 import { promptGoogleOneTap } from '../lib/googleAuth'
+import { isGmail, PERSONAL_EMAIL_MESSAGE } from '../lib/personalEmail'
 
 const host = process.env.NEXT_PUBLIC_HOST || '/api/backend'
 
@@ -39,13 +39,6 @@ export default function UserRegisterPage() {
             toast.warning('Username is too short', { position: 'top-right', theme: 'light' })
             return
         }
-        if (userType === 'iitp_student' && email.match(/\dres\d/)) {
-            toast.error('Online IITP students fall under the standard "student" type', {
-                position: 'top-right',
-                theme: 'light',
-            })
-            return
-        }
         if (!gender) {
             toast.warning('Please select your gender', { position: 'top-right', theme: 'light' })
             return
@@ -54,17 +47,8 @@ export default function UserRegisterPage() {
             toast.warning('Passwords do not match', { position: 'top-right', theme: 'light' })
             return
         }
-        if (
-            email
-                .toLowerCase()
-                .match(
-                    /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
-                ) == null
-        ) {
-            toast.warning('Please provide a valid email address', {
-                position: 'top-right',
-                theme: 'light',
-            })
+        if (!isGmail(email)) {
+            toast.warning(PERSONAL_EMAIL_MESSAGE, { position: 'top-right', theme: 'light' })
             return
         }
         if (phone.match(/^[0-9]{10}$/) == null) {
@@ -75,23 +59,15 @@ export default function UserRegisterPage() {
             return
         }
 
-        let isProf = ''
-        for (let i = 0; i < details.length; i++) {
-            if (details[i].webmail === email) {
-                isProf = 'faculty'
-                break
-            }
-        }
-
         const body = {
             phone_number: phone,
             full_name: name,
             email_id: email.toLowerCase(),
             password,
-            college_name: userType === 'iitp_student' || isProf ? 'IIT Patna' : college,
+            college_name: userType === 'iitp_student' ? 'IIT Patna' : college,
             gender,
             dob,
-            user_type: isProf || userType,
+            user_type: userType,
             referral_code: refCode || undefined,
         }
 

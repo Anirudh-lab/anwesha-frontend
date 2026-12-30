@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { Eye, EyeOff } from 'lucide-react'
 import styles from './RegisterForm.module.css'
 import { createPhoenixScene } from './phoenixScene'
+import { isGmail, PERSONAL_EMAIL_MESSAGE } from '../../lib/personalEmail'
 
 const USER_TYPES = [
     { value: 'student', label: 'Student' },
@@ -54,6 +55,8 @@ export default function RegisterForm({
     const [userType, setUserType] = useState('student')
     const [college, setCollege] = useState('')
     const [email, setEmail] = useState('')
+    const [emailError, setEmailError] = useState(false)
+    const emailRef = useRef(null)
     const [phone, setPhone] = useState('')
     const [dob, setDob] = useState('')
     const [gender, setGender] = useState('')
@@ -75,7 +78,7 @@ export default function RegisterForm({
             name: name.trim().length > 0,
             userType: Boolean(userType),
             college: college.trim().length > 0,
-            email: email.includes('@'),
+            email: isGmail(email),
             phone: phone.trim().length > 0,
             dob: Boolean(dob),
             gender: Boolean(gender),
@@ -145,6 +148,11 @@ export default function RegisterForm({
 
     const handleFormSubmit = (e) => {
         e.preventDefault()
+        if (!isGmail(email)) {
+            setEmailError(true)
+            emailRef.current?.focus()
+            return
+        }
         if (onSubmit) {
             onSubmit({
                 name: name.trim(),
@@ -183,7 +191,6 @@ export default function RegisterForm({
             <div className={styles.content}>
                 <header className={styles.intro}>
                     <h1>Create your account</h1>
-                    <p>Non-IITP students, register with your personal email.</p>
                 </header>
 
                 <form className={styles.sheet} onSubmit={handleFormSubmit} noValidate>
@@ -263,17 +270,24 @@ export default function RegisterForm({
                     <div className={fieldClass(filled.email, true)}>
                         <label htmlFor="reg-email">Email ID</label>
                         <input
+                            ref={emailRef}
                             id="reg-email"
                             name="email"
                             type="email"
                             placeholder="Eg: name@gmail.com"
                             autoComplete="email"
                             value={email}
-                            onChange={(e) => setEmail(e.target.value)}
+                            onChange={(e) => {
+                                setEmail(e.target.value)
+                                if (isGmail(e.target.value)) setEmailError(false)
+                            }}
+                            onBlur={() => setEmailError(email.trim() !== '' && !isGmail(email))}
+                            aria-invalid={emailError}
+                            aria-describedby="reg-email-note"
                             required
                         />
-                        <p className={styles.note}>
-                            If the verification email is not received at your college email, use your personal email and select Student as the user type.
+                        <p id="reg-email-note" className={emailError ? styles.note : styles.hint} aria-live="polite">
+                            {emailError ? PERSONAL_EMAIL_MESSAGE : 'Use your personal @gmail.com address.'}
                         </p>
                     </div>
 
