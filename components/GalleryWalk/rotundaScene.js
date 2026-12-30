@@ -81,12 +81,9 @@ const drawPlaque = (collection) =>
         ctx.fillStyle = back
         ctx.fillRect(0, 0, w, h)
         ctx.textBaseline = 'top'
-        ctx.fillStyle = '#f0cd86'
-        ctx.font = `600 34px ${SERIF}`
-        ctx.fillText(`${collection.photos.length} photos`, 88, 96)
         ctx.fillStyle = '#ffffff'
         ctx.font = `600 124px ${SERIF}`
-        const y = wrapText(ctx, collection.title, 88, 170, w - 176, 116, 4)
+        const y = wrapText(ctx, collection.title, 88, 96, w - 176, 116, 4)
         ctx.fillStyle = 'rgba(255,255,255,0.8)'
         ctx.font = `500 46px ${SERIF}`
         wrapText(ctx, collection.description, 88, y + 36, w - 176, 56, 7)

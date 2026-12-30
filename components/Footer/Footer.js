@@ -20,6 +20,7 @@ const FOOTER_LINKS = [
     { label: 'Map', href: '/map' },
     { label: 'Gallery', href: '/gallery' },
     { label: 'Teams', href: '/ourteam' },
+    { label: 'Developers', href: '/developers' },
     { label: 'Sponsors', href: '/oursponsors' },
     { label: 'Contact Us', href: '/contact' },
     { label: 'Profile', href: '/profile' },

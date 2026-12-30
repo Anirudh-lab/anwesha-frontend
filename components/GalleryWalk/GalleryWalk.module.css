@@ -24,9 +24,8 @@
     line-height: 1.4;
 }
 
-/* the site footer sits inside the list and keeps its own type */
-.root h2:not(footer *),
-.root p:not(footer *) {
+.root h2,
+.root p {
     margin: 0;
     font-family: inherit;
 }
@@ -52,9 +51,7 @@
     border: 0;
 }
 
-.kicker,
-.note,
-.count {
+.kicker {
     color: var(--gold);
     font-size: 16px;
 }
@@ -316,9 +313,7 @@
 
 .sectionHead {
     display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: baseline;
-    gap: 6px 18px;
+    gap: 6px;
     margin-bottom: 24px;
 }
 
@@ -329,7 +324,6 @@
 }
 
 .sectionHead p {
-    grid-column: 1 / -1;
     max-width: 60ch;
     color: var(--dim);
     font-size: 20px;

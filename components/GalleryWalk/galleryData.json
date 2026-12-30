@@ -18,6 +18,39 @@
                     "artist": ""
                 },
                 {
+                    "id": "pronite-light-storm",
+                    "src": "/gallery/photos/pronite-light-storm.webp",
+                    "width": 1547,
+                    "height": 870,
+                    "border": 0,
+                    "title": "Storm of Blue Light",
+                    "description": "From high above, the stage is an island in the dark. Blue beams sweep over the campus while one voice walks down the ramp to meet the crowd.",
+                    "alt": "Aerial view of an outdoor concert at night, with blue light beams crossing over the stage and a singer at the end of the ramp",
+                    "artist": "Laqshay Kapoor"
+                },
+                {
+                    "id": "pronite-neon-sunset",
+                    "src": "/gallery/photos/pronite-neon-sunset.webp",
+                    "width": 1305,
+                    "height": 870,
+                    "border": 0,
+                    "title": "Neon Sunset",
+                    "description": "A retro sun glows behind the band and the singer takes a second to smile at the crowd. Some songs are half sung by the people listening.",
+                    "alt": "A smiling singer in a blue jacket on stage, with two guitarists behind him and a glowing sunset on the LED screen",
+                    "artist": "Laqshay Kapoor"
+                },
+                {
+                    "id": "pronite-back-row",
+                    "src": "/gallery/photos/pronite-back-row.webp",
+                    "width": 580,
+                    "height": 870,
+                    "border": 0,
+                    "title": "This One Is for the Back Row",
+                    "description": "White kurta, microphone in hand, one arm thrown up to the farthest seats. Behind him the screen burns orange, and the cheer comes back twice as loud.",
+                    "alt": "A man in a white kurta speaking into a microphone and pointing up at the crowd, in front of a fiery orange screen",
+                    "artist": ""
+                },
+                {
                     "id": "pronite-red-haze",
                     "src": "/gallery/figma/image 487.png",
                     "width": 339,
@@ -150,6 +183,17 @@
                     "title": "Circle Up",
                     "description": "No spotlight needed. A crew drops to the floor in formation while the crowd closes in on every side to watch.",
                     "alt": "A street dance crew performing low to the ground on a red mat, surrounded by a crowd of students",
+                    "artist": ""
+                },
+                {
+                    "id": "culture-red-arena",
+                    "src": "/gallery/photos/culture-red-arena.webp",
+                    "width": 1547,
+                    "height": 870,
+                    "border": 0,
+                    "title": "The Red Arena",
+                    "description": "A red floor, long evening shadows and a wall of people on every side. Seen from the sky, a dance battle looks like the centre of the world.",
+                    "alt": "Aerial view of dancers on a large red mat on a sports court, surrounded by a dense crowd of students",
                     "artist": ""
                 }
             ]
