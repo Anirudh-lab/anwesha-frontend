@@ -175,8 +175,8 @@ export default function MerchandiseSection() {
                         Hoodies are made from Premium Quality Woven Cotton with 350+ GSM cloth.
                     </p>
                     <div className={styles.cta} data-merch-copy>
-                        <MarbleButton size="sm" href="/merch">
-                            GRAB NOW
+                        <MarbleButton size="sm" disabled>
+                            COMING SOON
                         </MarbleButton>
                     </div>
                 </div>
