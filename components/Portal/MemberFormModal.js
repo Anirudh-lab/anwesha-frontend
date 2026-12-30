@@ -50,7 +50,10 @@ export default function MemberFormModal({ open, mode, member, initial, formId, f
     const [formError, setFormError] = useState('')
     const [aadharFile, setAadharFile] = useState(null)
     const [collegeIdFile, setCollegeIdFile] = useState(null)
+    const [aadharBlocked, setAadharBlocked] = useState(false)
+    const [collegeIdBlocked, setCollegeIdBlocked] = useState(false)
     const [saving, setSaving] = useState(false)
+    const documentsPending = aadharBlocked || collegeIdBlocked
 
     useEffect(() => {
         if (!open) return
@@ -107,7 +110,7 @@ export default function MemberFormModal({ open, mode, member, initial, formId, f
 
     const handleSubmit = async (event) => {
         event.preventDefault()
-        if (saving) return
+        if (saving || documentsPending) return
         setFormError('')
         const nextErrors = validatePerson(values)
         if (!values.pass_tier) nextErrors.pass_tier = 'Choose a pass.'
@@ -174,7 +177,7 @@ export default function MemberFormModal({ open, mode, member, initial, formId, f
                     <Button variant="ghost" onClick={onClose} disabled={saving}>
                         Cancel
                     </Button>
-                    <Button type="submit" form={formIdAttr} loading={saving} loadingLabel="Saving…" disabled={emailState.status === 'checking'}>
+                    <Button type="submit" form={formIdAttr} loading={saving} loadingLabel="Saving…" disabled={emailState.status === 'checking' || documentsPending}>
                         {editing ? 'Save changes' : 'Add member'}
                     </Button>
                 </>
@@ -206,6 +209,7 @@ export default function MemberFormModal({ open, mode, member, initial, formId, f
                             file={aadharFile}
                             existingUploaded={editing && Boolean(member?.aadhar_uploaded)}
                             onFileSelect={setAadharFile}
+                            onBlockedChange={setAadharBlocked}
                             disabled={saving}
                             kind="file"
                         />
@@ -218,6 +222,7 @@ export default function MemberFormModal({ open, mode, member, initial, formId, f
                             file={collegeIdFile}
                             existingUploaded={editing && Boolean(member?.college_id_uploaded)}
                             onFileSelect={setCollegeIdFile}
+                            onBlockedChange={setCollegeIdBlocked}
                             disabled={saving}
                             kind="image"
                         />
