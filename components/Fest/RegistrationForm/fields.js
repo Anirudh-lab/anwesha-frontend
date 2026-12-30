@@ -1,5 +1,6 @@
 import { Contact, FileText } from 'lucide-react'
 import { cx } from '../ui'
+import useDocumentCheck from '../useDocumentCheck'
 import { fileProblem, fileRule } from './rules'
 import styles from './RegistrationForm.module.css'
 
@@ -39,17 +40,21 @@ export function TextField({ form, name, label, hint, optional, wide, type = 'tex
 
 export function FileField({ form, name, label, optional }) {
     const rule = fileRule(name, form.type)
-    const error = form.errors[name]
+    const document = useDocumentCheck()
+    const error = document.error || form.errors[name]
     const file = form.values[name]
     const Icon = name === 'aadhar_file' ? FileText : Contact
 
-    const choose = (event) => {
+    const choose = async (event) => {
         const [chosen] = event.target.files
         // Lets someone choose the same file again after a mistake
         event.target.value = ''
         if (!chosen) return
+        document.reset()
         const problem = fileProblem(chosen, rule)
-        form.change(name, problem ? null : chosen, problem)
+        form.change(name, null, problem)
+        // Locked and damaged files are refused here, before anything is uploaded
+        if (!problem && (await document.check(chosen))) form.change(name, chosen)
     }
 
     return (
@@ -61,7 +66,7 @@ export function FileField({ form, name, label, optional }) {
             <div className={styles.drop}>
                 <Icon size={34} strokeWidth={1.7} aria-hidden="true" />
                 <span>
-                    <b>{file ? file.name : 'Drop it here or browse'}</b>
+                    <b aria-live="polite">{document.checking ? 'Checking document…' : file ? file.name : 'Drop it here or browse'}</b>
                     <small>{rule.note}</small>
                 </span>
                 <input

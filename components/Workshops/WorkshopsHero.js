@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { FaStar } from 'react-icons/fa'
 import { lowestFee } from '../../lib/workshops'
 import { formatINR } from '../../lib/fest'
 import { Skeleton } from '../Fest/festive'
@@ -49,7 +50,7 @@ function Facts({ catalog }) {
                 <span key={part} className="inline-flex items-center gap-3">
                     {index > 0 && (
                         <span aria-hidden="true" className="text-[#F2E279]">
-                            ✦
+                            <FaStar size={10} />
                         </span>
                     )}
                     {part}

@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useContext } from 'react'
+import { FiCheckCircle } from 'react-icons/fi'
 import { useRouter } from 'next/router'
 import Head from 'next/head'
 import { AuthContext } from '../../components/authContext'
@@ -379,7 +380,7 @@ const EventDetailsPage = () => {
 
                     {registrationResult ? (
                         <div className={`${styles.resultCard} ${isPaymentPending ? styles.resultPending : styles.resultSuccess}`}>
-                            <h2>{isPaymentPending ? 'Complete your payment' : '✓ You are registered'}</h2>
+                            <h2>{isPaymentPending ? 'Complete your payment' : <><FiCheckCircle aria-hidden="true" style={{ display: 'inline', verticalAlign: '-0.15em' }} /> You are registered</>}</h2>
                             {isPaymentPending ? (
                                 <>
                                     {Number(registrationResult.amount_due) > 0 && (
