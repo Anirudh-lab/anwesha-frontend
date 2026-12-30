@@ -111,7 +111,7 @@ export default function RegisterForm({
         if (!canvas) return undefined
         let scene = null
         try {
-            scene = createPhoenixScene(canvas, glowRef.current)
+            scene = createPhoenixScene(canvas, glowRef.current, { centerInCanvas: true })
         } catch (err) {
             console.error('[RegisterForm] Phoenix WebGL2 init error:', err)
         }
@@ -181,18 +181,16 @@ export default function RegisterForm({
             onPointerMove={handlePointerMove}
             onPointerLeave={handlePointerLeave}
         >
-            {/* Sticky full-viewport WebGL2 phoenix scene */}
-            <div className={styles.scene} aria-hidden="true">
-                <div ref={glowRef} className={styles.glow} />
-                <canvas ref={canvasRef} className={styles.birds} />
+            {/* Left panel: stays put while the form scrolls, as on the login page */}
+            <div className={styles.artPanel}>
+                <div className={styles.scene} aria-hidden="true">
+                    <div ref={glowRef} className={styles.glow} />
+                    <canvas ref={canvasRef} className={styles.birds} />
+                </div>
+                <h1 className={styles.headline}>Create your account</h1>
             </div>
 
-            {/* Layered two-column content */}
-            <div className={styles.content}>
-                <header className={styles.intro}>
-                    <h1>Create your account</h1>
-                </header>
-
+            <div className={styles.formPanel}>
                 <form className={styles.sheet} onSubmit={handleFormSubmit} noValidate>
                     {/* 1. Continue with Google + divider */}
                     <div className={styles.quick}>

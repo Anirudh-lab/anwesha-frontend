@@ -25,19 +25,16 @@ export async function getStaticProps() {
 
 export default function DevelopersPage({ initialMembers }) {
     const [members, setMembers] = useState(initialMembers)
-    const [failed, setFailed] = useState(false)
 
     // Only when the sheet was unreachable while the page was being built
     useEffect(() => {
         if (initialMembers.length > 0) return undefined
         let active = true
         fetchTeamSectionsFromSheet({ retries: 2 })
-            .then((sections) => {
-                if (!active) return
-                setMembers(webTeamOf(sections))
-                setFailed(webTeamOf(sections).length === 0)
-            })
-            .catch(() => active && setFailed(true))
+            .then((sections) => active && setMembers(webTeamOf(sections)))
+            .catch((error) =>
+                console.warn('Team sheet unavailable:', error?.message || error)
+            )
         return () => {
             active = false
         }
@@ -52,7 +49,7 @@ export default function DevelopersPage({ initialMembers }) {
                     content="Meet the Web & App Development team of Anwesha 2027, IIT Patna."
                 />
             </Head>
-            <DevelopersStage members={members} failed={failed} />
+            <DevelopersStage members={members} />
         </>
     )
 }
