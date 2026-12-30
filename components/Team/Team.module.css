@@ -1,0 +1,476 @@
+/* Same night, type and light as the home page */
+.page {
+    --night: #04040a;
+    position: relative;
+    width: 100%;
+    overflow-x: clip;
+    background: var(--night);
+    color: #ffffff;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+    position: relative;
+    height: clamp(380px, 68vh, 680px);
+    margin-top: 70px;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.heroGrey,
+.heroColour,
+.heroColour img,
+.heroShade {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.heroGrey,
+.heroColour img {
+    object-fit: cover;
+    object-position: 50% 30%;
+}
+
+.heroGrey {
+    opacity: 0.6;
+    filter: grayscale(1);
+}
+
+@property --reach {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+}
+
+/* The colour is a soft-edged pool of light around the pointer */
+.heroColour {
+    --x: 76%;
+    --y: 42%;
+    mask-image: radial-gradient(
+        circle at var(--x) var(--y),
+        #000 35%,
+        transparent 100%
+    );
+    mask-image: radial-gradient(
+        circle var(--reach) at var(--x) var(--y),
+        #000 35%,
+        transparent 100%
+    );
+    transition: --reach 2.2s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+}
+
+.heroColour[data-ready] {
+    --reach: clamp(300px, 44vw, 760px);
+}
+
+.heroShade {
+    background: radial-gradient(
+            ellipse 62% 58% at 50% 52%,
+            rgba(4, 4, 10, 0.78),
+            transparent
+        ),
+        linear-gradient(
+            180deg,
+            rgba(4, 4, 10, 0.3),
+            transparent 30%,
+            transparent 55%,
+            var(--night)
+        );
+}
+
+.heroText {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 20px;
+    text-align: center;
+    animation: rise 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.heroText h1 {
+    margin: 0;
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(46px, 8vw, 124px);
+    font-weight: 400;
+    line-height: 1 !important;
+    text-transform: uppercase;
+}
+
+.heroText p {
+    margin: 0;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(14px, 1.6vw, 24px);
+    color: #ffe9cf;
+}
+
+/* ---------- Committees ---------- */
+.sections {
+    position: relative;
+    padding: clamp(48px, 7vw, 100px) 0 clamp(90px, 10vw, 160px);
+    /* the home page's warm and violet lights, drifting down the night */
+    background: radial-gradient(
+            ellipse 50% 640px at 0% 420px,
+            rgba(240, 83, 31, 0.17),
+            transparent
+        ),
+        radial-gradient(
+            ellipse 50% 760px at 100% 26%,
+            rgba(74, 22, 138, 0.34),
+            transparent
+        ),
+        radial-gradient(
+            ellipse 50% 760px at 0% 52%,
+            rgba(20, 90, 110, 0.26),
+            transparent
+        ),
+        radial-gradient(
+            ellipse 50% 760px at 100% 78%,
+            rgba(240, 106, 30, 0.17),
+            transparent
+        );
+}
+
+.section {
+    padding: 0 clamp(16px, 3vw, 48px);
+}
+
+.section + .section {
+    margin-top: clamp(80px, 10vw, 150px);
+}
+
+.heading {
+    max-width: 20ch;
+    margin: 0 auto clamp(44px, 5vw, 72px);
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(32px, 4.2vw, 60px);
+    font-weight: 400;
+    line-height: 1.05 !important;
+    text-align: center;
+    text-transform: uppercase;
+    text-wrap: balance;
+}
+
+.row {
+    --w: 228px;
+    --gap: clamp(18px, 2.2vw, 34px);
+    --step: calc(var(--w) * 0.62);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 40px var(--gap);
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+}
+
+.row[data-count='5'] {
+    --w: min(228px, 15.6vw);
+}
+
+.row[data-count='6'] {
+    --w: min(214px, 13.4vw);
+}
+
+.slot {
+    flex: none;
+    width: var(--w);
+}
+
+.slot:nth-child(even) {
+    margin-top: var(--step);
+}
+
+/* ---------- The pill ---------- */
+.pill {
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    position: relative;
+    container-type: inline-size;
+    aspect-ratio: 200 / 517;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--tone);
+    color: #14102b;
+    transition: translate 0.6s var(--ease);
+}
+
+.pill[data-tone='pink'] {
+    --tone: #ffb5d0;
+}
+.pill[data-tone='mist'] {
+    --tone: #cbd6d5;
+}
+.pill[data-tone='cream'] {
+    --tone: #e6dcd3;
+}
+.pill[data-tone='marigold'] {
+    --tone: #ffc933;
+}
+.pill[data-tone='coral'] {
+    --tone: #ff8a5c;
+}
+.pill[data-tone='sky'] {
+    --tone: #9fc4ff;
+}
+.pill[data-tone='teal'] {
+    --tone: #5fcdb9;
+}
+.pill[data-tone='violet'] {
+    --tone: #c3a8ff;
+}
+
+.who {
+    position: absolute;
+    z-index: 1;
+    top: 23cqw;
+    left: 50%;
+    width: 82cqw;
+    translate: -50% 0;
+    font-family: 'Poppins', sans-serif;
+    text-align: center;
+    text-wrap: balance;
+}
+
+.who h3 {
+    margin: 0;
+    font-family: inherit;
+    font-size: clamp(13px, 8cqw, 19px);
+    font-weight: 700;
+    line-height: 1.15 !important;
+    text-transform: uppercase;
+}
+
+.who p {
+    margin: 4px 0 0;
+    font-size: clamp(11.5px, 6.2cqw, 15px);
+    line-height: 1.25;
+}
+
+.cutout,
+.photo {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-width: none;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.08) brightness(1.08);
+    mix-blend-mode: multiply;
+    transform-origin: 50% 100%;
+    user-select: none;
+}
+
+.cutout {
+    aspect-ratio: 480 / 778;
+}
+
+/* No cut-out yet: the photo itself, melting into the colour towards the top */
+.photo {
+    height: 72%;
+    object-position: 50% 22%;
+    mask-image: linear-gradient(transparent, #000 34%);
+}
+
+.links {
+    position: absolute;
+    z-index: 2;
+    bottom: 17cqw;
+    left: 50%;
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 999px;
+    background: #14102b;
+    translate: -50% 0;
+}
+
+.links a {
+    display: grid;
+    place-items: center;
+    width: min(40px, 23cqw);
+    height: min(40px, 23cqw);
+    border-radius: 50%;
+    color: #ffffff;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.links a:hover {
+    background: var(--tone);
+    color: #14102b;
+}
+
+.links a:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: -3px;
+}
+
+/* ---------- Motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+    /* A dot of colour that stretches into a pill, then the person steps up into it */
+    .pill {
+        clip-path: inset(calc(50% - 1px) 50% round 999px);
+        transition: clip-path 1.15s var(--ease) var(--delay, 0ms),
+            translate 0.6s var(--ease);
+        animation: none;
+    }
+
+    .slot[data-in] .pill {
+        clip-path: inset(0 0 round 999px);
+    }
+
+    .cutout,
+    .photo {
+        translate: 0 46%;
+        transition: translate 1.1s var(--ease) calc(var(--delay, 0ms) + 260ms),
+            transform 0.7s var(--ease), filter 0.5s ease;
+    }
+
+    .slot[data-in] :is(.cutout, .photo) {
+        translate: 0 0;
+    }
+
+    .who > * {
+        opacity: 0;
+        translate: 0 14px;
+        transition: opacity 0.6s ease, translate 0.8s var(--ease);
+        transition-delay: calc(var(--delay, 0ms) + 520ms);
+    }
+
+    .who > p {
+        transition-delay: calc(var(--delay, 0ms) + 600ms);
+    }
+
+    .slot[data-in] .who > * {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+/* Woken: colour returns to the portrait */
+@media (hover: hover) {
+    .links {
+        opacity: 0;
+        translate: -50% 24px;
+        transition: opacity 0.3s ease, translate 0.5s var(--ease);
+    }
+
+    .pill:is(:hover, :focus-within) .links {
+        opacity: 1;
+        translate: -50% 0;
+    }
+
+    .pill:is(:hover, :focus-within) {
+        translate: 0 -12px;
+    }
+}
+
+.pill:is(:hover, :focus-within) :is(.cutout, .photo),
+.slot[data-lit] :is(.cutout, .photo) {
+    filter: none;
+    mix-blend-mode: normal;
+    transform: scale(1.05);
+}
+
+/* ---------- Loading and errors ---------- */
+.status {
+    display: grid;
+    justify-items: center;
+    gap: 18px;
+    padding: 40px 20px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 17px;
+    text-align: center;
+}
+
+.status p {
+    margin: 0;
+}
+
+.status button {
+    min-height: 44px;
+    padding: 0 28px;
+    border: 0;
+    border-radius: 999px;
+    background: #ffc933;
+    color: #14102b;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        translate: 0 24px;
+    }
+}
+
+/* ---------- Smaller screens ---------- */
+@media (max-width: 1080px) {
+    .row[data-count] {
+        --w: min(228px, 27vw);
+    }
+
+    /* three across: the middle one steps down */
+    .row[data-count='3'] .slot,
+    .row[data-count='5'] .slot,
+    .row[data-count='6'] .slot {
+        margin-top: 0;
+    }
+
+    .row[data-count='3'] .slot:nth-child(3n + 2),
+    .row[data-count='5'] .slot:nth-child(3n + 2),
+    .row[data-count='6'] .slot:nth-child(3n + 2) {
+        margin-top: var(--step);
+    }
+
+    .row[data-count='4'] {
+        --w: min(228px, 20.5vw);
+    }
+
+    .row:is([data-count='5'], [data-count='6']) {
+        max-width: calc(3 * var(--w) + 2 * var(--gap) + 2px);
+    }
+}
+
+@media (max-width: 640px) {
+    .row[data-count] {
+        --w: min(210px, 42vw);
+        --gap: 16px;
+        --step: calc(var(--w) * 0.5);
+        max-width: calc(2 * var(--w) + var(--gap) + 2px);
+        gap: 28px var(--gap);
+    }
+
+    .row[data-count] .slot:nth-child(n) {
+        margin-top: 0;
+    }
+
+    .row[data-count] .slot:nth-child(even) {
+        margin-top: var(--step);
+    }
+
+    /* close the gap the step leaves in the column beside it */
+    .row[data-count] .slot:nth-child(odd):nth-child(n + 3) {
+        margin-top: calc(var(--step) * -1);
+    }
+
+    .row[data-count] .slot:nth-child(even):nth-child(n + 3) {
+        margin-top: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .heroText {
+        animation: none;
+    }
+
+    .heroColour {
+        transition: none;
+    }
+}

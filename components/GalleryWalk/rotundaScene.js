@@ -80,9 +80,6 @@ const drawPlaque = (collection) =>
         back.addColorStop(1, '#0a1433')
         ctx.fillStyle = back
         ctx.fillRect(0, 0, w, h)
-        ctx.strokeStyle = '#d9b46a'
-        ctx.lineWidth = 3
-        ctx.strokeRect(34, 34, w - 68, h - 68)
         ctx.textBaseline = 'top'
         ctx.fillStyle = '#f0cd86'
         ctx.font = `600 34px ${SERIF}`
@@ -105,7 +102,7 @@ const drawGlow = () =>
         ctx.fillRect(0, 0, 256, 256)
     })
 
-/** Wall paint: a vertical wash with a skirting and a thin gold line along the top. */
+/** Wall paint: a vertical wash with a skirting */
 const drawWall = (top, middle, foot) =>
     canvasTexture(8, 512, (ctx, w, h) => {
         const g = ctx.createLinearGradient(0, 0, 0, h)
@@ -114,8 +111,6 @@ const drawWall = (top, middle, foot) =>
         g.addColorStop(1, foot)
         ctx.fillStyle = g
         ctx.fillRect(0, 0, w, h)
-        ctx.fillStyle = '#c79f57'
-        ctx.fillRect(0, 0, w, 5)
         ctx.fillStyle = '#050a1a'
         ctx.fillRect(0, h - 26, w, 26)
     })
@@ -270,7 +265,7 @@ export function createRotunda({
         pool.position.set(0, 0.02, 0.95)
         pool.rotation.x = -Math.PI / 2
         pool.scale.set(2.8, 2, 1)
-        const frame = new THREE.Mesh(box, material({ color: '#c79f57' }))
+        const frame = new THREE.Mesh(box, material({ color: '#0a1230' }))
         frame.position.set(0, HANG, 0.05)
         const art = new THREE.Mesh(plane, material({ color: '#ffffff' }))
         art.position.set(0, HANG, 0.09)
@@ -337,7 +332,8 @@ export function createRotunda({
         }
         slot.label.visible = !!place.photo
         slot.art.scale.set(w, h, 1)
-        slot.frame.scale.set(w + 0.09, h + 0.09, 0.07)
+        // the canvas's own thickness, seen only from the side
+        slot.frame.scale.set(w, h, 0.07)
         slot.lamp.scale.set(w + 1.5, h + 1.7, 1)
         slot.lamp.position.z = slot.isInner ? 0.02 : standOff(w / 2 + 0.75)
     }
@@ -493,7 +489,7 @@ export function createRotunda({
             polar(
                 wantEye,
                 angle,
-                lerp(1.2, WALK_R, out),
+                lerp(1.2, walkR, out),
                 lerp(2.5, EYE, out) + bob
             )
             const ahead =
@@ -516,7 +512,7 @@ export function createRotunda({
         const solid = smoothstep(
             Math.hypot(eye.x, eye.z),
             INNER_R + 0.15,
-            INNER_R + 1.5
+            INNER_R + 1
         )
         innerWall.material.opacity = solid
         innerWall.visible = solid > 0
@@ -662,17 +658,20 @@ export function createRotunda({
     /* ---------- running ---------- */
 
     let aheadBy = 0.34
-    let gazeR = 9.9
+    let gazeR = 10.3
+    let walkR = WALK_R
     function resize() {
         const { clientWidth: w, clientHeight: h } = host
         if (!w || !h) return
         renderer.setSize(w, h)
         camera.aspect = w / h
         const portrait = camera.aspect < 0.9
-        camera.fov = portrait ? 72 : 62
-        // a narrow screen sees little of the corridor, so turn it towards the outer wall
-        aheadBy = portrait ? 0.4 : 0.34
-        gazeR = portrait ? 11.2 : 10.3
+        camera.fov = portrait ? 78 : 62
+        // A narrow screen sees little to either side: stand back against the inner wall and
+        // face the outer one, so the nearest picture on the right fits on screen whole.
+        aheadBy = portrait ? 0.3 : 0.34
+        gazeR = portrait ? 11.4 : 10.3
+        walkR = portrait ? 8.5 : WALK_R
         camera.updateProjectionMatrix()
         if (paused) renderer.render(scene, camera)
     }

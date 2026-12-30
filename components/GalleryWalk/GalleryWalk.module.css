@@ -24,8 +24,9 @@
     line-height: 1.4;
 }
 
-.root h2,
-.root p {
+/* the site footer sits inside the list and keeps its own type */
+.root h2:not(footer *),
+.root p:not(footer *) {
     margin: 0;
     font-family: inherit;
 }
@@ -522,7 +523,7 @@
     position: relative;
     width: min(56vw, 820px, calc(var(--tall) * var(--ratio)));
     overflow: hidden;
-    box-shadow: 0 0 0 1px var(--line), 0 24px 70px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
 }
 
 .detailText {
