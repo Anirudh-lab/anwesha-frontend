@@ -1,4 +1,5 @@
 import Head from 'next/head'
+import Seo from '../components/Seo'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import styles from '../styles/oursponsors.module.css'
 import {
@@ -115,12 +116,12 @@ export default function Oursponsors() {
 
     return (
         <div className={styles.pageContainer}>
+            <Seo
+                title="Sponsors &amp; Partners | Anwesha 2027, IIT Patna"
+                description="The sponsors and partners of Anwesha, the annual socio-cultural festival of IIT Patna."
+                path="/oursponsors"
+            />
             <Head>
-                <title>Our Sponsors - Anwesha 2027</title>
-                <meta
-                    name="description"
-                    content="Our Sponsors & Partners — Anwesha 2027, IIT Patna"
-                />
                 <link rel="preconnect" href="https://lh3.googleusercontent.com" />
                 <link rel="dns-prefetch" href="https://lh3.googleusercontent.com" />
             </Head>

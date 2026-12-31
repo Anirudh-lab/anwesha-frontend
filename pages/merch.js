@@ -1,13 +1,14 @@
-import Head from 'next/head'
+import Seo from '../components/Seo'
 import { MarbleButton, SectionFrameMarks } from '../components/Home/shared/HomePrimitives'
 
 export default function MerchandisePage() {
     return (
         <>
-            <Head>
-                <title>Official Merchandise | Anwesha</title>
-                <meta name="description" content="Official Anwesha merchandise — coming soon." />
-            </Head>
+            <Seo
+                title="Official Merchandise | Anwesha 2027, IIT Patna"
+                description="Official merchandise of Anwesha 2027, the annual socio-cultural festival of IIT Patna. Orders are not open at the moment."
+                path="/merch"
+            />
 
             <main
                 className="relative flex min-h-[100dvh] w-full items-center justify-center overflow-hidden px-6 pb-20 pt-28 text-white"

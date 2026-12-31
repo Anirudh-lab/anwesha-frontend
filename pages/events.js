@@ -9,25 +9,30 @@ import {
     sortEventsForGrid,
 } from '../components/Events/eventsData'
 import styles from '../styles/events.module.css'
+import { cacheFor, getPublishedEvents, isPageChange } from '../lib/serverEvents'
 
 const PAGE_TITLE = 'Events | Anwesha 2027, IIT Patna'
 const PAGE_DESCRIPTION =
     "Explore competitions, stage battles, literary contests, fine arts, film, and flagship cultural events at Anwesha 2027, IIT Patna's annual socio-cultural festival."
 const PAGE_URL = 'https://anwesha.iitp.ac.in/events'
 
-const Events = () => {
+/** `initialEvents` comes with the page so that Google finds the links to the events. The browser then looks for news. */
+const Events = ({ initialEvents = null }) => {
     const host = process.env.NEXT_PUBLIC_HOST || '/api/backend'
     const mediaBase = process.env.NEXT_PUBLIC_MEDIA_BASE || ''
 
-    const [events, setEvents] = useState([])
-    const [specialEvents, setSpecialEvents] = useState([])
-    const [subEvents, setSubEvents] = useState([])
-    const [loading, setLoading] = useState(true)
+    const [initial] = useState(() => (initialEvents || []).map((ev) => normalizeEvent(ev, mediaBase)))
+    const [events, setEvents] = useState(() => initial.filter((ev) => !ev.is_special && !ev.parent_event_id))
+    const [specialEvents, setSpecialEvents] = useState(() =>
+        initial.filter((ev) => ev.is_special && !ev.parent_event_id)
+    )
+    const [subEvents, setSubEvents] = useState(() => initial.filter((ev) => ev.parent_event_id))
+    const [loading, setLoading] = useState(!initialEvents)
     const [error, setError] = useState('')
     const [searchQuery, setSearchQuery] = useState('')
 
     const loadEvents = useCallback(async () => {
-        setLoading(true)
+        setLoading(!initialEvents)
         setError('')
 
         try {
@@ -73,6 +78,7 @@ const Events = () => {
             }
         } catch (err) {
             console.error('Failed to fetch events from API:', err)
+            if (initialEvents) return
             setEvents([])
             setSpecialEvents([])
             setSubEvents([])
@@ -82,7 +88,7 @@ const Events = () => {
         } finally {
             setLoading(false)
         }
-    }, [host, mediaBase])
+    }, [host, mediaBase, initialEvents])
 
     useEffect(() => {
         loadEvents()
@@ -178,3 +184,15 @@ const Events = () => {
 }
 
 export default Events
+
+export async function getServerSideProps({ req, res }) {
+    if (isPageChange(req)) return { props: {} }
+    try {
+        const events = await getPublishedEvents()
+        cacheFor(res, 60)
+        return { props: { initialEvents: JSON.parse(JSON.stringify(events)) } }
+    } catch (error) {
+        console.error('Events page without the backend:', error.message)
+        return { props: {} }
+    }
+}

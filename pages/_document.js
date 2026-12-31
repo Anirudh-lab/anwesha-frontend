@@ -9,7 +9,8 @@ export default function Document() {
         "@type": "WebSite",
         "@id": "https://anwesha.iitp.ac.in/#website",
         "url": "https://anwesha.iitp.ac.in",
-        "name": "Anwesha 2027 | IIT Patna",
+        "name": "Anwesha 2027",
+        "alternateName": ["Anwesha", "Anwesha IIT Patna"],
         "description": "Annual Cultural Festival of Indian Institute of Technology Patna",
         "publisher": {
           "@id": "https://anwesha.iitp.ac.in/#organization"
@@ -21,29 +22,6 @@ export default function Document() {
         "name": "IIT Patna",
         "url": "https://www.iitp.ac.in",
         "logo": "https://anwesha.iitp.ac.in/newanweshalogo.svg?v=2027"
-      },
-      {
-        "@type": "Festival",
-        "@id": "https://anwesha.iitp.ac.in/#festival",
-        "name": "Anwesha 2027",
-        "description": "The annual socio-cultural festival of IIT Patna featuring pronites, celebrity performances, cultural competitions, workshops, and exhibitions.",
-        "url": "https://anwesha.iitp.ac.in",
-        "startDate": "2027-02-05",
-        "endDate": "2027-02-07",
-        "eventStatus": "https://schema.org/EventScheduled",
-        "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
-        "location": {
-          "@type": "Place",
-          "name": "Indian Institute of Technology Patna",
-          "address": {
-            "@type": "PostalAddress",
-            "streetAddress": "Bihta",
-            "addressLocality": "Patna",
-            "addressRegion": "Bihar",
-            "postalCode": "801106",
-            "addressCountry": "IN"
-          }
-        }
       }
     ]
   }
@@ -62,8 +40,6 @@ export default function Document() {
         <link rel="icon" href="/logo_no_bg.svg" />
         <meta name="keywords" content="Anwesha, Anwesha 2027, IIT Patna, Cultural Fest, IITP Anwesha, Pronite, Fest Passes, Competitions, Workshops, College Festival, Bihar, East India Fest, Anwesha IITP" />
         <meta name="author" content="Anwesha IIT Patna" />
-        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-        <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
 
         {/* Structured Data (JSON-LD) for Search Engine Rich Results */}
         <script
