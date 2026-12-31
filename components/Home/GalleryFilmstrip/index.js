@@ -3,16 +3,18 @@ import { useReducedMotion } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/dist/ScrollTrigger'
 import { MarbleButton } from '../shared/HomePrimitives'
+import { cloudinaryUrl } from '../../../lib/cloudinary'
 import styles from './GalleryFilmstrip.module.css'
 
 // Primary extracted Figma Frame 239568 filmstrip frames supplemented by existing repo moments.
+const PHONE = 'w_800,c_scale,f_auto,q_auto'
 const FILMSTRIP_IMAGES = [
-    { src: '/home27/gallery/film-left.webp', small: '/home27/gallery/film-left-800.webp', alt: 'Stage performance illuminated in blue and purple lights' },
-    { src: '/home27/gallery/film-center.webp', small: '/home27/gallery/film-center-800.webp', alt: 'Anwesha concert crowd and performers on main stage' },
-    { src: '/home27/gallery/film-right.webp', alt: 'Vocalist performing under dramatic red stage lighting' },
-    { src: '/home27/gallery/moment-dj.webp', small: '/home27/gallery/moment-dj-800.webp', alt: 'DJ night crowd under festival lasers' },
-    { src: '/home27/gallery/moment-band.webp', alt: 'Live band performing during Anwesha pronite' },
-    { src: '/home27/gallery/moment-song.webp', alt: 'Audience celebrating during Anwesha musical evening' },
+    { src: cloudinaryUrl('anwesha/home27/gallery/film-left.webp'), small: cloudinaryUrl('anwesha/home27/gallery/film-left.webp', PHONE), alt: 'Stage performance illuminated in blue and purple lights' },
+    { src: cloudinaryUrl('anwesha/home27/gallery/film-center.webp'), small: cloudinaryUrl('anwesha/home27/gallery/film-center.webp', PHONE), alt: 'Anwesha concert crowd and performers on main stage' },
+    { src: cloudinaryUrl('anwesha/home27/gallery/film-right.webp'), alt: 'Vocalist performing under dramatic red stage lighting' },
+    { src: cloudinaryUrl('anwesha/home27/gallery/moment-dj.webp'), small: cloudinaryUrl('anwesha/home27/gallery/moment-dj.webp', PHONE), alt: 'DJ night crowd under festival lasers' },
+    { src: cloudinaryUrl('anwesha/home27/gallery/moment-band.webp'), alt: 'Live band performing during Anwesha pronite' },
+    { src: cloudinaryUrl('anwesha/home27/gallery/moment-song.webp'), alt: 'Audience celebrating during Anwesha musical evening' },
 ]
 
 // Duplicate slides for seamless infinite horizontal filmstrip loop
