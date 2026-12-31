@@ -16,7 +16,7 @@ export default function PassesTeaser({ dateRange, teamsHref = '#teams' }) {
             </span>
             <h3 className="mt-5 font-display text-3xl text-[#f7f0fa] sm:text-4xl">Passes drop soon</h3>
             <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#c3b5cd] sm:text-base">
-                Fest passes go on sale right here. Pick 1, 2 or all 3 days, and every pass includes Day 3.
+                The 3-Day Pass goes on sale right here and covers the whole fest.
             </p>
             {dateRange && (
                 <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-[rgba(231,193,101,0.35)] bg-[rgba(212,175,78,0.08)] px-4 py-1.5 text-sm font-semibold text-[#F2E279]">
@@ -24,7 +24,7 @@ export default function PassesTeaser({ dateRange, teamsHref = '#teams' }) {
                     {dateRange} · IIT Patna
                 </p>
             )}
-            <ul className="mx-auto mt-8 grid max-w-3xl gap-3 text-left sm:grid-cols-3">
+            <ul className="mx-auto mt-8 grid max-w-sm gap-3 text-left">
                 {PASS_TIERS.map((tier) => (
                     <li key={tier} className="flex flex-col gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-4">
                         <p className="font-semibold text-[#f3ecf7]">{PASS_COPY[tier].name}</p>
