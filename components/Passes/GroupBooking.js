@@ -156,6 +156,8 @@ function Builder({ checkout, me, pack, teammates, setTeammates }) {
     const row = rows.find((entry) => count >= entry.from && count <= entry.to) || rows[rows.length - 1]
     const next = rows.find((entry) => entry.from > count && entry.price < row.price)
     const needed = next ? next.from - count : 0
+    const total = count * row.price
+    const fullTotal = count * (pack.actual_price || pack.price)
 
     return (
         <>
@@ -195,7 +197,13 @@ function Builder({ checkout, me, pack, teammates, setTeammates }) {
             <div className={styles.total} aria-live="polite">
                 <p>
                     {count} × {formatINR(row.price)}
-                    <strong>{formatINR(count * row.price)}</strong>
+                    {fullTotal > total && (
+                        <s>
+                            <span className="sr-only">Earlier price </span>
+                            {formatINR(fullTotal)}
+                        </s>
+                    )}
+                    <strong>{formatINR(total)}</strong>
                 </p>
                 <button type="button" className={styles.pay} disabled={count < 2 || submitting} aria-busy={submitting || undefined} onClick={() => checkoutGroup(teammates.map((person) => person.anwesha_id))}>
                     {submitting && <Spinner />}

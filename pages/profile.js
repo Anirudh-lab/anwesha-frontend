@@ -10,7 +10,6 @@ import Loader from '../components/Loader'
 import IdSubmissionCard from '../components/Profile/IdSubmissionCard'
 import useIdSubmission from '../components/Profile/useIdSubmission'
 import MyAccommodation from '../components/Accommodation/MyAccommodation'
-import AadharUploadModal from '../components/Fest/AadharUploadModal'
 import ReviewNotice from '../components/ExternalPayment/ReviewNotice'
 import useProfileCheckout from '../components/Profile/redesign/useProfileCheckout'
 import { bedsLeft, useCatalogAutoRefresh, useFestCatalog } from '../lib/useFestCatalog'
@@ -45,7 +44,7 @@ import { resolvePosterId } from '../components/Profile/redesign/EventPosters'
 import { StaySection } from '../components/Profile/redesign/StaySection'
 import { ExploreDoors } from '../components/Profile/redesign/ExploreDoors'
 import { HangingIdCard } from '../components/Profile/redesign/HangingIdCard'
-import { DialogTransition, ProfileModals } from '../components/Profile/redesign/ProfileModals'
+import { ProfileModals } from '../components/Profile/redesign/ProfileModals'
 
 const host = process.env.NEXT_PUBLIC_HOST || '/api/backend'
 const mediaBase = process.env.NEXT_PUBLIC_MEDIA_BASE || host
@@ -96,7 +95,6 @@ function Profile() {
     const [myntraLoading, setMyntraLoading] = useState(true)
 
     const [activeModal, setActiveModal] = useState(null)
-    const [aadharModalOpen, setAadharModalOpen] = useState(false)
     const [copiedId, setCopiedId] = useState(false)
     const [lastSynced, setLastSynced] = useState('')
 
@@ -586,7 +584,6 @@ function Profile() {
     const pass = entitlement?.pass || null
     const stay = entitlement?.accommodation || null
     const memberships = me?.memberships || []
-    const aadharUploaded = Boolean(me?.profile?.aadhar_uploaded)
 
     const passActive = Boolean(pass && ['ACTIVE', 'PAYMENT_DUE'].includes(pass.status))
     const stayActive = Boolean(stay && ['ACTIVE', 'PAYMENT_DUE'].includes(stay.status))
@@ -825,7 +822,6 @@ function Profile() {
     const payable = showcaseItems.filter((item) => item.canPay)
     const daysToGo = fest.festStartsAt ? Math.ceil((new Date(fest.festStartsAt).getTime() - Date.now()) / 86400000) : 0
 
-    const openAadhaar = () => setAadharModalOpen(true)
     const openBooking = () => setActiveModal('pass-booking')
 
     const eventsUnavailable = eventsFailed || Boolean(workshopsError)
@@ -868,11 +864,11 @@ function Profile() {
             const rejected = idStatus === 'REJECTED'
             tasks.push({
                 id: 'documents',
-                title: rejected ? 'Upload your ID documents again' : 'Submit your ID documents',
+                title: rejected ? 'Upload your documents again' : 'Upload your documents',
                 text: rejected
-                    ? 'We couldn’t verify the last ones. Clear copies of your college ID and Aadhaar card are needed for entry.'
-                    : 'Your college ID and Aadhaar card are needed for entry at the fest.',
-                actionLabel: rejected ? 'Re-upload documents' : 'Submit documents',
+                    ? 'We couldn’t verify the last ones. Add your Aadhaar card (PDF without a password) and college ID (PNG, JPG or JPEG) again.'
+                    : 'Your registration is done. Add your Aadhaar card (PDF without a password) and college ID (PNG, JPG or JPEG) for entry.',
+                actionLabel: rejected ? 'Re-upload documents' : 'Upload documents',
                 busy: openingDocuments,
                 onAction: openSubmission,
             })
@@ -894,15 +890,6 @@ function Profile() {
                 actionLabel: 'Try again',
                 busy: refreshingAll,
                 onAction: handleRefreshPass,
-            })
-        }
-        if (me && !aadharUploaded && !idVerified && !['UPLOADED', 'REJECTED', 'REQUESTED'].includes(idStatus)) {
-            tasks.push({
-                id: 'aadhaar',
-                title: 'Upload your Aadhaar card',
-                text: 'It’s needed for entry verification at the fest. PDF, PNG or JPG, up to 5 MB.',
-                actionLabel: 'Upload Aadhaar',
-                onAction: openAadhaar,
             })
         }
         if (me && !passActive && !unpaidOrder && fest.passesLive) {
@@ -964,14 +951,8 @@ function Profile() {
         : idStatus === 'UPLOADED'
         ? { value: 'Under verification', note: 'We’ll email you', tone: 'wait' }
         : idStatus === 'REQUESTED'
-        ? { value: 'Documents needed', note: 'Submit now', tone: 'due' }
-        : aadharUploaded
-        ? { value: 'Aadhaar uploaded', note: 'Waiting for check', tone: 'wait' }
-        : !meSettled
-        ? { value: 'Checking…' }
-        : !me
-        ? { value: 'Unavailable', note: 'Try refreshing' }
-        : { value: 'Aadhaar needed', note: 'Not uploaded', tone: 'due' }
+        ? { value: 'Documents needed', note: 'Upload now', tone: 'due' }
+        : { value: 'Not needed yet', note: 'Opens after payment' }
 
     const stayStatus = stayActive
         ? {
@@ -1028,10 +1009,10 @@ function Profile() {
         },
         { id: 'payment', label: 'Payments', target: 'pending', ...paymentStatus },
         {
-            id: 'aadhaar',
-            label: 'Aadhaar check',
+            id: 'documents',
+            label: 'Documents',
             target: 'id-verification',
-            level: idVerified ? 1 : idStatus === 'UPLOADED' || aadharUploaded ? 0.6 : 0,
+            level: idVerified ? 1 : idStatus === 'UPLOADED' ? 0.6 : 0,
             ...idCheckStatus,
         },
         {
@@ -1045,19 +1026,14 @@ function Profile() {
 
     // Whether we know what this student already holds. Until then, nothing offers to sell it again.
     const holdings = me ? 'ready' : meSettled ? 'failed' : 'loading'
-    // While the team is asking for documents, both go through the ID form; sending only Aadhaar would close it.
+    // The server opens the document form only once a pass, stay or event is paid for.
     const documentsAsked = idStatus === 'REQUESTED' || idStatus === 'REJECTED'
+    const documentsDone = idVerified || idStatus === 'UPLOADED'
     const checklist = [
         {
             label: 'Complete your profile',
             done: profileComplete,
             action: idVerified ? null : () => setActiveModal('edit-profile'),
-        },
-        {
-            label: documentsAsked ? 'Submit your ID documents' : 'Upload your Aadhaar card',
-            done: idVerified || idStatus === 'UPLOADED' || (aadharUploaded && !documentsAsked),
-            action: documentsAsked ? openSubmission : openAadhaar,
-            needsHoldings: !documentsAsked,
         },
         { label: 'Get a fest pass', done: passActive, action: openBooking, needsHoldings: true },
         {
@@ -1066,12 +1042,18 @@ function Profile() {
             action: () => scrollTo('accommodation'),
             needsHoldings: true,
         },
+        {
+            label: 'Upload your documents',
+            done: documentsDone,
+            action: documentsAsked ? openSubmission : null,
+            waiting: documentsAsked ? '' : 'After payment',
+        },
     ].map((item) => {
         const unknown = Boolean(item.needsHoldings && !item.done && holdings !== 'ready')
         return {
             ...item,
             action: unknown ? null : item.action,
-            state: item.done ? 'Done' : !unknown ? 'To do' : holdings === 'loading' ? 'Checking…' : 'Unavailable',
+            state: item.done ? 'Done' : item.waiting ? item.waiting : !unknown ? 'To do' : holdings === 'loading' ? 'Checking…' : 'Unavailable',
         }
     })
 
@@ -1228,6 +1210,13 @@ function Profile() {
                                                 )
                                             })}
                                         </ul>
+                                        {!documentsAsked && !documentsDone && (
+                                            <p className={`${styles.small} mt-3`}>
+                                                You don’t need to upload documents before buying a pass. The upload
+                                                opens here after you pay for a pass, stay or event. Keep your Aadhaar
+                                                card (PDF without a password) and college ID (PNG, JPG or JPEG) ready.
+                                            </p>
+                                        )}
                                     </div>
                                 </div>
 
@@ -1349,20 +1338,6 @@ function Profile() {
                     checkout={checkout}
                     onConfirmLogout={handleConfirmLogout}
                 />
-
-                <DialogTransition tone="aadhaar" open={aadharModalOpen}>
-                    {(shown) => (
-                        <AadharUploadModal
-                            open={shown}
-                            onClose={() => setAadharModalOpen(false)}
-                            onUploaded={async () => {
-                                setAadharModalOpen(false)
-                                toast.success('Aadhaar card uploaded.')
-                                await syncAllProfileData({ notify: false })
-                            }}
-                        />
-                    )}
-                </DialogTransition>
             </ProfileCanvas>
         </>
     )

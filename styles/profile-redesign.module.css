@@ -1963,10 +1963,6 @@ button.checkRow:hover .checkLabel {
     --tone: #c5301f;
 }
 
-.popup[data-tone='aadhaar'] {
-    --tone: #12614c;
-}
-
 .popup[data-tone='logout'] {
     --tone: #7a1d17;
     --art: url('/home27/profile/dancer.webp');
@@ -2219,38 +2215,6 @@ button.checkRow:hover .checkLabel {
 
 .photoPrint:hover {
     rotate: 0deg;
-}
-
-/* The shared Aadhaar popup, brought in line with the rest */
-.popup[data-tone='aadhaar'] [class~='uppercase'] {
-    font-size: 0.95rem;
-    letter-spacing: 0;
-    text-transform: none;
-}
-
-.popup[data-tone='aadhaar'] [role='dialog'] > div:last-child {
-    border-top: 2px dashed #dcc4a8;
-}
-
-.popup[data-tone='aadhaar'] [role='dialog'] > div:last-child button {
-    min-height: 46px;
-    padding: 9px 20px;
-    border: 2px solid var(--ink);
-    border-radius: 6px;
-    background: #ffffff;
-    box-shadow: 3px 3px 0 #13a096;
-    color: var(--ink);
-    font-size: 1rem;
-    font-weight: 700;
-}
-
-.popup[data-tone='aadhaar'] [role='dialog'] > div:last-child button:last-child {
-    background: var(--coral);
-    box-shadow: 4px 4px 0 #ee3f3a;
-}
-
-.popup[data-tone='aadhaar'] [role='dialog'] > div:last-child button:hover:not(:disabled) {
-    transform: translate(-2px, -2px);
 }
 
 /* Dialog content */

@@ -119,7 +119,7 @@ export function ProfileFacts({
     )
 }
 
-const STATUS_ICONS = { pass: Ticket, payment: CreditCard, aadhaar: ShieldCheck, stay: Bed }
+const STATUS_ICONS = { pass: Ticket, payment: CreditCard, documents: ShieldCheck, stay: Bed }
 const NOTE_ICONS = { good: CheckCircle2, due: AlertCircle, wait: Clock }
 
 export function StatusOverview({ items, onNavigate }) {

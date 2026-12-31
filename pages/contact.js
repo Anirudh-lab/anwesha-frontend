@@ -6,6 +6,22 @@ import styles from '../styles/contact.module.css'
 
 const CONTACT_EMAIL = 'anweshatroubleshoot@gmail.com'
 
+/** The team works from the spreadsheet, so the message goes there as well as to the inbox. */
+const saveMessage = async (form) => {
+    const data = new FormData(form)
+    const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            name: data.get('user_name'),
+            email: data.get('user_email'),
+            phone: data.get('user_number'),
+            message: data.get('message'),
+        }),
+    })
+    if (!response.ok) throw new Error(`Saving failed with ${response.status}`)
+}
+
 const Contact = () => {
     const form = useRef(null)
     const [sending, setSending] = useState(false)
@@ -16,16 +32,20 @@ const Contact = () => {
         setSending(true)
 
         try {
-            await emailjs.sendForm(
-                'service_3ngn78q',
-                'template_w3widbd',
-                form.current,
-                'NDeri4iyFqfZH9rNw'
-            )
+            // Either way the team has it. Only when both fail does the sender have to try something else
+            await Promise.any([
+                saveMessage(form.current),
+                emailjs.sendForm(
+                    'service_3ngn78q',
+                    'template_w3widbd',
+                    form.current,
+                    'NDeri4iyFqfZH9rNw'
+                ),
+            ])
             form.current?.reset()
             toast.success('Message sent successfully!')
         } catch (error) {
-            console.error(error?.text || error)
+            console.error(error?.errors || error)
             toast.error(
                 `Your message could not be sent. Please email ${CONTACT_EMAIL} instead.`
             )
@@ -90,6 +110,7 @@ const Contact = () => {
                                 name="user_number"
                                 placeholder="Enter your phone number"
                                 autoComplete="tel"
+                                maxLength={30}
                             />
                         </label>
                     </div>
@@ -99,6 +120,7 @@ const Contact = () => {
                         <textarea
                             name="message"
                             placeholder="Type your message here"
+                            maxLength={5000}
                             required
                         />
                     </label>

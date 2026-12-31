@@ -33,6 +33,11 @@
     clip-path: polygon(0 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 0 100%);
 }
 
+/* The cut corner would also cut off a popup opened inside the card */
+.portalCard:has([role='dialog']) {
+    clip-path: none;
+}
+
 .portalCard::after {
     content: '';
     position: absolute;
@@ -138,9 +143,19 @@
     border-color: rgba(20, 16, 43, 0.14) !important;
 }
 
+.creamScope :is(div, li, thead)[class*='bg-[#241530]'] {
+    background-color: rgba(255, 255, 255, 0.62) !important;
+}
+
+/* Popups sit on a dark backdrop, so the see-through panel colour would look grey */
+.creamScope div[role='dialog'][class*='bg-[color:var(--panel'] {
+    background: #fff8ee !important;
+}
+
 /* Text color normalization onto high-contrast ink */
 .creamScope [class*='text-[#f3ecf7]'],
-.creamScope [class*='text-[#f7f0fa]'] {
+.creamScope [class*='text-[#f7f0fa]'],
+.creamScope [class*='text-[#e9ddf0]'] {
     color: #14102b !important;
 }
 

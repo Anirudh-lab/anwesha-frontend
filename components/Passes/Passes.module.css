@@ -664,6 +664,13 @@
     font-weight: 500;
 }
 
+.total s {
+    font: 400 clamp(24px, 2.2vw, 30px) / 1 var(--display);
+    opacity: 0.75;
+    text-decoration-color: #b3154f;
+    text-decoration-thickness: 3px;
+}
+
 .total strong {
     font: 400 clamp(42px, 4vw, 56px) / 1 var(--display);
 }
@@ -1178,7 +1185,8 @@
         font-size: 26px;
     }
 
-    .fee s {
+    .fee s,
+    .total s {
         font-weight: 500;
         text-decoration-color: currentColor;
         text-decoration-thickness: 2px;
