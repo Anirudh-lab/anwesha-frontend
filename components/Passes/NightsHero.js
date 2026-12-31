@@ -6,8 +6,10 @@ import { FALLBACK_FEST_DATES, FEST_DAY_NUMBERS, formatDateRange, formatDayDate }
 import { cx } from '../Fest/ui'
 import { findDay } from './DayCoverage'
 import { PackagePrice, PayButton } from './PassPurchase'
+import SoonTicket from './SoonTicket'
 import useStageIn from './useStageIn'
 import styles from './Passes.module.css'
+import soonStyles from './SoonTicket.module.css'
 
 // Sample tickets only: the QR opens this page, it is never an entry code
 const SAMPLE = { name: 'Your name', college: 'Your college', id: 'YOUR ANWESHA ID', qr: 'https://anwesha.iitp.ac.in/anweshapass' }
@@ -74,11 +76,26 @@ export default function NightsHero({ fest, checkout }) {
             <div className={styles.heroGrid}>
                 <header>
                     <h1 id="nights-title" className={styles.heroTitle}>
-                        {['Three nights.', 'Stars are', 'coming.'].map((line) => (
-                            <span key={line}>
-                                <span data-night-line>{line}</span>{' '}
-                            </span>
-                        ))}
+                        <span>
+                            <span data-night-line>Lights low.</span>{' '}
+                        </span>
+                        <span>
+                            <span data-night-line>
+                                Volume{' '}
+                                <em className={soonStyles.loud}>
+                                    high.
+                                    <span className={soonStyles.level} aria-hidden="true">
+                                        <i />
+                                        <i />
+                                        <i />
+                                        <i />
+                                    </span>
+                                </em>
+                            </span>{' '}
+                        </span>
+                        <span>
+                            <span data-night-line>Go wild.</span>
+                        </span>
                     </h1>
                     <p className={styles.heroDate} data-night-sub>
                         {formatDateRange(nights[0].date, nights[2].date)}, IIT Patna
@@ -89,12 +106,22 @@ export default function NightsHero({ fest, checkout }) {
                         ) : (
                             <>
                                 {packageOpen && <PackagePrice price={packagePrice} actualPrice={checkout.pack?.actual_price} className={styles.fee} />}
-                                <p className={styles.note}>{fest.withStay ? 'Pronite, stay and food included' : 'All three Pronite nights included'}</p>
+                                {packageOpen || fest.loading ? (
+                                    <p className={styles.note}>{fest.withStay ? 'Pronite, stay and food included' : 'All three Pronite nights included'}</p>
+                                ) : (
+                                    <p className={soonStyles.tease}>
+                                        {(fest.withStay ? ['One pass. ', 'Pronite, stay, food. ', 'Zero FOMO.'] : ['One pass. ', 'Three Pronite nights. ', 'Zero FOMO.']).map((part) => (
+                                            <span key={part}>{part}</span>
+                                        ))}
+                                    </p>
+                                )}
                                 {packageOpen && !fest.withStay && <p className={styles.note}>You upload your ID after the payment.</p>}
                                 {packageOpen ? (
                                     fest.stayLive ? <a href="#passes">Grab now</a> : <PayButton checkout={checkout} label="Grab now" />
+                                ) : fest.loading ? (
+                                    <p className={styles.hubSoon}>Checking tickets</p>
                                 ) : (
-                                    <p className={styles.hubSoon}>{fest.loading ? 'Checking tickets' : 'Coming soon'}</p>
+                                    <SoonTicket />
                                 )}
                             </>
                         )}
