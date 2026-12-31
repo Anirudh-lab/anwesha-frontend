@@ -7,7 +7,7 @@ import {
     authenticateWithGoogleIdToken,
     cancelGoogleOneTap,
     disableGoogleAutoSelect,
-    promptGoogleOneTap,
+    promptGoogleOneTapWhenIdle,
     setDefaultGoogleHandler,
 } from '../lib/googleAuth'
 import { isGmail, PERSONAL_EMAIL_MESSAGE } from '../lib/personalEmail'
@@ -456,9 +456,7 @@ const AuthProvider = ({ children }) => {
         const excluded = ONE_TAP_EXCLUDED_PREFIXES.some((prefix) =>
             router.pathname.startsWith(prefix)
         )
-        if (!excluded) {
-            promptGoogleOneTap()
-        }
+        if (!excluded) return promptGoogleOneTapWhenIdle()
     }, [token, router.isReady, router.pathname])
 
     const decodedToken = decodeJwt(token)

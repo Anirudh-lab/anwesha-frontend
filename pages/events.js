@@ -129,12 +129,6 @@ const Events = ({ initialEvents = null }) => {
                     key="twitter:description"
                 />
                 <link rel="icon" href="/logo_no_bg.svg" />
-                <link rel="preconnect" href="https://fonts.googleapis.com" />
-                <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-                <link
-                    href="https://fonts.googleapis.com/css2?family=Italiana&display=swap"
-                    rel="stylesheet"
-                />
             </Head>
 
             <div className={showEmptyWave ? styles.emptyWaveWrap : undefined}>

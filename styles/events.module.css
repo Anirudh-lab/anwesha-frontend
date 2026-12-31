@@ -1,17 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=Italiana&display=swap');
-
 @font-face {
     font-family: 'AnavioSmallCapitalsW01-Bold';
-    src: url('/font/Anavio_Small_Capitals_W01_Bold.ttf') format('truetype');
+    src: url('/font/Anavio_Small_Capitals_W01_Bold.woff2') format('woff2');
     font-weight: 700;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Laila';
-    src: url('/font/Laila-Regular.ttf') format('truetype');
-    font-weight: 400;
     font-style: normal;
     font-display: swap;
 }

@@ -386,12 +386,6 @@ const EventDetails = ({ initialEvent = null, path = '', settled = false }) => {
                     image: shareImage || OG_IMAGE,
                 })}
             />
-            <Head>
-                <link
-                    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap"
-                    rel="stylesheet"
-                />
-            </Head>
             <div className={styles.eventPage}>
                 <div className={styles.eventShell}>
                     <Link className={styles.backLink} href="/events">
