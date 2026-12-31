@@ -42,6 +42,8 @@ const EXTRA_DEVELOPERS = [
     },
     {
         name: 'Goutam Kumar Ghosal',
+        linkedin: 'https://www.linkedin.com/in/goutam-kumar-ghosal-24885a367/',
+        instagram: 'https://www.instagram.com/goutam.py?avpt=ZHkyY2tsODBjZmo5',
         photo: {
             src: '/developers/goutam.webp',
             face: [0.5, 0.332, 0.364],
