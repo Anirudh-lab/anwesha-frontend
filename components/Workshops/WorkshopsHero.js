@@ -65,11 +65,11 @@ function Facts({ catalog }) {
 export default function WorkshopsHero({ catalog }) {
     return (
         <header className="flex flex-col items-center pt-8 text-center sm:pt-16">
-            <p className={cx(SUBTITLE_FONT, 'text-sm font-bold uppercase tracking-[0.2em] text-[#deb25b] sm:text-lg')}>Anwesha 2027 · IIT Patna</p>
-            <h1 className="mt-3 font-['DM_Serif_Display',serif] text-5xl font-normal uppercase leading-none text-[#fff3df] [text-shadow:0_4px_40px_rgba(0,0,0,0.6)] sm:text-7xl lg:text-8xl">
+            <p className={cx(SUBTITLE_FONT, 'text-sm font-bold uppercase tracking-[0.2em] text-[#5eead4] sm:text-lg')}>Anwesha 2027 · IIT Patna</p>
+            <h1 className="mt-3 font-['DM_Serif_Display',serif] text-5xl font-normal uppercase leading-none text-[#ecfdf5] [text-shadow:0_4px_40px_rgba(0,0,0,0.6)] sm:text-7xl lg:text-8xl">
                 Workshops
             </h1>
-            <p className={cx(SUBTITLE_FONT, 'mt-4 text-lg font-bold uppercase tracking-[0.12em] text-[#ffd9a0] sm:text-2xl')}>Two days of hands-on learning</p>
+            <p className={cx(SUBTITLE_FONT, 'mt-4 text-lg font-bold uppercase tracking-[0.12em] text-[#99f6e4] sm:text-2xl')}>Two days of hands-on learning</p>
 
             <p className={cx(BODY_FONT, 'mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[#e6e2d8] sm:text-lg')}>
                 Join live online from anywhere or attend in person at IIT Patna. Pick your workshops, choose a mode for each, and register in minutes.

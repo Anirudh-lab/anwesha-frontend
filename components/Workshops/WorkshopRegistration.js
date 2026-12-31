@@ -290,7 +290,7 @@ function MobileBar({ registration, hidden }) {
     if (hidden || selections.length === 0) return null
     const onContinue = () => (isAuth ? scrollToId('register') : goToLogin())
     return (
-        <div className="fixed inset-x-0 bottom-0 z-[60] border-t border-[rgba(222,178,91,0.3)] bg-[#080d20]/95 px-4 py-3 shadow-[0_-12px_30px_rgba(0,0,0,0.5)] backdrop-blur-md lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-[60] border-t border-[rgba(45,212,191,0.3)] bg-[#04181d]/95 px-4 py-3 shadow-[0_-12px_30px_rgba(0,0,0,0.5)] backdrop-blur-md lg:hidden">
             <div className="mx-auto flex max-w-xl items-center justify-between gap-4">
                 <div className="min-w-0">
                     <p className="truncate text-xs text-[#c3b5cd]">

@@ -70,10 +70,10 @@ export default function WorkshopsPage() {
             </Head>
 
             <div
-                className="relative min-h-screen overflow-x-clip text-[#f6e9dc]"
+                className="relative min-h-screen overflow-x-clip text-[#e6f7f4]"
                 style={{
                     background:
-                        'radial-gradient(ellipse 68% 42% at 50% 6%, rgba(166, 77, 120, 0.22) 0%, transparent 62%), radial-gradient(ellipse 52% 40% at 20% 25%, rgba(53, 32, 68, 0.35) 0%, transparent 68%), linear-gradient(180deg, #080d20 0%, #10152b 45%, #050817 100%)',
+                        'radial-gradient(ellipse 68% 42% at 50% 6%, rgba(20, 184, 166, 0.24) 0%, transparent 62%), radial-gradient(ellipse 52% 40% at 20% 28%, rgba(13, 148, 136, 0.28) 0%, transparent 68%), radial-gradient(ellipse 46% 36% at 82% 72%, rgba(15, 118, 110, 0.22) 0%, transparent 68%), linear-gradient(180deg, #041518 0%, #07242a 48%, #020d10 100%)',
                 }}
             >
                 <SectionFrameMarks />
