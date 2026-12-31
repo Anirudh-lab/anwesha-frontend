@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import Head from 'next/head'
 import { useMyWorkshops, useWorkshopCatalog } from '../lib/useWorkshops'
 import { ErrorBlock } from '../components/Fest/ui'
+import { SectionFrameMarks } from '../components/Home/shared/HomePrimitives'
 import WorkshopCatalog from '../components/Workshops/WorkshopCatalog'
 import WorkshopOrderStatus from '../components/Workshops/WorkshopOrderStatus'
 import WorkshopRegistration from '../components/Workshops/WorkshopRegistration'
@@ -68,8 +69,15 @@ export default function WorkshopsPage() {
                 <meta name="twitter:description" content={PAGE_DESCRIPTION} key="twitter:description" />
             </Head>
 
-            <div className="min-h-screen bg-black bg-[url('/assets/sponsors.png')] bg-repeat bg-[length:100%] md:bg-fixed">
-                <div className="mx-auto w-full max-w-6xl px-4 pb-20 pt-28 text-[#f3ecf7] sm:px-6">
+            <div
+                className="relative min-h-screen overflow-x-clip text-[#f6e9dc]"
+                style={{
+                    background:
+                        'radial-gradient(ellipse 68% 42% at 50% 6%, rgba(166, 77, 120, 0.22) 0%, transparent 62%), radial-gradient(ellipse 52% 40% at 20% 25%, rgba(53, 32, 68, 0.35) 0%, transparent 68%), linear-gradient(180deg, #080d20 0%, #10152b 45%, #050817 100%)',
+                }}
+            >
+                <SectionFrameMarks />
+                <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-20 pt-28 sm:px-6">
                     <WorkshopsHero catalog={catalog} />
 
                     <div className="mt-16 space-y-24 sm:mt-20 sm:space-y-32">
