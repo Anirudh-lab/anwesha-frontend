@@ -1970,7 +1970,7 @@ button.checkRow:hover .checkLabel {
     --art-size: auto 112px;
 }
 
-.popup[data-tone='logout'] [role='dialog'] > div:first-child::before {
+.popup[data-tone='logout'] [role='dialog'] > div[data-part='title']::before {
     filter: brightness(0) invert(0.93) sepia(0.35);
 }
 
@@ -1984,7 +1984,7 @@ button.checkRow:hover .checkLabel {
 }
 
 /* Header */
-.popup [role='dialog'] > div:first-child {
+.popup [role='dialog'] > div[data-part='title'] {
     position: relative;
     flex-shrink: 0;
     min-height: 124px;
@@ -1994,7 +1994,7 @@ button.checkRow:hover .checkLabel {
     overflow: hidden;
 }
 
-.popup [role='dialog'] > div:first-child::before {
+.popup [role='dialog'] > div[data-part='title']::before {
     position: absolute;
     right: 58px;
     bottom: 12px;
@@ -2005,7 +2005,7 @@ button.checkRow:hover .checkLabel {
     content: '';
 }
 
-.popup[data-tone='edit'] [role='dialog'] > div:first-child::before {
+.popup[data-tone='edit'] [role='dialog'] > div[data-part='title']::before {
     right: 0;
     bottom: 0;
     width: 46%;
@@ -2021,7 +2021,7 @@ button.checkRow:hover .checkLabel {
     }
 }
 
-.popup [role='dialog'] > div:first-child::after {
+.popup [role='dialog'] > div[data-part='title']::after {
     position: absolute;
     right: 0;
     bottom: -1px;
@@ -2041,16 +2041,16 @@ button.checkRow:hover .checkLabel {
     }
 }
 
-.popup [role='dialog'] > div:first-child > * {
+.popup [role='dialog'] > div[data-part='title'] > * {
     position: relative;
     z-index: 1;
 }
 
-.popup [role='dialog'] > div:first-child > div {
+.popup [role='dialog'] > div[data-part='title'] > div {
     max-width: calc(100% - 200px);
 }
 
-.popup[data-tone='edit'] [role='dialog'] > div:first-child > div {
+.popup[data-tone='edit'] [role='dialog'] > div[data-part='title'] > div {
     max-width: 54%;
 }
 
@@ -2062,7 +2062,7 @@ button.checkRow:hover .checkLabel {
     line-height: 1 !important;
 }
 
-.popup [role='dialog'] > div:first-child p {
+.popup [role='dialog'] > div[data-part='title'] p {
     margin-top: 7px;
     color: #ffffff;
     font-size: 0.95rem;
@@ -2511,18 +2511,18 @@ button.checkRow:hover .checkLabel {
 }
 
 @media (max-width: 640px) {
-    .popup [role='dialog'] > div:first-child {
+    .popup [role='dialog'] > div[data-part='title'] {
         min-height: 108px;
         padding: 18px 16px 40px;
     }
 
-    .popup [role='dialog'] > div:first-child::before {
+    .popup [role='dialog'] > div[data-part='title']::before {
         right: 44px;
         width: 130px;
         height: 88px;
     }
 
-    .popup [role='dialog'] > div:first-child > div {
+    .popup [role='dialog'] > div[data-part='title'] > div {
         max-width: calc(100% - 165px);
     }
 
@@ -2530,7 +2530,7 @@ button.checkRow:hover .checkLabel {
         font-size: 1.6rem;
     }
 
-    .popup [role='dialog'] > div:first-child p {
+    .popup [role='dialog'] > div[data-part='title'] p {
         font-size: 0.88rem;
     }
 

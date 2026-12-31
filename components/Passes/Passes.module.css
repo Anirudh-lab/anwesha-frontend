@@ -1550,29 +1550,23 @@
         max-width: 1020px;
     }
 
-    .request [role='dialog'] > * {
-        grid-column: 2;
-    }
-
-    .request [role='dialog'] > :nth-child(1),
-    .request [role='dialog'] > :nth-child(2) {
+    /* By name, not by position: browser extensions such as Grammarly put elements of their own in here */
+    .request [data-part='title'] {
         grid-column: 1;
-        border: 0;
-    }
-
-    /* The title */
-    .request [role='dialog'] > :nth-child(2) {
         grid-row: 1;
+        border: 0;
         padding: 40px 32px 0;
         background: rgba(28, 124, 152, 0.3);
     }
 
-    .request [role='dialog'] > :nth-child(3) {
+    .request [data-part='body'] {
+        grid-column: 2;
         grid-row: 1 / span 2;
         padding: 40px 36px 20px;
     }
 
-    .request [role='dialog'] > :nth-child(4) {
+    .request [data-part='footer'] {
+        grid-column: 2;
         grid-row: 3;
         padding: 16px 36px 24px;
         border-top: 0;
@@ -1599,6 +1593,7 @@
 
     .request .requestNext {
         display: block;
+        grid-column: 1;
         grid-row: 2 / span 2;
         padding: 32px;
         background: linear-gradient(rgba(28, 124, 152, 0.3), rgba(28, 124, 152, 0.1));

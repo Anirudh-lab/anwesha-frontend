@@ -66,12 +66,12 @@ export default function AnweshaPassPage() {
             <div className={styles.page}>
                 <DotField />
                 <NightsHero fest={fest} checkout={checkout} />
+                <TeamsSection memberships={leaderMemberships(me)} />
                 <PassPurchase checkout={checkout} fest={fest}>
                     <CheckoutStatus checkout={checkout} />
                 </PassPurchase>
                 <Lineup />
                 <GroupBooking checkout={checkout} fest={fest} profile={auth?.state?.user} />
-                <TeamsSection memberships={leaderMemberships(me)} />
                 <PassesFaq fest={fest} />
             </div>
         </>

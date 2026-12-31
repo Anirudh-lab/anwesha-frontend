@@ -115,6 +115,7 @@ const Orbit = forwardRef(function Orbit({ people }, ref) {
         }
 
         const draw = () => {
+            if (!raysRef.current) return // The page is being left
             const lean = Math.max(-14, Math.min(14, state.speed * -3))
             cardsRef.current.slice(0, count).forEach((card, i) => {
                 if (!card) return

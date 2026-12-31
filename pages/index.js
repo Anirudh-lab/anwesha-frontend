@@ -15,7 +15,7 @@ import StayOnCampus from '../components/Home/StayOnCampus'
 import MerchandiseSection from '../components/Home/Merchandise'
 import GalleryFilmstrip from '../components/Home/GalleryFilmstrip'
 import AftermovieSection from '../components/Home/Aftermovie'
-import ThemeSection from '../components/Home/ThemeSection'
+import ThemeSoon from '../components/Home/ThemeSoon'
 import SponsorsSection from '../components/Home/Sponsors'
 
 /**
@@ -142,7 +142,7 @@ const IndexPage = () => {
                 <FestPassesSection  />
                 <ContingentCall />
                 <SectionSeam above={90} below={60} />
-                <ThemeSection />
+                <ThemeSoon />
                 <SectionSeam above={140} below={90} />
                 <StayOnCampus />
                 <SectionSeam above={90} below={70} />

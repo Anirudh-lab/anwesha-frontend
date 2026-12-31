@@ -50,6 +50,7 @@ function useCollageRail(count) {
             if (!frame) frame = requestAnimationFrame(draw)
         }
         const observer = new ResizeObserver(() => {
+            if (!railRef.current) return // The page is being left
             rests = panels.map(restOf)
             wake()
         })
@@ -65,6 +66,7 @@ function useCollageRail(count) {
     const goTo = useCallback(
         (index) => {
             const rail = railRef.current
+            if (!rail) return // The page is being left
             const panel = rail.querySelectorAll('[data-panel]')[Math.max(0, Math.min(count - 1, index))]
             rail.scrollTo({ left: restOf(panel), behavior: prefersStill() ? 'auto' : 'smooth' })
         },

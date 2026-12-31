@@ -198,7 +198,11 @@ function Profile() {
         fetchMyntraStatus()
     }, [userData?.state?.user])
 
+    // Only the newest request may change the page, so a late answer cannot bring back old details
+    const newestRegistrations = useRef(0)
     const fetchRegistrations = useCallback(async () => {
+        const request = ++newestRegistrations.current
+        const isOld = () => request !== newestRegistrations.current
         if (!userData?.isAuth || !userData?.state?.user?.anwesha_id) {
             if (userData?.state?.user) setEventsSettled(true)
             return
@@ -216,6 +220,7 @@ function Profile() {
                 throw new Error(`HTTP error! Status: ${response.status}`)
             }
             const data = await response.json()
+            if (isOld()) return
             setEventsFailed(false)
             setTicket(data.ticket || null)
 
@@ -270,6 +275,7 @@ function Profile() {
 
             setEvents({ solo: soloEvents, team: teamEvents })
         } catch {
+            if (isOld()) return
             setEventsFailed(true)
             try {
                 const res = await fetch(`${host}/event/myevents`, {
@@ -280,6 +286,7 @@ function Profile() {
                 // Keep whatever is already on screen when both endpoints fail.
                 if (!res.ok) return
                 const result = await res.json()
+                if (isOld()) return
                 setEventsFailed(false)
                 setEvents({
                     solo: Array.isArray(result?.solo) ? result.solo : [],
@@ -289,7 +296,7 @@ function Profile() {
                 // Leave empty if both endpoints fail
             }
         } finally {
-            setEventsSettled(true)
+            if (!isOld()) setEventsSettled(true)
         }
     }, [userData?.isAuth, userData?.state?.user?.anwesha_id])
 
@@ -327,8 +334,12 @@ function Profile() {
 
     useEffect(() => {
         fetchRegistrations()
+    }, [fetchRegistrations])
+
+    // The same for everyone, so it does not wait for or follow the account
+    useEffect(() => {
         loadEventCatalog()
-    }, [fetchRegistrations, loadEventCatalog])
+    }, [loadEventCatalog])
 
     const refreshingRef = useRef(false)
     const syncFnsRef = useRef({})
