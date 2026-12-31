@@ -19,7 +19,7 @@ const PAGE_URL = 'https://anwesha.iitp.ac.in/anweshapass'
 const PAGE_TITLE = 'Fest Passes & College Registration | Anwesha 2027, IIT Patna'
 const PAGE_DESCRIPTION =
     'One pass for Anwesha 2027 at IIT Patna, 5 to 7 February: all three Pronite nights. Book together in a group of up to 10 and pay less.'
-const OG_IMAGE = 'https://anwesha.iitp.ac.in/newanweshalogo.svg?v=2027'
+const OG_IMAGE = 'https://anwesha.iitp.ac.in/og-image.jpg'
 
 function useHashScroll(ready) {
     useEffect(() => {

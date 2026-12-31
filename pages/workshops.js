@@ -15,7 +15,7 @@ const PAGE_URL = 'https://anwesha.iitp.ac.in/workshops'
 const PAGE_TITLE = 'Workshops | Anwesha 2027, IIT Patna'
 const PAGE_DESCRIPTION =
     'Register for 2-day workshops at Anwesha 2027, IIT Patna. Learn AI, cyber security, web development, robotics, data science and more, online or offline.'
-const OG_IMAGE = 'https://anwesha.iitp.ac.in/newanweshalogo.svg?v=2027'
+const OG_IMAGE = 'https://anwesha.iitp.ac.in/og-image.jpg'
 
 const smoothScroll = (target) => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches

@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react'
-import Head from 'next/head'
+import Seo from '../components/Seo'
 import emailjs from '@emailjs/browser'
 import { CreditCard, Mail, MapPin, Phone } from 'lucide-react'
 import { toast } from 'react-toastify'
@@ -65,13 +65,11 @@ const Contact = () => {
 
     return (
         <>
-            <Head>
-                <title>Contact Us | Anwesha 2027 · IIT Patna</title>
-                <meta
-                    name="description"
-                    content="Questions about Anwesha 2027 at IIT Patna? Write to the team or call us."
-                />
-            </Head>
+            <Seo
+                title="Contact Us | Anwesha 2027, IIT Patna"
+                description="Questions about Anwesha 2027 at IIT Patna? Write to the team or call us."
+                path="/contact"
+            />
 
             <div className={`${page.page} ${page.rulebook} ${styles.page}`}>
                 <header className={styles.top}>

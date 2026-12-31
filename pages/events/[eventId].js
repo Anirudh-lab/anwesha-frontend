@@ -2,6 +2,7 @@ import React, { useEffect, useState, useContext } from 'react'
 import { FiCheckCircle } from 'react-icons/fi'
 import { useRouter } from 'next/router'
 import Head from 'next/head'
+import Link from 'next/link'
 import { AuthContext } from '../../components/authContext'
 import { soloEventRegistrationNew } from '../../components/Event Registration/soloEventRegistration'
 import { useStayQuestion } from '../../components/Event Registration/eventStay'
@@ -17,14 +18,35 @@ import {
     isLocalAssetPath,
     makePosterUrl as resolvePosterUrl,
 } from '../../components/Events/eventsData'
+import Seo from '../../components/Seo'
+import { eventPath, matchesEventAddress } from '../../lib/eventAddress'
+import { cacheFor, getPublishedEvent, getPublishedEvents, isPageChange } from '../../lib/serverEvents'
+import { OG_IMAGE } from '../../lib/site'
+import { eventStructuredData } from '../../lib/structuredData'
 
 const IST = { timeZone: 'Asia/Kolkata' }
+
+// Node and browsers disagree on this space, which would make React draw the page again
+const plainSpaces = (text) => text.replace(/[\u202f\u00a0]/g, ' ')
 
 const formatDay = (date) =>
     date.toLocaleDateString('en-IN', { ...IST, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
 
 const formatTime = (date) =>
-    date.toLocaleTimeString('en-IN', { ...IST, hour: 'numeric', minute: '2-digit' })
+    plainSpaces(date.toLocaleTimeString('en-IN', { ...IST, hour: 'numeric', minute: '2-digit' }))
+
+/** An event's text without HTML, cut at a word for search results. */
+const summaryOf = (text, max = 155) => {
+    const clean = String(text || '')
+        .replace(/<[^>]*>?/gm, ' ')
+        .replace(/\\n/g, ' ')
+        .replace(/&nbsp;/g, ' ')
+        .replace(/&amp;/g, '&')
+        .replace(/\s+/g, ' ')
+        .trim()
+    if (clean.length <= max) return clean
+    return `${clean.slice(0, max).replace(/\s+\S*$/, '').replace(/[\s,.;:!?-]+$/, '')}…`
+}
 
 const getSchedule = (start, end) => {
     const startDate = start ? new Date(start) : null
@@ -62,12 +84,17 @@ const getOrganizers = (organizer) => {
         .filter((person) => person.name)
 }
 
-const EventDetailsPage = () => {
+/**
+ * `initialEvent` comes with the page so that Google and link previews can read it; the browser then looks for newer
+ * details. `settled` is false when only the browser can tell: after a click on a link, or when the backend did not
+ * answer the server.
+ */
+const EventDetails = ({ initialEvent = null, path = '', settled = false }) => {
     const router = useRouter()
     const { eventId } = router.query
     const userData = useContext(AuthContext)
-    const [event, setEvent] = useState(null)
-    const [loading, setLoading] = useState(true)
+    const [event, setEvent] = useState(initialEvent)
+    const [loading, setLoading] = useState(!settled)
 
     const host = process.env.NEXT_PUBLIC_HOST || '/api/backend'
     const mediaBase = process.env.NEXT_PUBLIC_MEDIA_BASE || host
@@ -76,16 +103,8 @@ const EventDetailsPage = () => {
         if (!eventId) return
 
         const fetchEvent = async () => {
-            setLoading(true)
-            setEvent(null)
             try {
-                const targetIdLower = String(eventId || '').toLowerCase().replace(/[\s_-]+/g, '')
-                const matchesEvent = (e) => {
-                    if (!e) return false
-                    if (e.id === eventId || e._id === eventId) return true
-                    const name = (e.name || e.title || '').toLowerCase().replace(/[\s_-]+/g, '')
-                    return Boolean(name && name === targetIdLower)
-                }
+                const matchesEvent = (e) => matchesEventAddress(e, eventId)
 
                 let foundEvent = null
 
@@ -184,6 +203,9 @@ const EventDetailsPage = () => {
                         resolvedPoster = resolvePosterUrl(candidatePoster, mediaBase) || DEFAULT_POSTER
                     }
 
+                    // The address of a poster is signed anew each time: keep the one that is already on the page
+                    if (isAbsolutePosterUrl(initialEvent?.poster)) resolvedPoster = initialEvent.poster
+
                     setEvent({
                         ...foundEvent,
                         poster: resolvedPoster,
@@ -199,7 +221,7 @@ const EventDetailsPage = () => {
         }
 
         fetchEvent()
-    }, [eventId, host, mediaBase])
+    }, [eventId, host, mediaBase, initialEvent])
 
     const [registeringId, setRegisteringId] = useState('')
     const [registrationResult, setRegistrationResult] = useState(null)
@@ -268,7 +290,6 @@ const EventDetailsPage = () => {
             <>
                 <Head>
                     <title>Loading Event - Anwesha 2027</title>
-                    <link rel="icon" href="/logo_no_bg.svg" />
                 </Head>
                 <div className={styles.eventPage}>
                     <Loader label="Loading event…" fullPage />
@@ -282,7 +303,7 @@ const EventDetailsPage = () => {
             <>
                 <Head>
                     <title>Event Not Found - Anwesha 2027</title>
-                    <link rel="icon" href="/logo_no_bg.svg" />
+                    <meta name="robots" content="noindex, follow" />
                 </Head>
                 <div className={styles.eventPage}>
                     <div className={styles.state}>
@@ -336,25 +357,36 @@ const EventDetailsPage = () => {
         teamSize && { label: 'Team size', value: teamSize, Icon: Users },
         prize && { label: 'Prizes', value: prize, Icon: Trophy },
     ].filter(Boolean)
-    const cleanDesc = (event.description || event.Description || '').replace(/<[^>]*>?/gm, '').slice(0, 160)
-    const eventUrl = `https://anwesha.iitp.ac.in/events/${eventId}`
-    const posterImg = event.poster_url || event.poster || '/home/logo.png'
+    const cleanDesc = summaryOf(event.description || event.Description)
+    const pageTitle = title
+        ? `${title} | Anwesha 2027, IIT Patna`
+        : 'Event Details | Anwesha 2027, IIT Patna'
+    const pageDescription = cleanDesc || `${title} at Anwesha 2027, the annual socio-cultural festival of IIT Patna.`
+    const pagePath = path || eventPath(event)
+    const rawPoster = event.poster_url || event.poster
+    // Signed poster addresses stop working after a while, this one always leads to the poster
+    const shareImage =
+        rawPoster && rawPoster !== DEFAULT_POSTER
+            ? `/api/backend/events/${encodeURIComponent(event.id || event._id)}/poster?redirect=true`
+            : undefined
 
     return (
         <>
+            <Seo
+                title={pageTitle}
+                description={pageDescription}
+                path={pagePath}
+                image={shareImage}
+                imageAlt={`${title} at Anwesha 2027`}
+                jsonLd={eventStructuredData({
+                    event,
+                    title,
+                    description: pageDescription,
+                    path: pagePath,
+                    image: shareImage || OG_IMAGE,
+                })}
+            />
             <Head>
-                <title>{title ? `${title} - Anwesha 2027 | IIT Patna` : 'Event Details - Anwesha 2027'}</title>
-                <link rel="icon" href="/logo_no_bg.svg" />
-                {cleanDesc && <meta name="description" content={cleanDesc} />}
-                <link rel="canonical" href={eventUrl} />
-                <meta property="og:title" content={`${title} - Anwesha 2027 | IIT Patna`} />
-                {cleanDesc && <meta property="og:description" content={cleanDesc} />}
-                <meta property="og:url" content={eventUrl} />
-                <meta property="og:type" content="website" />
-                <meta property="og:image" content={posterImg.startsWith('http') ? posterImg : `https://anwesha.iitp.ac.in${posterImg.startsWith('/') ? '' : '/'}${posterImg}`} />
-                <meta name="twitter:card" content="summary_large_image" />
-                <meta name="twitter:title" content={`${title} - Anwesha 2027 | IIT Patna`} />
-                {cleanDesc && <meta name="twitter:description" content={cleanDesc} />}
                 <link
                     href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap"
                     rel="stylesheet"
@@ -362,10 +394,10 @@ const EventDetailsPage = () => {
             </Head>
             <div className={styles.eventPage}>
                 <div className={styles.eventShell}>
-                    <button className={styles.backLink} onClick={() => router.push('/events')}>
+                    <Link className={styles.backLink} href="/events">
                         <ArrowLeft size={16} aria-hidden="true" />
                         All events
-                    </button>
+                    </Link>
 
                     <header className={styles.hero}>
                         <h1 className={styles.eventTitle}>{title}</h1>
@@ -559,4 +591,33 @@ const EventDetailsPage = () => {
     )
 }
 
-export default EventDetailsPage
+/** Without the key, the details of one event would stay while the next one loads. */
+export default function EventDetailsPage(props) {
+    const { query } = useRouter()
+    return <EventDetails key={query.eventId} {...props} />
+}
+
+export async function getServerSideProps({ params, req, res }) {
+    const address = params.eventId
+    if (isPageChange(req)) return { props: {} }
+
+    try {
+        const found = await getPublishedEvent(address)
+        if (found) {
+            const candidate = found.poster_url || found.poster || found.poster_file || ''
+            const poster = isAbsolutePosterUrl(candidate) || isLocalAssetPath(candidate) ? candidate : ''
+            const initialEvent = { ...found, name: found.name || found.title || '', poster, poster_url: poster }
+            const path = eventPath(found, await getPublishedEvents())
+            cacheFor(res, 60)
+            // Takes out undefined values, which Next.js refuses
+            return { props: { initialEvent: JSON.parse(JSON.stringify(initialEvent)), path, settled: true } }
+        }
+        res.statusCode = 404
+        return { props: { settled: true } }
+    } catch (error) {
+        console.error('Event page without the backend:', error.message)
+        // "Try again later" keeps Google from forgetting a page that exists. The browser tries by itself.
+        res.statusCode = 503
+        return { props: {} }
+    }
+}

@@ -1,4 +1,4 @@
-import Head from 'next/head'
+import Seo from '../components/Seo'
 import { useEffect, useState } from 'react'
 import DevelopersStage from '../components/Developers/DevelopersStage'
 import { fetchTeamSectionsFromSheet } from '../lib/teamSheet'
@@ -42,13 +42,11 @@ export default function DevelopersPage({ initialMembers }) {
 
     return (
         <>
-            <Head>
-                <title>Developers - Anwesha 2027</title>
-                <meta
-                    name="description"
-                    content="Meet the Web & App Development team of Anwesha 2027, IIT Patna."
-                />
-            </Head>
+            <Seo
+                title="Developers | Anwesha 2027, IIT Patna"
+                description="Meet the Web &amp; App Development team of Anwesha 2027, IIT Patna."
+                path="/developers"
+            />
             <DevelopersStage members={members} />
         </>
     )

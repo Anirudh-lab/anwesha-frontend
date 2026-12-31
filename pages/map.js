@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import Head from 'next/head'
+import Seo from '../components/Seo'
 
 // The map is a self-contained document (public/campus-map-embed.html). It is framed so its
 // global styles and scripts stay isolated from the rest of the site.
@@ -39,12 +40,12 @@ export default function CampusMap() {
 
     return (
         <>
+            <Seo
+                title="IIT Patna Campus Map | Anwesha 2027"
+                description="Interactive 2D and 3D map of the IIT Patna campus. Find venues, hostels, food and gates, and get directions during Anwesha 2027."
+                path="/map"
+            />
             <Head>
-                <title>Campus Map | Anwesha 2027</title>
-                <meta
-                    name="description"
-                    content="Interactive 2D and 3D map of the IIT Patna campus. Find venues, hostels, food and gates, and get directions during Anwesha 2027."
-                />
                 <meta
                     key="viewport"
                     name="viewport"
