@@ -32,7 +32,7 @@ export function ExploreDoors() {
                                 loading="lazy"
                             />
                             <img
-                                src="/home27/hero/passes-crowd.webp"
+                                src="/home27/hero/passes-crowd-900.webp"
                                 alt=""
                                 className={styles.doorCrowd}
                                 loading="lazy"

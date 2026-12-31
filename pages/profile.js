@@ -42,6 +42,7 @@ import { EntryPass } from '../components/Profile/redesign/EntryPass'
 import { EventsList } from '../components/Profile/redesign/EventsList'
 import { resolvePosterId } from '../components/Profile/redesign/EventPosters'
 import { BookedStay } from '../components/Profile/redesign/StaySection'
+import { eventsIn, loadPublic } from '../lib/publicData'
 import { ExploreDoors } from '../components/Profile/redesign/ExploreDoors'
 import { HangingIdCard } from '../components/Profile/redesign/HangingIdCard'
 import { ProfileModals } from '../components/Profile/redesign/ProfileModals'
@@ -302,21 +303,10 @@ function Profile() {
 
     const loadEventCatalog = useCallback(async () => {
         try {
-            const collected = []
-            const [eventsRes, specialRes] = await Promise.all([
-                fetch(`${host}/events`).catch(() => null),
-                fetch(`${host}/events/special`).catch(() => null),
-            ])
-            if (eventsRes?.ok) {
-                const d = await eventsRes.json().catch(() => null)
-                const arr = Array.isArray(d) ? d : d?.events || []
-                collected.push(...arr)
-            }
-            if (specialRes?.ok) {
-                const d = await specialRes.json().catch(() => null)
-                const arr = Array.isArray(d) ? d : d?.events || d?.special_events || d?.specialEvents || d?.data || []
-                collected.push(...arr)
-            }
+            const lists = await Promise.all(
+                ['/events', '/events/special'].map((path) => loadPublic(path).then(eventsIn).catch(() => []))
+            )
+            const collected = lists.flat()
             if (collected.length === 0) {
                 const localRes = await fetch('/events/events_data.json').catch(() => null)
                 if (localRes?.ok) {
@@ -1134,7 +1124,7 @@ function Profile() {
                             aria-labelledby="passes-title"
                         >
                             <div className={styles.beams} aria-hidden="true" />
-                            <img src="/home27/hero/passes-crowd.webp" alt="" className={styles.crowd} loading="lazy" />
+                            <img src="/home27/hero/passes-crowd-900.webp" alt="" className={styles.crowd} loading="lazy" />
                             <div className={styles.container} data-reveal>
                                 <div className={styles.sectionHead}>
                                     <h2 id="passes-title" className={styles.sectionTitle}>

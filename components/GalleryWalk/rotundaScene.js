@@ -193,7 +193,7 @@ export function createRotunda({
     const box = keep(new THREE.BoxGeometry(1, 1, 1))
 
     /* sky, floor, walls */
-    const sky = keep(loader.load('/gallery/figma/sky-bg.jpg'))
+    const sky = keep(loader.load('/gallery/figma/sky-bg.webp'))
     sky.colorSpace = THREE.SRGBColorSpace
     sky.wrapS = THREE.MirroredRepeatWrapping
     sky.repeat.set(4, 1)
