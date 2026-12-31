@@ -193,7 +193,7 @@ export const FOLDS = [
 function Origami({ folds, total }) {
     return (
         <div className={styles.sun} style={{ '--glow': 0.35 + (0.65 * folds) / total }} aria-hidden="true">
-            {folds >= FOLDS.length ? (
+            {folds >= Math.min(total, FOLDS.length) ? (
                 <img key={folds} src="/home27/hero/layer-bird.webp" alt="" />
             ) : (
                 <svg key={folds} viewBox="0 0 200 200">

@@ -12,7 +12,7 @@ import useIdSubmission from '../components/Profile/useIdSubmission'
 import MyAccommodation from '../components/Accommodation/MyAccommodation'
 import ReviewNotice from '../components/ExternalPayment/ReviewNotice'
 import useProfileCheckout from '../components/Profile/redesign/useProfileCheckout'
-import { bedsLeft, useCatalogAutoRefresh, useFestCatalog } from '../lib/useFestCatalog'
+import { useCatalogAutoRefresh, useFestCatalog } from '../lib/useFestCatalog'
 import useFestMe from '../lib/useFestMe'
 import { useMyWorkshops } from '../lib/useWorkshops'
 import { startPayment } from '../lib/atomPay'
@@ -41,7 +41,7 @@ import { SectionNav } from '../components/Profile/redesign/SectionNav'
 import { EntryPass } from '../components/Profile/redesign/EntryPass'
 import { EventsList } from '../components/Profile/redesign/EventsList'
 import { resolvePosterId } from '../components/Profile/redesign/EventPosters'
-import { StaySection } from '../components/Profile/redesign/StaySection'
+import { BookedStay } from '../components/Profile/redesign/StaySection'
 import { ExploreDoors } from '../components/Profile/redesign/ExploreDoors'
 import { HangingIdCard } from '../components/Profile/redesign/HangingIdCard'
 import { ProfileModals } from '../components/Profile/redesign/ProfileModals'
@@ -88,6 +88,7 @@ function Profile() {
     const { opening: openingDocuments, openSubmission } = useIdSubmission(userData?.getAuthHeaders)
     const [refreshingAll, setRefreshingAll] = useState(false)
     const [accRefreshKey, setAccRefreshKey] = useState(0)
+    const [hasStayRequests, setHasStayRequests] = useState(false)
     const [uploadingPhoto, setUploadingPhoto] = useState(false)
     const [profileSaving, setProfileSaving] = useState(false)
 
@@ -813,9 +814,6 @@ function Profile() {
 
     const idStatus = profDetails?.id_card_status
     const profileComplete = Boolean(profDetails.full_name && profDetails.phone_number && collegeName)
-    const allStaysSoldOut =
-        Boolean(fest.stayOpen) &&
-        fest.stayVariants.every((entry) => bedsLeft(entry, 'MALE') + bedsLeft(entry, 'FEMALE') <= 0)
     const stayStatusLabel = stay ? ENTITLEMENT_STATUS[stay.status]?.label || stay.status : ''
     const ticketLink = ticket?.available && ticket?.link ? ticket.link : null
     const ticketNote = ticket?.reason ? TICKET_NOTES[ticket.reason] || '' : ''
@@ -954,24 +952,11 @@ function Profile() {
         ? { value: 'Documents needed', note: 'Upload now', tone: 'due' }
         : { value: 'Not needed yet', note: 'Opens after payment' }
 
-    const stayStatus = stayActive
-        ? {
-              value: stayName(stay.variant, stay.label),
-              note: stay.room_number ? `Room ${stay.room_number}` : 'Room not allotted yet',
-              tone: stay.room_number ? 'good' : 'wait',
-          }
-        : !meSettled
-        ? { value: 'Checking…' }
-        : !me
-        ? { value: 'Unavailable', note: 'Try refreshing' }
-        : {
-              value: 'Not booked',
-              note: allStaysSoldOut
-                  ? 'Sold out'
-                  : fest.stayOpen
-                  ? `Optional, from ${formatINR(fest.stayStartingPrice)}`
-                  : 'Booking opens soon',
-          }
+    const stayStatus = stayActive && {
+        value: stayName(stay.variant, stay.label),
+        note: stay.room_number ? `Room ${stay.room_number}` : 'Room not allotted yet',
+        tone: stay.room_number ? 'good' : 'wait',
+    }
 
     const openOrder = Boolean(unpaidOrder && !unpaidOrder.payment_review_id)
     const dueCount = payable.length + (openOrder ? 1 : 0)
@@ -1015,13 +1000,10 @@ function Profile() {
             level: idVerified ? 1 : idStatus === 'UPLOADED' ? 0.6 : 0,
             ...idCheckStatus,
         },
-        {
-            id: 'stay',
-            label: 'Accommodation',
-            target: 'accommodation',
-            level: stayActive ? 1 : 0,
-            ...stayStatus,
-        },
+        // Only once a stay is booked
+        ...(stayActive
+            ? [{ id: 'stay', label: 'Accommodation', target: 'accommodation', level: 1, ...stayStatus }]
+            : []),
     ]
 
     // Whether we know what this student already holds. Until then, nothing offers to sell it again.
@@ -1036,12 +1018,12 @@ function Profile() {
             action: idVerified ? null : () => setActiveModal('edit-profile'),
         },
         { label: 'Get a fest pass', done: passActive, action: openBooking, needsHoldings: true },
-        {
-            label: 'Book a campus stay (optional)',
-            done: stayActive,
-            action: () => scrollTo('accommodation'),
-            needsHoldings: true,
-        },
+        // {
+        //     label: 'Book a campus stay (optional)',
+        //     done: stayActive,
+        //     action: () => scrollTo('accommodation'),
+        //     needsHoldings: true,
+        // },
         {
             label: 'Upload your documents',
             done: documentsDone,
@@ -1220,6 +1202,26 @@ function Profile() {
                                     </div>
                                 </div>
 
+                                {/* Only for people who booked: their room, and any payment or cancellation */}
+                                <div
+                                    id="accommodation"
+                                    className={`${styles.anchor} mt-10`}
+                                    hidden={!stay && !hasStayRequests}
+                                >
+                                    {stay && (
+                                        <BookedStay
+                                            stay={stay}
+                                            stayActive={stayActive}
+                                            statusLabel={stayStatusLabel}
+                                        />
+                                    )}
+                                    <MyAccommodation
+                                        getAuthHeaders={userData?.getAuthHeaders}
+                                        refreshKey={accRefreshKey}
+                                        onLoaded={(list) => setHasStayRequests(list.length > 0)}
+                                    />
+                                </div>
+
                                 <div className={`${styles.stack} mt-10`}>
                                     <IdSubmissionCard
                                         status={idStatus}
@@ -1307,6 +1309,8 @@ function Profile() {
                             }
                         />
 
+                        {/* The accommodation offer is on the home and accommodation pages, so it is not repeated here.
+                            A booked stay shows in the pass section above.
                         <StaySection
                             stay={stay}
                             stayActive={stayActive}
@@ -1316,9 +1320,8 @@ function Profile() {
                             loading={fest.loading}
                             holdings={holdings}
                             onChoose={openBooking}
-                        >
-                            <MyAccommodation getAuthHeaders={userData?.getAuthHeaders} refreshKey={accRefreshKey} />
-                        </StaySection>
+                        />
+                        */}
 
                         <ExploreDoors />
                     </FlightThread>
