@@ -1,4 +1,5 @@
 import Head from 'next/head'
+import Seo from '../components/Seo'
 import { useCallback, useEffect, useState } from 'react'
 import ScrollThread from '../components/Home/shared/ScrollThread'
 import useFreshScrollTriggers from '../components/Home/shared/useFreshScrollTriggers'
@@ -131,12 +132,12 @@ export default function Ourteam({ initialSections = [] }) {
 
     return (
         <div className={styles.page}>
+            <Seo
+                title="Our Team | Anwesha 2027, IIT Patna"
+                description="Meet the students of IIT Patna who organise Anwesha 2027: coordinators and sub-coordinators of every committee."
+                path="/ourteam"
+            />
             <Head>
-                <title>Team - Anwesha 2027</title>
-                <meta
-                    name="description"
-                    content="Team - Anwesha 2027, IIT Patna"
-                />
                 <link
                     rel="preconnect"
                     href="https://lh3.googleusercontent.com"

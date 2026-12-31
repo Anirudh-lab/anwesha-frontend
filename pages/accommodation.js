@@ -1,5 +1,5 @@
 import { useContext, useRef } from 'react'
-import Head from 'next/head'
+import Seo from '../components/Seo'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { ArrowRight, Check, MapPin, ShieldCheck, Ticket, Users } from 'lucide-react'
@@ -73,14 +73,11 @@ export default function AccommodationPage() {
 
     return (
         <>
-            <Head>
-                <title>Accommodation | Anwesha 2027, IIT Patna</title>
-                <meta
-                    name="description"
-                    content="Book an on-campus stay at IIT Patna for all 3 days of Anwesha 2027, together with your fest pass."
-                />
-                <link rel="icon" href="/logo_no_bg.svg" />
-            </Head>
+            <Seo
+                title="Accommodation | Anwesha 2027, IIT Patna"
+                description="Book an on-campus stay at IIT Patna for all 3 days of Anwesha 2027, together with your fest pass."
+                path="/accommodation"
+            />
 
             <div ref={rootRef} className={styles.pageRoot}>
                 {/* Hero Scene matching /profile */}

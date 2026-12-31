@@ -1,8 +1,8 @@
 import { useRef } from 'react'
-import Head from 'next/head'
 import Link from 'next/link'
 import { ArrowRight, ArrowUp } from 'lucide-react'
 import styles from '../../styles/legal-document.module.css'
+import Seo from '../Seo'
 import { prefersStill } from '../Profile/redesign/motion'
 import { TableOfContents } from './TableOfContents'
 import { useReadingLight } from './useReadingLight'
@@ -66,11 +66,7 @@ export function LegalPageLayout({ variant, metaTitle, description, title, lead, 
 
     return (
         <>
-            <Head>
-                <title>{metaTitle}</title>
-                <meta name="description" content={description} />
-                <link rel="icon" href="/favicon.ico" />
-            </Head>
+            <Seo title={metaTitle} description={description} />
 
             <div ref={rootRef} className={`${styles.page} ${styles[variant]}`} data-scene={scene}>
                 <div className={styles.progress} aria-hidden="true" />
