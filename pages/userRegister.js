@@ -5,7 +5,6 @@ import { ToastContainer, toast } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import RegisterForm from '../components/home27/RegisterForm'
 import { captureReferral } from '../lib/referral'
-import { promptGoogleOneTap } from '../lib/googleAuth'
 import { isGmail, PERSONAL_EMAIL_MESSAGE } from '../lib/personalEmail'
 
 const host = process.env.NEXT_PUBLIC_HOST || '/api/backend'
@@ -120,10 +119,6 @@ export default function UserRegisterPage() {
         }
     }
 
-    const handleGoogle = () => {
-        promptGoogleOneTap()
-    }
-
     return (
         <>
             <Head>
@@ -140,7 +135,6 @@ export default function UserRegisterPage() {
             />
             <RegisterForm
                 onSubmit={handleRegister}
-                onGoogle={handleGoogle}
                 loading={loading}
                 initialReferralCode={referralCode}
             />

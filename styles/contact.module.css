@@ -1,18 +1,103 @@
-/* Contact form. The page shell, headings and text come from terms.module.css,
-   shared with the Privacy Policy and Terms pages. */
+/* /contact. The page colours, ribbon and stitched card come from legal-document.module.css, shared with Terms. */
 
-.email {
+/* Two classes, so it wins over the page colours of the shared stylesheet */
+.page.page {
+    --soft: #e9e2cc;
+
+    background: radial-gradient(60rem 34rem at 92% 0, #e8752a8c, #0000 70%),
+        radial-gradient(50rem 40rem at 0 100%, #0fa3978c, #0000 70%), linear-gradient(160deg, #0a6b64, #053b3a 75%);
+}
+
+.top {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 48px 0 44px;
+}
+
+.top h1 {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: clamp(2.6rem, 5vw, 4.2rem);
+    font-weight: 400;
+    line-height: 1 !important;
+}
+
+.top h1 span {
+    color: #ffc48f;
+    font-style: italic;
+}
+
+.top p {
+    max-width: 38rem;
+    margin-top: 14px;
+    color: var(--soft);
+    font-size: 1.15rem;
+    line-height: 1.5;
+}
+
+.body {
+    padding-bottom: 20px;
+}
+
+/* Wide enough for the email address on one line */
+@media (min-width: 961px) {
+    .body.body {
+        grid-template-columns: 290px minmax(0, 1fr);
+        gap: 36px;
+    }
+}
+
+.reach h2 {
+    margin-bottom: 14px;
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: 1.7rem;
+    font-weight: 400;
+    line-height: 1.1 !important;
+}
+
+.reach dl {
+    display: grid;
+    gap: 18px;
+}
+
+.reach dt {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #ffbe5c;
+    font-weight: 700;
+}
+
+.reach dd {
+    margin: 2px 0 0 27px;
+    font-size: 1rem;
+    line-height: 1.5;
     overflow-wrap: anywhere;
+}
+
+.reach a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.reach a:hover {
+    color: #ffbe5c;
+}
+
+.mark {
+    display: grid;
+    flex: 0 0 58px;
+    height: 58px;
+    place-items: center;
+    border-radius: 50%;
+    background: #ffa31a;
+    color: #24110b;
 }
 
 .form {
     display: flex;
     flex-direction: column;
     gap: 20px;
-    max-width: 760px;
-    margin-top: 12px;
-    font-family: 'Laila', 'Lisu_Bosa', 'Lisu Bosa', serif;
-    font-size: 20px;
+    margin-top: 26px;
 }
 
 .row {
@@ -32,10 +117,10 @@
 .field textarea {
     width: 100%;
     padding: 12px 16px;
-    border: 1px solid rgba(255, 255, 255, 0.45);
-    border-radius: 6px;
-    background: rgba(0, 0, 0, 0.45);
-    color: #ffffff;
+    border: 2px solid #8c6f5f;
+    border-radius: 8px;
+    background: #0d0807;
+    color: #fff3df;
     font: inherit;
     transition: border-color 0.2s ease;
 }
@@ -47,38 +132,33 @@
 
 .field input::placeholder,
 .field textarea::placeholder {
-    color: rgba(255, 255, 255, 0.7);
+    color: #a89a8c;
     opacity: 1;
 }
 
 .field input:focus,
 .field textarea:focus {
-    border-color: #deb25b;
-    outline: 1px solid #deb25b;
+    border-color: #ffa31a;
+    outline: 1px solid #ffa31a;
 }
 
 .submit {
     align-self: flex-start;
-    min-width: 180px;
-    padding: 12px 32px;
-    border: 1px solid #deb25b;
+    padding: 12px 28px;
+    border: 2px solid var(--ink);
     border-radius: 6px;
-    background: #deb25b;
-    color: #121212;
+    background: #ffa31a;
+    box-shadow: 4px 4px 0 #e8481f;
+    color: var(--ink);
     font: inherit;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
-    transition: background-color 0.2s ease, border-color 0.2s ease;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.submit:hover {
-    border-color: #ffffff;
-    background: #ffffff;
-}
-
-.submit:focus-visible {
-    outline: 2px solid #ffffff;
-    outline-offset: 3px;
+.submit:hover:not(:disabled) {
+    box-shadow: 6px 6px 0 #e8481f;
+    transform: translate(-2px, -2px);
 }
 
 .submit:disabled {
@@ -86,9 +166,36 @@
     cursor: progress;
 }
 
-@media only screen and (max-width: 555px) {
-    .form {
-        font-size: 16px;
+@media (max-width: 1200px) {
+    .top {
+        margin: 0 28px;
+    }
+}
+
+/* The form comes first where there is only one column */
+@media (max-width: 960px) {
+    .reach {
+        order: 1;
+        margin-bottom: 56px;
+    }
+
+    .reach dl {
+        grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .top {
+        margin: 0 16px;
+        padding: 28px 0 26px;
+    }
+
+    .top p {
+        font-size: 1rem;
+    }
+
+    .reach {
+        margin-inline: 20px;
     }
 
     .row {

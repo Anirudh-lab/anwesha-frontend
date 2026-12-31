@@ -15,7 +15,7 @@ export default function DayTimeline({ days, passes }) {
         return (
             <GlassCard className="flex items-center gap-3 p-6 text-sm text-[#c3b5cd]">
                 <CalendarDays size={20} className="shrink-0 text-[#e7c165]" aria-hidden="true" />
-                The fest dates will be announced soon. Every pass includes Day 3.
+                The fest dates will be announced soon. The pass covers all 3 days.
             </GlassCard>
         )
     }

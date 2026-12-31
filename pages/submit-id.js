@@ -370,7 +370,7 @@ export default function SubmitId() {
             number: aadharIdNumber,
             setNumber: setAadharIdNumber,
             fileLabel: 'Aadhar document',
-            rule: 'PDF only, up to 5 MB',
+            rule: 'PDF without a password, up to 5 MB',
             accept: 'application/pdf',
             file: aadharIdFile,
             check: aadharCheck,

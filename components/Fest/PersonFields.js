@@ -1,7 +1,7 @@
 import { GENDER_OPTIONS } from '../../lib/fest'
 import { Field, Input, Select } from './ui'
 
-export default function PersonFields({ idPrefix, values, errors = {}, onChange, disabled, emailHint, emailStatus, collegeHint, aadharHint }) {
+export default function PersonFields({ idPrefix, values, errors = {}, onChange, disabled, emailHint, emailStatus, collegeHint, aadharHint, aadharRequired }) {
     const id = (field) => `${idPrefix}-${field}`
     const bind = (field) => ({
         id: id(field),
@@ -50,7 +50,7 @@ export default function PersonFields({ idPrefix, values, errors = {}, onChange, 
                 <Input {...bind('college_id_number')} placeholder="e.g. 2101CS01" />
             </Field>
 
-            <Field id={id('aadhar_number')} label="Aadhaar number" error={errors.aadhar_number} hint={aadharHint || 'Optional, 12 digits.'} className="sm:col-span-2">
+            <Field id={id('aadhar_number')} label="Aadhaar number" required={aadharRequired} error={errors.aadhar_number} hint={aadharHint || 'Optional, 12 digits.'} className="sm:col-span-2">
                 <Input
                     {...bind('aadhar_number')}
                     onChange={(event) => onChange('aadhar_number', event.target.value.replace(/[^\d\s]/g, ''))}

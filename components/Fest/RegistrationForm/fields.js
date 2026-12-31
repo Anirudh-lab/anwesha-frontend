@@ -12,14 +12,13 @@ const Notes = ({ id, error, hint }) => {
 }
 
 /** `form` holds the values and errors of the whole form, see useRegistration. */
-export function TextField({ form, name, label, hint, optional, wide, type = 'text', ...input }) {
+export function TextField({ form, name, label, hint, wide, type = 'text', ...input }) {
     const error = form.errors[name]
     const value = form.values[name]
     return (
         <div className={cx(styles.field, wide && styles.wide, stateOf(error, value && !form.problems[name]))}>
             <label htmlFor={name}>
                 {label}
-                {optional && <span className={styles.optional}> (optional)</span>}
             </label>
             <input
                 {...input}
@@ -28,7 +27,7 @@ export function TextField({ form, name, label, hint, optional, wide, type = 'tex
                 type={type}
                 value={value}
                 disabled={form.busy}
-                required={!optional}
+                required
                 aria-invalid={Boolean(error)}
                 aria-describedby={error || hint ? `${name}-note` : undefined}
                 onChange={(event) => form.change(name, event.target.value)}
@@ -38,7 +37,7 @@ export function TextField({ form, name, label, hint, optional, wide, type = 'tex
     )
 }
 
-export function FileField({ form, name, label, optional }) {
+export function FileField({ form, name, label }) {
     const rule = fileRule(name, form.type)
     const document = useDocumentCheck()
     const error = document.error || form.errors[name]
@@ -61,7 +60,6 @@ export function FileField({ form, name, label, optional }) {
         <div className={cx(styles.field, stateOf(error, file))}>
             <label htmlFor={name}>
                 {label}
-                {optional && <span className={styles.optional}> (optional)</span>}
             </label>
             <div className={styles.drop}>
                 <Icon size={34} strokeWidth={1.7} aria-hidden="true" />
@@ -80,11 +78,6 @@ export function FileField({ form, name, label, optional }) {
                     onChange={choose}
                 />
             </div>
-            {file && optional && (
-                <button type="button" className={styles.link} disabled={form.busy} onClick={() => form.change(name, null)}>
-                    Remove file
-                </button>
-            )}
             <Notes id={name} error={error} />
         </div>
     )

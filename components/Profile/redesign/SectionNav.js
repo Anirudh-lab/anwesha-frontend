@@ -5,7 +5,7 @@ import styles from '../../../styles/profile-redesign.module.css'
 const SECTIONS = [
     { id: 'passes', label: 'Pass' },
     { id: 'events', label: 'My events' },
-    { id: 'accommodation', label: 'Stay' },
+    // { id: 'accommodation', label: 'Stay' }, // The stay section is commented out in pages/profile.js
     { id: 'explore', label: 'What’s next' },
 ]
 

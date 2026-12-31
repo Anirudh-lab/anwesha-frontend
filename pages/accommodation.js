@@ -31,13 +31,13 @@ const TIER_ART = {
 const STEPS = [
     {
         num: '01',
-        title: 'Pick a fest pass',
-        text: 'Choose 1, 2 or all 3 days. Every pass includes Day 3.',
+        title: 'Pick your fest pass',
+        text: 'One pass covers all 3 days of the fest.',
     },
     {
         num: '02',
-        title: 'Add a Basic or Pro stay',
-        text: 'Every stay covers all 3 days at one flat price.',
+        title: 'Add accommodation',
+        text: 'Your bed is booked for all 3 days at one flat price.',
     },
     {
         num: '03',
@@ -77,7 +77,7 @@ export default function AccommodationPage() {
                 <title>Accommodation | Anwesha 2027, IIT Patna</title>
                 <meta
                     name="description"
-                    content="Book a Basic or Pro on-campus stay at IIT Patna for all 3 days of Anwesha 2027, together with your fest pass."
+                    content="Book an on-campus stay at IIT Patna for all 3 days of Anwesha 2027, together with your fest pass."
                 />
                 <link rel="icon" href="/logo_no_bg.svg" />
             </Head>
@@ -94,7 +94,7 @@ export default function AccommodationPage() {
                         <div className="max-w-3xl pb-6 pt-4">
                             <h1 className={styles.welcome}>Stay on campus</h1>
                             <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#dfe7f2] sm:text-lg">
-                                Book a Basic or Pro hostel stay inside IIT Patna for all three days of Anwesha 2027
+                                Book a hostel stay inside IIT Patna for all three days of Anwesha 2027
                                 {dateRange ? ` (${dateRange})` : ''}. Separate hostels for men and women, allocated by
                                 your profile gender.
                             </p>
@@ -154,7 +154,7 @@ export default function AccommodationPage() {
 
                                 <div className={styles.sectionHead}>
                                     <h2 id="stay-options" className={styles.sectionTitle}>
-                                        Basic or Pro stay
+                                        Accommodation
                                     </h2>
                                     <Link href="/anweshapass#passes" className={styles.btnQuiet}>
                                         See fest passes

@@ -36,7 +36,7 @@ const FEATURES = [
     { Icon: MapPin, label: 'Walk to every venue', detail: 'Stages, arenas and food courts are close.' },
 ]
 
-function BookedStay({ stay, stayActive, statusLabel }) {
+export function BookedStay({ stay, stayActive, statusLabel }) {
     const tier = TIER_MAP[stay.variant] || TIER_MAP.ACCOMMODATION || TIER_MAP.BASIC
     return (
         <article className={`${styles.notice} ${stayActive ? styles.noticeGood : styles.noticeNeutral}`}>
