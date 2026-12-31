@@ -26,7 +26,6 @@ export function YouStep({ form, texts }) {
 }
 
 export function CollegeStep({ form, collegeFromLink }) {
-    const optional = form.type === 'event'
     return (
         <div className={styles.grid}>
             <TextField
@@ -47,11 +46,10 @@ export function CollegeStep({ form, collegeFromLink }) {
                 inputMode="numeric"
                 autoComplete="off"
                 maxLength={14}
-                optional={optional}
                 wide
             />
-            <FileField form={form} name="aadhar_file" label="Aadhaar card" optional={optional} />
-            <FileField form={form} name="college_id_file" label="College ID card" optional={optional} />
+            <FileField form={form} name="aadhar_file" label="Aadhaar card" />
+            <FileField form={form} name="college_id_file" label="College ID card" />
         </div>
     )
 }

@@ -15,7 +15,7 @@ export default function CollegeStrip() {
                 <div>
                     <p className="font-display text-2xl text-[#f7f0fa]">Coming with your college?</p>
                     <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[#c9bfd4]">
-                        Register as a contingent or a group. One leader signs everyone up, picks passes and stays, and handles payment through a private link.
+                        Register as a contingent or a group. A contingent has one leader who signs everyone up. In a group, each member registers alone through a private link.
                     </p>
                 </div>
             </div>

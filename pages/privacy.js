@@ -7,7 +7,7 @@ export default function PrivacyPage() {
         <LegalPageLayout
             variant="vault"
             metaTitle="Privacy Policy | Anwesha 2027 · IIT Patna"
-            description="Privacy Policy for Anwesha 2027 (Mundane à Merveille), Indian Institute of Technology Patna."
+            description="Privacy Policy for Anwesha 2027, Indian Institute of Technology Patna."
             title={
                 <>
                     Privacy <span>Policy</span>

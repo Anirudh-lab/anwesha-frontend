@@ -12,13 +12,12 @@ const FIELDS = {
     check: [],
 }
 
-// The server does not ask for these on an event form
-const OPTIONAL_FOR_EVENTS = ['aadhar_number', 'aadhar_file', 'college_id_file']
+const DOCUMENT_FIELDS = ['aadhar_number', 'aadhar_file', 'college_id_file']
 
 export const isContingent = (type) => type === 'leader' || type === 'member'
 export const stepsOf = (type) => (type === 'event' ? ['you', 'college', 'check'] : ['you', 'college', 'pass', 'check'])
 
-const PDF = { extensions: ['pdf'], accept: '.pdf,application/pdf', note: 'PDF, up to 5 MB', wrong: 'Choose a PDF file.' }
+const PDF = { extensions: ['pdf'], accept: '.pdf,application/pdf', note: 'PDF without a password, up to 5 MB', wrong: 'Choose a PDF file.' }
 const IMAGE = { extensions: ['png', 'jpg', 'jpeg'], accept: '.png,.jpg,.jpeg,image/png,image/jpeg', note: 'PNG or JPG, up to 5 MB', wrong: 'Choose a PNG or JPG picture.' }
 const PDF_OR_IMAGE = {
     extensions: [...PDF.extensions, ...IMAGE.extensions],
@@ -111,7 +110,7 @@ const MESSAGES = {
 export const findProblems = (values, { type, asksStay }) => {
     const wrong = new Set(Object.keys(validatePerson(plain(values))))
     if (isContingent(type) && !isBedGender(values.gender)) wrong.add('gender')
-    if (type !== 'event') OPTIONAL_FOR_EVENTS.filter((field) => !values[field]).forEach((field) => wrong.add(field))
+    DOCUMENT_FIELDS.filter((field) => !values[field]).forEach((field) => wrong.add(field))
     if (asksStay && !values.stay) wrong.add('stay')
     return Object.fromEntries([...wrong].map((field) => [field, MESSAGES[field]]))
 }
@@ -119,9 +118,9 @@ export const findProblems = (values, { type, asksStay }) => {
 export const problemsIn = (step, problems) =>
     Object.fromEntries(FIELDS[step].filter((field) => problems[field]).map((field) => [field, problems[field]]))
 
-/** How much of one part is filled in, from 0 to 1. Fields that can stay empty do not count. */
-export const progressOf = (step, problems, { type, asksStay }) => {
-    const fields = FIELDS[step].filter((field) => !(type === 'event' && OPTIONAL_FOR_EVENTS.includes(field)) && (field !== 'stay' || asksStay))
+/** How much of one part is filled in, from 0 to 1. */
+export const progressOf = (step, problems, { asksStay }) => {
+    const fields = FIELDS[step].filter((field) => field !== 'stay' || asksStay)
     if (fields.length === 0) return 1
     return fields.filter((field) => !problems[field]).length / fields.length
 }

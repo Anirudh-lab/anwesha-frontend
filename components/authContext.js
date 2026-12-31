@@ -41,6 +41,9 @@ const getTokenRemainingMs = (token) => {
     return Math.max(0, decoded.exp * 1000 - Date.now())
 }
 
+// Browsers fire a timer at once when its delay is longer than this (about 24 days)
+const MAX_TIMER_MS = 2 ** 31 - 1
+
 const MUST_CHANGE_EXEMPT = [
     '/set-password',
     '/complete-profile',
@@ -175,6 +178,11 @@ const AuthProvider = ({ children }) => {
     const [token, setToken] = useState(null)
     const router = useRouter()
     const expiryTimerRef = useRef(null)
+    // The session right now. An answer that comes back for another one is too late and is ignored.
+    const tokenRef = useRef(null)
+    // Whose session `user` was loaded for, and which of its requests that answer came from
+    const userTokenRef = useRef(null)
+    const requestRef = useRef({ sent: 0, shown: 0 })
 
     const persistToken = useCallback((value) => {
         if (value && isTokenExpired(value)) {
@@ -182,6 +190,7 @@ const AuthProvider = ({ children }) => {
             value = null
         }
 
+        tokenRef.current = value || null
         setToken(value)
         if (typeof window !== 'undefined') {
             if (value) {
@@ -218,6 +227,7 @@ const AuthProvider = ({ children }) => {
     const setSession = useCallback((nextToken, nextUser) => {
         persistToken(nextToken)
         if (nextUser) {
+            userTokenRef.current = tokenRef.current
             setUser((current) => ({
                 ...(current || {}),
                 ...nextUser,
@@ -236,7 +246,7 @@ const AuthProvider = ({ children }) => {
     const getUser = useCallback(async (overrideToken) => {
         const currentToken =
             overrideToken ||
-            token ||
+            tokenRef.current ||
             (typeof window !== 'undefined'
                 ? localStorage.getItem('anwesha_token')
                 : null)
@@ -251,6 +261,10 @@ const AuthProvider = ({ children }) => {
             return null
         }
 
+        // A page can ask before the token below is read from the browser's storage
+        if (!tokenRef.current) tokenRef.current = currentToken
+        const request = ++requestRef.current.sent
+
         try {
             const headers = {
                 Authorization: `Bearer ${currentToken}`,
@@ -262,6 +276,8 @@ const AuthProvider = ({ children }) => {
                 redirect: 'follow',
             })
 
+            if (tokenRef.current !== currentToken) return null
+
             if (response.status === 401 || response.status === 403) {
                 logout('Session expired. Please login again.')
                 return null
@@ -269,19 +285,24 @@ const AuthProvider = ({ children }) => {
 
             if (!response.ok) {
                 console.error(`[Auth] /users/profile returned ${response.status}`)
-                setUser(null)
+                // One failed refresh must not take away details that are already on screen
+                if (userTokenRef.current !== currentToken) setUser(null)
                 return null
             }
 
             const result = await response.json()
             const loaded = result.data || result
+            if (tokenRef.current !== currentToken) return null
+            if (request < requestRef.current.shown) return loaded
+            requestRef.current.shown = request
+            userTokenRef.current = currentToken
             setUser(loaded)
             return loaded
         } catch (error) {
             console.error('[Auth] Error fetching user data:', error)
             return null
         }
-    }, [token, logout])
+    }, [logout])
 
     const signInWithGoogleCredential = useCallback(async (credential, options = {}) => {
         try {
@@ -366,6 +387,7 @@ const AuthProvider = ({ children }) => {
                     localStorage.removeItem('anwesha_token')
                     setToken(null)
                 } else {
+                    tokenRef.current = stored
                     setToken(stored)
                 }
             }
@@ -385,12 +407,17 @@ const AuthProvider = ({ children }) => {
                 return
             }
 
-            const remainingMs = getTokenRemainingMs(token)
-            if (remainingMs > 0) {
-                expiryTimerRef.current = setTimeout(() => {
-                    logout('Session expired. Please login again.')
-                }, remainingMs)
+            const waitForExpiry = () => {
+                const remainingMs = getTokenRemainingMs(token)
+                if (remainingMs > MAX_TIMER_MS) {
+                    expiryTimerRef.current = setTimeout(waitForExpiry, MAX_TIMER_MS)
+                } else if (remainingMs > 0) {
+                    expiryTimerRef.current = setTimeout(() => {
+                        logout('Session expired. Please login again.')
+                    }, remainingMs)
+                }
             }
+            waitForExpiry()
 
             getUser()
         } else {

@@ -1,7 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { motion, useReducedMotion } from 'framer-motion'
-import { AlertCircle, AlertTriangle, ArrowLeft, CheckCircle2, Eye, EyeOff, Info } from 'lucide-react'
+import {
+    AlertCircle,
+    AlertTriangle,
+    ArrowLeft,
+    CheckCircle2,
+    Eye,
+    EyeOff,
+    Info,
+} from 'lucide-react'
 import { createPhoenixScene } from '../../home27/phoenixScene'
 import { ButtonLoader } from '../../Loader'
 import styles from './AuthShell.module.css'
@@ -13,7 +21,18 @@ const ALERT_META = {
     info: { className: styles.alertInfo, Icon: Info },
 }
 
-export function AuthLayout({ eyebrow = '', title, subtitle, progress = 0, wide = false, hideCardHeader = false, leftExtra = null, children }) {
+export function AuthLayout({
+    eyebrow = '',
+    title,
+    subtitle,
+    progress = 0,
+    wide = false,
+    hideCardHeader = false,
+    cardTitle = title,
+    cardSubtitle = subtitle,
+    leftExtra = null,
+    children,
+}) {
     const reduceMotion = useReducedMotion()
     const canvasRef = useRef(null)
     const glowRef = useRef(null)
@@ -25,7 +44,9 @@ export function AuthLayout({ eyebrow = '', title, subtitle, progress = 0, wide =
         if (!canvas) return undefined
         let scene = null
         try {
-            scene = createPhoenixScene(canvas, glowRef.current, { centerInCanvas: true })
+            scene = createPhoenixScene(canvas, glowRef.current, {
+                centerInCanvas: true,
+            })
         } catch (err) {
             console.error('[AuthLayout] Phoenix WebGL2 init error:', err)
         }
@@ -55,11 +76,15 @@ export function AuthLayout({ eyebrow = '', title, subtitle, progress = 0, wide =
                     <canvas ref={canvasRef} className={styles.birds} />
                 </div>
                 <div className={styles.brandCopy}>
-                    {eyebrow && <span className={styles.eyebrow}>{eyebrow}</span>}
+                    {eyebrow && (
+                        <span className={styles.eyebrow}>{eyebrow}</span>
+                    )}
                     <h1 id="auth-page-title" className={styles.heroTitle}>
                         {title}
                     </h1>
-                    {subtitle && <p className={styles.heroSubtitle}>{subtitle}</p>}
+                    {subtitle && (
+                        <p className={styles.heroSubtitle}>{subtitle}</p>
+                    )}
                     {leftExtra}
                 </div>
             </div>
@@ -74,8 +99,12 @@ export function AuthLayout({ eyebrow = '', title, subtitle, progress = 0, wide =
                 <div className={wide ? styles.cardInnerWide : styles.cardInner}>
                     {!hideCardHeader && (
                         <header className={styles.cardHeader}>
-                            <h2 className={styles.cardTitle}>{title}</h2>
-                            {subtitle && <p className={styles.cardSubtitle}>{subtitle}</p>}
+                            <h2 className={styles.cardTitle}>{cardTitle}</h2>
+                            {cardSubtitle && (
+                                <p className={styles.cardSubtitle}>
+                                    {cardSubtitle}
+                                </p>
+                            )}
                         </header>
                     )}
                     {children}
@@ -91,7 +120,11 @@ export function AuthAlert({ variant = 'info', title, children }) {
     return (
         <div
             className={`${styles.alert} ${meta.className}`}
-            role={variant === 'error' || variant === 'warning' ? 'alert' : 'status'}
+            role={
+                variant === 'error' || variant === 'warning'
+                    ? 'alert'
+                    : 'status'
+            }
             aria-live="polite"
         >
             <Icon size={18} className={styles.alertIcon} aria-hidden="true" />
@@ -146,8 +179,39 @@ export function AuthField({
                     {...inputProps}
                 />
             </div>
-            {error && <span className={`${styles.hint} ${styles.hintError}`}>{error}</span>}
+            {error && (
+                <span className={`${styles.hint} ${styles.hintError}`}>
+                    {error}
+                </span>
+            )}
             {!error && hint && <span className={hintClass}>{hint}</span>}
+        </div>
+    )
+}
+
+export function AuthSelect({ id, label, error, children, ...selectProps }) {
+    return (
+        <div className={styles.field}>
+            <label htmlFor={id} className={styles.label}>
+                {label}
+            </label>
+            <div className={`${styles.inputWrap} ${styles.selectWrap}`}>
+                <select
+                    id={id}
+                    className={`${styles.input} ${
+                        error ? styles.inputError : ''
+                    }`}
+                    aria-invalid={Boolean(error) || undefined}
+                    {...selectProps}
+                >
+                    {children}
+                </select>
+            </div>
+            {error && (
+                <span className={`${styles.hint} ${styles.hintError}`}>
+                    {error}
+                </span>
+            )}
         </div>
     )
 }
@@ -206,7 +270,11 @@ export function AuthPasswordField({
                     {visible ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
             </div>
-            {error && <span className={`${styles.hint} ${styles.hintError}`}>{error}</span>}
+            {error && (
+                <span className={`${styles.hint} ${styles.hintError}`}>
+                    {error}
+                </span>
+            )}
             {!error && hint && <span className={hintClass}>{hint}</span>}
         </div>
     )
@@ -221,7 +289,9 @@ export function AuthButton({
     type = 'submit',
     ...props
 }) {
-    const classes = `${styles.button} ${variant === 'secondary' ? styles.buttonSecondary : styles.buttonPrimary}`
+    const classes = `${styles.button} ${
+        variant === 'secondary' ? styles.buttonSecondary : styles.buttonPrimary
+    }`
 
     if (href) {
         return (
@@ -232,7 +302,12 @@ export function AuthButton({
     }
 
     return (
-        <button type={type} className={classes} disabled={loading || props.disabled} {...props}>
+        <button
+            type={type}
+            className={classes}
+            disabled={loading || props.disabled}
+            {...props}
+        >
             <ButtonLoader loading={loading} label={loadingLabel}>
                 {children}
             </ButtonLoader>
@@ -249,7 +324,10 @@ export function AuthStatusSpinner({ label }) {
     )
 }
 
-export function AuthBackToLogin({ href = '/userLogin', label = 'Back to Login' }) {
+export function AuthBackToLogin({
+    href = '/userLogin',
+    label = 'Back to Login',
+}) {
     return (
         <Link href={href} className={styles.backLink}>
             <ArrowLeft size={15} aria-hidden="true" />

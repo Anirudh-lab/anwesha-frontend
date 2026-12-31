@@ -7,11 +7,13 @@
     --pink: #ef0f7e;
     --teal: #0a9aa6;
     --purple: #6a1fb0;
-    --side: clamp(16px, 5vw, 76px);
-    --title: min(7.2vw, 13svh, 116px);
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
     --p: 0;
+    /* The same split as the login page (login.module.css) */
     display: grid;
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+    width: 100%;
+    margin-top: 70px;
     background: var(--night);
     color: var(--paper);
     font: 400 16px/1.5 'Poppins', sans-serif;
@@ -23,18 +25,20 @@
     box-sizing: border-box;
 }
 
-.scene,
-.content {
-    grid-area: 1 / 1;
-    min-width: 0;
+/* Pinned while the page scrolls the form past it, so the footer only follows the form's end */
+.artPanel {
+    position: sticky;
+    top: 70px;
+    height: calc(100svh - 70px);
+    padding: clamp(22px, 3.2vw, 44px) clamp(24px, 4vw, 56px) 0;
+    overflow: hidden;
 }
 
 .scene {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    height: 100svh;
+    position: absolute;
+    inset: 0;
     overflow: hidden;
+    pointer-events: none;
 }
 
 .birds {
@@ -60,49 +64,36 @@
     pointer-events: none;
 }
 
-.content {
+.headline {
     position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 640px);
-    gap: clamp(28px, 4vw, 64px);
-    align-items: start;
-    padding: 102px var(--side) 48px;
-}
-
-.intro {
-    position: sticky;
-    top: 102px;
+    margin: 0;
+    padding-bottom: 0.05em;
+    color: var(--paper);
+    font-family: 'Jaro', 'Impact', sans-serif;
+    font-size: clamp(42px, 5.2vw, 78px);
+    font-weight: 400;
+    line-height: 0.94 !important;
+    letter-spacing: 0.01em;
+    /* One line in the fallback font too, so nothing jumps when Jaro loads */
+    white-space: nowrap;
     pointer-events: none;
 }
 
-.intro h1 {
-    max-width: 5.8em;
-    margin: 0;
-    font:
-        400 var(--title) / 0.9 'Jaro',
-        'Impact',
-        sans-serif;
-    line-height: 0.9 !important;
-    text-wrap: balance;
-    color: var(--paper);
-}
-
-.intro p {
-    max-width: 32ch;
-    margin: 18px 0 0;
-    font-size: 18px;
-    font-weight: 500;
-    color: var(--paper);
+.formPanel {
+    display: grid;
+    align-content: center;
+    padding: clamp(22px, 3.2vw, 44px) clamp(20px, 4vw, 56px);
+    background: var(--paper);
+    color: var(--ink);
 }
 
 .sheet {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 15px 18px;
-    padding: clamp(20px, 2.6vw, 34px);
-    border-radius: 22px;
-    background: var(--paper);
-    color: var(--ink);
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
 }
 
 .quick,
@@ -134,24 +125,24 @@
     transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
 
-.google:hover:not(:disabled) {
+.google:hover:not([data-disabled]) {
     box-shadow: 5px 5px 0 var(--teal);
     transform: translate(-2px, -2px);
 }
 
-.google:active:not(:disabled) {
+.google:active:not([data-disabled]) {
     box-shadow: 1px 1px 0 var(--teal);
     transform: translate(2px, 2px);
 }
 
-.google:focus-visible {
+.google:focus-within {
     outline: 3px solid var(--pink);
     outline-offset: 2px;
 }
 
-.google:disabled {
+.google[data-disabled] {
     opacity: 0.65;
-    cursor: not-allowed;
+    pointer-events: none;
 }
 
 .or {
@@ -397,46 +388,49 @@
     text-underline-offset: 4px;
 }
 
-@media (max-width: 1000px) {
-    .page {
-        --title: clamp(50px, 14vw, 88px);
-        --top: 720px;
-    }
-
-    .scene {
-        position: relative;
-        height: var(--top);
-    }
-
-    .content {
-        grid-template-columns: minmax(0, 640px);
-        justify-content: center;
-        gap: 0;
-        padding-top: 98px;
-    }
-
-    .intro {
-        position: relative;
-        top: 0;
-        height: calc(var(--top) - 162px);
-    }
-
-    .intro p {
-        margin-top: 12px;
-        font-size: 16px;
+/* The form's half is too narrow for paired fields here */
+@media (min-width: 961px) and (max-width: 1100px) {
+    .sheet {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 960px) {
     .page {
-        --top: 590px;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .artPanel {
+        position: relative;
+        top: 0;
+        height: 460px;
+        padding: 28px 24px 0;
+        text-align: center;
+    }
+
+    .formPanel {
+        padding: 28px 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .artPanel {
+        height: 400px;
+        padding: 24px 18px 0;
+    }
+
+    .headline {
+        font-size: clamp(38px, 11vw, 52px);
+    }
+
+    .formPanel {
+        padding: 24px 16px;
     }
 }
 
 @media (max-width: 440px) {
     .sheet {
         grid-template-columns: minmax(0, 1fr);
-        padding: 20px 18px 24px;
     }
 
     .gender {

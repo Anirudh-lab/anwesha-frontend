@@ -541,7 +541,8 @@
     position: relative;
     z-index: 3;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
     overflow: hidden;
     border-radius: 12px 12px 0 0;
     background: var(--paper);
@@ -1963,17 +1964,13 @@ button.checkRow:hover .checkLabel {
     --tone: #c5301f;
 }
 
-.popup[data-tone='aadhaar'] {
-    --tone: #12614c;
-}
-
 .popup[data-tone='logout'] {
     --tone: #7a1d17;
     --art: url('/home27/profile/dancer.webp');
     --art-size: auto 112px;
 }
 
-.popup[data-tone='logout'] [role='dialog'] > div:first-child::before {
+.popup[data-tone='logout'] [role='dialog'] > div[data-part='title']::before {
     filter: brightness(0) invert(0.93) sepia(0.35);
 }
 
@@ -1987,7 +1984,7 @@ button.checkRow:hover .checkLabel {
 }
 
 /* Header */
-.popup [role='dialog'] > div:first-child {
+.popup [role='dialog'] > div[data-part='title'] {
     position: relative;
     flex-shrink: 0;
     min-height: 124px;
@@ -1997,7 +1994,7 @@ button.checkRow:hover .checkLabel {
     overflow: hidden;
 }
 
-.popup [role='dialog'] > div:first-child::before {
+.popup [role='dialog'] > div[data-part='title']::before {
     position: absolute;
     right: 58px;
     bottom: 12px;
@@ -2008,7 +2005,7 @@ button.checkRow:hover .checkLabel {
     content: '';
 }
 
-.popup[data-tone='edit'] [role='dialog'] > div:first-child::before {
+.popup[data-tone='edit'] [role='dialog'] > div[data-part='title']::before {
     right: 0;
     bottom: 0;
     width: 46%;
@@ -2024,7 +2021,7 @@ button.checkRow:hover .checkLabel {
     }
 }
 
-.popup [role='dialog'] > div:first-child::after {
+.popup [role='dialog'] > div[data-part='title']::after {
     position: absolute;
     right: 0;
     bottom: -1px;
@@ -2044,16 +2041,16 @@ button.checkRow:hover .checkLabel {
     }
 }
 
-.popup [role='dialog'] > div:first-child > * {
+.popup [role='dialog'] > div[data-part='title'] > * {
     position: relative;
     z-index: 1;
 }
 
-.popup [role='dialog'] > div:first-child > div {
+.popup [role='dialog'] > div[data-part='title'] > div {
     max-width: calc(100% - 200px);
 }
 
-.popup[data-tone='edit'] [role='dialog'] > div:first-child > div {
+.popup[data-tone='edit'] [role='dialog'] > div[data-part='title'] > div {
     max-width: 54%;
 }
 
@@ -2065,7 +2062,7 @@ button.checkRow:hover .checkLabel {
     line-height: 1 !important;
 }
 
-.popup [role='dialog'] > div:first-child p {
+.popup [role='dialog'] > div[data-part='title'] p {
     margin-top: 7px;
     color: #ffffff;
     font-size: 0.95rem;
@@ -2219,38 +2216,6 @@ button.checkRow:hover .checkLabel {
 
 .photoPrint:hover {
     rotate: 0deg;
-}
-
-/* The shared Aadhaar popup, brought in line with the rest */
-.popup[data-tone='aadhaar'] [class~='uppercase'] {
-    font-size: 0.95rem;
-    letter-spacing: 0;
-    text-transform: none;
-}
-
-.popup[data-tone='aadhaar'] [role='dialog'] > div:last-child {
-    border-top: 2px dashed #dcc4a8;
-}
-
-.popup[data-tone='aadhaar'] [role='dialog'] > div:last-child button {
-    min-height: 46px;
-    padding: 9px 20px;
-    border: 2px solid var(--ink);
-    border-radius: 6px;
-    background: #ffffff;
-    box-shadow: 3px 3px 0 #13a096;
-    color: var(--ink);
-    font-size: 1rem;
-    font-weight: 700;
-}
-
-.popup[data-tone='aadhaar'] [role='dialog'] > div:last-child button:last-child {
-    background: var(--coral);
-    box-shadow: 4px 4px 0 #ee3f3a;
-}
-
-.popup[data-tone='aadhaar'] [role='dialog'] > div:last-child button:hover:not(:disabled) {
-    transform: translate(-2px, -2px);
 }
 
 /* Dialog content */
@@ -2546,18 +2511,18 @@ button.checkRow:hover .checkLabel {
 }
 
 @media (max-width: 640px) {
-    .popup [role='dialog'] > div:first-child {
+    .popup [role='dialog'] > div[data-part='title'] {
         min-height: 108px;
         padding: 18px 16px 40px;
     }
 
-    .popup [role='dialog'] > div:first-child::before {
+    .popup [role='dialog'] > div[data-part='title']::before {
         right: 44px;
         width: 130px;
         height: 88px;
     }
 
-    .popup [role='dialog'] > div:first-child > div {
+    .popup [role='dialog'] > div[data-part='title'] > div {
         max-width: calc(100% - 165px);
     }
 
@@ -2565,7 +2530,7 @@ button.checkRow:hover .checkLabel {
         font-size: 1.6rem;
     }
 
-    .popup [role='dialog'] > div:first-child p {
+    .popup [role='dialog'] > div[data-part='title'] p {
         font-size: 0.88rem;
     }
 
@@ -2661,7 +2626,12 @@ button.checkRow:hover .checkLabel {
     }
 
     .status {
+        grid-auto-flow: row;
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .status li:nth-child(3):last-child {
+        grid-column: 1 / -1;
     }
 
     .status li:nth-child(3) {
@@ -2958,7 +2928,12 @@ button.checkRow:hover .checkLabel {
     /* Status: four short answers. The details are in the task below and in each section. */
 
     .status {
+        grid-auto-flow: row;
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .status li:nth-child(3):last-child {
+        grid-column: 1 / -1;
     }
 
     .status a {

@@ -81,7 +81,7 @@ export default function Modal({ open, onClose, title, description, children, foo
                 )}
             >
                 {banner}
-                <div className="flex items-start justify-between gap-4 border-b border-white/10 px-5 py-4 sm:px-6">
+                <div data-part="title" className="flex items-start justify-between gap-4 border-b border-white/10 px-5 py-4 sm:px-6">
                     <div className="min-w-0">
                         <h2 id={titleId} className="text-lg font-bold">{title}</h2>
                         {description && <p id={descriptionId} className="mt-1 text-sm text-[#c3b5cd]">{description}</p>}
@@ -97,10 +97,10 @@ export default function Modal({ open, onClose, title, description, children, foo
                         </button>
                     )}
                 </div>
-                <div ref={bodyRef} className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+                <div ref={bodyRef} data-part="body" className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">
                     {children}
                 </div>
-                {footer && <div className="flex flex-wrap justify-end gap-3 border-t border-white/10 px-5 py-4 sm:px-6">{footer}</div>}
+                {footer && <div data-part="footer" className="flex flex-wrap justify-end gap-3 border-t border-white/10 px-5 py-4 sm:px-6">{footer}</div>}
             </div>
         </div>
     )

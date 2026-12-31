@@ -1,7 +1,8 @@
 'use client'
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import Head from 'next/head'
+import Seo from '../components/Seo'
+import { FESTIVAL } from '../lib/structuredData'
 import ScrollThread from '../components/Home/shared/ScrollThread'
 import useFreshScrollTriggers from '../components/Home/shared/useFreshScrollTriggers'
 import useSectionReveal from '../components/Home/shared/useSectionReveal'
@@ -15,7 +16,7 @@ import StayOnCampus from '../components/Home/StayOnCampus'
 import MerchandiseSection from '../components/Home/Merchandise'
 import GalleryFilmstrip from '../components/Home/GalleryFilmstrip'
 import AftermovieSection from '../components/Home/Aftermovie'
-import ThemeSection from '../components/Home/ThemeSection'
+import ThemeSoon from '../components/Home/ThemeSoon'
 import SponsorsSection from '../components/Home/Sponsors'
 
 /**
@@ -114,15 +115,12 @@ const IndexPage = () => {
 
     return (
         <>
-            <Head>
-                <title>Anwesha 2027 | Annual Socio-Cultural Festival | IIT Patna</title>
-                <meta
-                    name="description"
-                    content="Anwesha 2027 is the annual socio-cultural festival of IIT Patna featuring Pronites, star concerts, cultural competitions, exhibitions, and workshops."
-                />
-                <link rel="icon" href="/logo_no_bg.svg" />
-                <link rel="canonical" href="https://anwesha.iitp.ac.in" />
-            </Head>
+            <Seo
+                title="Anwesha 2027 | Annual Socio-Cultural Festival | IIT Patna"
+                description="Anwesha 2027 is the annual socio-cultural festival of IIT Patna, 5 to 7 February 2027: Pronites, star concerts, cultural competitions, exhibitions and workshops."
+                path="/"
+                jsonLd={FESTIVAL}
+            />
 
             <div ref={pageRef} style={{ backgroundColor: '#04040a', width: '100%', overflowX: 'clip' }}>
                 <ScrollThread />
@@ -142,7 +140,7 @@ const IndexPage = () => {
                 <FestPassesSection  />
                 <ContingentCall />
                 <SectionSeam above={90} below={60} />
-                <ThemeSection />
+                <ThemeSoon />
                 <SectionSeam above={140} below={90} />
                 <StayOnCampus />
                 <SectionSeam above={90} below={70} />

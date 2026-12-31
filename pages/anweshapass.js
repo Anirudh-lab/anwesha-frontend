@@ -6,6 +6,7 @@ import useFestMe, { leaderMemberships } from '../lib/useFestMe'
 import CheckoutStatus from '../components/Passes/CheckoutStatus'
 import DotField from '../components/Passes/DotField'
 import GroupBooking from '../components/Passes/GroupBooking'
+import Lineup from '../components/Passes/Lineup'
 import NightsHero from '../components/Passes/NightsHero'
 import PassPurchase from '../components/Passes/PassPurchase'
 import PassesFaq from '../components/Passes/PassesFaq'
@@ -18,7 +19,7 @@ const PAGE_URL = 'https://anwesha.iitp.ac.in/anweshapass'
 const PAGE_TITLE = 'Fest Passes & College Registration | Anwesha 2027, IIT Patna'
 const PAGE_DESCRIPTION =
     'One pass for Anwesha 2027 at IIT Patna, 5 to 7 February: all three Pronite nights. Book together in a group of up to 10 and pay less.'
-const OG_IMAGE = 'https://anwesha.iitp.ac.in/newanweshalogo.svg?v=2027'
+const OG_IMAGE = 'https://anwesha.iitp.ac.in/og-image.jpg'
 
 function useHashScroll(ready) {
     useEffect(() => {
@@ -65,11 +66,12 @@ export default function AnweshaPassPage() {
             <div className={styles.page}>
                 <DotField />
                 <NightsHero fest={fest} checkout={checkout} />
+                <TeamsSection memberships={leaderMemberships(me)} />
                 <PassPurchase checkout={checkout} fest={fest}>
                     <CheckoutStatus checkout={checkout} />
                 </PassPurchase>
+                <Lineup />
                 <GroupBooking checkout={checkout} fest={fest} profile={auth?.state?.user} />
-                <TeamsSection memberships={leaderMemberships(me)} />
                 <PassesFaq fest={fest} />
             </div>
         </>
