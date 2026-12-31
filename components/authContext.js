@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react'
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useRouter } from 'next/router'
 import { ToastContainer, toast } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
@@ -10,6 +10,7 @@ import {
     promptGoogleOneTapWhenIdle,
     setDefaultGoogleHandler,
 } from '../lib/googleAuth'
+import { keepSame, keepSignedLink } from '../lib/sameData'
 import { isGmail, PERSONAL_EMAIL_MESSAGE } from '../lib/personalEmail'
 
 const host = process.env.NEXT_PUBLIC_HOST || '/api/backend'
@@ -296,7 +297,14 @@ const AuthProvider = ({ children }) => {
             if (request < requestRef.current.shown) return loaded
             requestRef.current.shown = request
             userTokenRef.current = currentToken
-            setUser(loaded)
+            setUser((current) =>
+                keepSame(
+                    current,
+                    loaded?.profile_photo_url
+                        ? { ...loaded, profile_photo_url: keepSignedLink(current?.profile_photo_url, loaded.profile_photo_url) }
+                        : loaded
+                )
+            )
             return loaded
         } catch (error) {
             console.error('[Auth] Error fetching user data:', error)
@@ -459,7 +467,7 @@ const AuthProvider = ({ children }) => {
         if (!excluded) return promptGoogleOneTapWhenIdle()
     }, [token, router.isReady, router.pathname])
 
-    const decodedToken = decodeJwt(token)
+    const decodedToken = useMemo(() => decodeJwt(token), [token])
     const mustChangePassword = Boolean(
         decodedToken?.must_change_password ||
         user?.must_change_password === true
@@ -469,29 +477,37 @@ const AuthProvider = ({ children }) => {
         user?.onboarding_required === true
     )
 
-    return (
-        <>
-            <Provider
-                value={{
-                    state: { user },
-                    setUser,
-                    token,
-                    isAuth: Boolean(token),
-                    mustChangePassword,
-                    onboardingRequired,
-                    setSession,
-                    getUser,
-                    persistToken,
-                    logout,
-                    getAuthHeaders,
-                    signInWithGoogleCredential,
-                    decodeJwt: () => decodeJwt(token),
-                }}
-            >
-                {children}
-            </Provider>
-        </>
+    const value = useMemo(
+        () => ({
+            state: { user },
+            setUser,
+            token,
+            isAuth: Boolean(token),
+            mustChangePassword,
+            onboardingRequired,
+            setSession,
+            getUser,
+            persistToken,
+            logout,
+            getAuthHeaders,
+            signInWithGoogleCredential,
+            decodeJwt: () => decodeJwt(token),
+        }),
+        [
+            user,
+            token,
+            mustChangePassword,
+            onboardingRequired,
+            setSession,
+            getUser,
+            persistToken,
+            logout,
+            getAuthHeaders,
+            signInWithGoogleCredential,
+        ]
     )
+
+    return <Provider value={value}>{children}</Provider>
 }
 
 export { AuthContext, AuthProvider, PrivateRoute }

@@ -17,7 +17,7 @@ import useFestMe from '../lib/useFestMe'
 import { useMyWorkshops } from '../lib/useWorkshops'
 import { startPayment } from '../lib/atomPay'
 import { isUnderReview } from '../lib/externalPayment'
-import { ENTITLEMENT_STATUS, FORM_TYPE_LABEL, formatINR, passName, stayName, timeLeft } from '../lib/fest'
+import { ENTITLEMENT_STATUS, FORM_TYPE_LABEL, formatINR, passName, stayName } from '../lib/fest'
 import {
     REGISTRATION_STATUS,
     isRegistrationActive,
@@ -43,6 +43,8 @@ import { EventsList } from '../components/Profile/redesign/EventsList'
 import { resolvePosterId } from '../components/Profile/redesign/EventPosters'
 import { BookedStay } from '../components/Profile/redesign/StaySection'
 import { eventsIn, loadPublic } from '../lib/publicData'
+import { keepSame, useStable } from '../lib/sameData'
+import HoldTime from '../components/Fest/HoldTime'
 import { ExploreDoors } from '../components/Profile/redesign/ExploreDoors'
 import { HangingIdCard } from '../components/Profile/redesign/HangingIdCard'
 import { ProfileModals } from '../components/Profile/redesign/ProfileModals'
@@ -86,7 +88,8 @@ function Profile() {
     const router = useRouter()
 
     const [profDetails, setProfDetails] = useState(userData?.state?.user || {})
-    const { opening: openingDocuments, openSubmission } = useIdSubmission(userData?.getAuthHeaders)
+    const { opening: openingDocuments, openSubmission: startSubmission } = useIdSubmission(userData?.getAuthHeaders)
+    const openSubmission = useStable(startSubmission)
     const [refreshingAll, setRefreshingAll] = useState(false)
     const [accRefreshKey, setAccRefreshKey] = useState(0)
     const [hasStayRequests, setHasStayRequests] = useState(false)
@@ -172,32 +175,33 @@ function Profile() {
         profDetails?.id_card_status,
     ])
 
-    useEffect(() => {
-        const fetchMyntraStatus = async () => {
-            if (!userData?.state?.user) return
-            try {
-                const authHeaders = userData?.getAuthHeaders ? userData.getAuthHeaders() : {}
-                const response = await fetch(`${host}/sponsors/myntra-status/`, {
-                    method: 'GET',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        ...authHeaders,
-                    },
-                })
-                if (response.ok) {
-                    const data = await response.json()
-                    setMyntraStatus(data)
-                } else {
-                    setMyntraStatus(null)
-                }
-            } catch {
+    const signedIn = Boolean(userData?.state?.user)
+    const fetchMyntraStatus = useStable(async () => {
+        if (!signedIn) return
+        try {
+            const authHeaders = userData?.getAuthHeaders ? userData.getAuthHeaders() : {}
+            const response = await fetch(`${host}/sponsors/myntra-status/`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...authHeaders,
+                },
+            })
+            if (response.ok) {
+                const data = await response.json()
+                setMyntraStatus((current) => keepSame(current, data))
+            } else {
                 setMyntraStatus(null)
-            } finally {
-                setMyntraLoading(false)
             }
+        } catch {
+            setMyntraStatus(null)
+        } finally {
+            setMyntraLoading(false)
         }
+    })
+    useEffect(() => {
         fetchMyntraStatus()
-    }, [userData?.state?.user])
+    }, [signedIn, fetchMyntraStatus])
 
     // Only the newest request may change the page, so a late answer cannot bring back old details
     const newestRegistrations = useRef(0)
@@ -223,7 +227,7 @@ function Profile() {
             const data = await response.json()
             if (isOld()) return
             setEventsFailed(false)
-            setTicket(data.ticket || null)
+            setTicket((current) => keepSame(current, data.ticket || null))
 
             const normalizeStatus = (reg) => {
                 if (reg.payment_status) return String(reg.payment_status).toUpperCase()
@@ -274,7 +278,7 @@ function Profile() {
                 }
             })
 
-            setEvents({ solo: soloEvents, team: teamEvents })
+            setEvents((current) => keepSame(current, { solo: soloEvents, team: teamEvents }))
         } catch {
             if (isOld()) return
             setEventsFailed(true)
@@ -289,10 +293,12 @@ function Profile() {
                 const result = await res.json()
                 if (isOld()) return
                 setEventsFailed(false)
-                setEvents({
-                    solo: Array.isArray(result?.solo) ? result.solo : [],
-                    team: Array.isArray(result?.team) ? result.team : [],
-                })
+                setEvents((current) =>
+                    keepSame(current, {
+                        solo: Array.isArray(result?.solo) ? result.solo : [],
+                        team: Array.isArray(result?.team) ? result.team : [],
+                    })
+                )
             } catch {
                 // Leave empty if both endpoints fail
             }
@@ -339,6 +345,7 @@ function Profile() {
         refreshCatalog: fest.refresh,
         fetchRegistrations,
         reloadWorkshops,
+        fetchMyntraStatus,
     }
 
     const syncAllProfileData = useCallback(async ({ notify = false } = {}) => {
@@ -352,6 +359,7 @@ function Profile() {
                 refreshCatalog,
                 fetchRegistrations: fReg,
                 reloadWorkshops: rWs,
+                fetchMyntraStatus: rMyntra,
             } = syncFnsRef.current
             await Promise.all([
                 getUser ? getUser() : Promise.resolve(null),
@@ -359,6 +367,7 @@ function Profile() {
                 refreshCatalog ? refreshCatalog() : Promise.resolve(null),
                 fReg ? fReg() : Promise.resolve(null),
                 rWs ? rWs() : Promise.resolve(null),
+                rMyntra(),
             ])
             setAccRefreshKey((k) => k + 1)
             const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -536,7 +545,7 @@ function Profile() {
         }
     }
 
-    const handlePayShowcaseItem = async (item) => {
+    const handlePayShowcaseItem = useStable(async (item) => {
         if (!item?.payDomain || !item?.payEventId) return
         const authHeaders = userData?.getAuthHeaders ? userData.getAuthHeaders() : {}
         setPayingEventId(item.payKey)
@@ -553,7 +562,7 @@ function Profile() {
         } finally {
             setPayingEventId(null)
         }
-    }
+    })
 
     const handleConfirmLogout = () => {
         if (userData?.logout) {
@@ -562,7 +571,7 @@ function Profile() {
         router.push('/userLogin')
     }
 
-    const handleCopyId = async () => {
+    const handleCopyId = useStable(async () => {
         try {
             await navigator.clipboard.writeText(String(profDetails.anwesha_id))
             setCopiedId(true)
@@ -571,14 +580,22 @@ function Profile() {
         } catch {
             toast.error('Could not copy. Please copy it manually.')
         }
-    }
+    })
 
-    const handleRefreshPass = () => syncAllProfileData({ notify: true })
+    const handleRefreshPass = useCallback(() => syncAllProfileData({ notify: true }), [syncAllProfileData])
+    const handleStatusSync = useCallback(() => syncAllProfileData({ notify: false }), [syncAllProfileData])
 
-    const scrollTo = (id) => {
+    const scrollTo = useCallback((id) => {
         const el = document.getElementById(id)
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }
+    }, [])
+
+    const openBooking = useCallback(() => setActiveModal('pass-booking'), [])
+    const openEditProfile = useCallback(() => setActiveModal('edit-profile'), [])
+    const openChangePassword = useCallback(() => setActiveModal('change-password'), [])
+    const openChangePhoto = useCallback(() => setActiveModal('avatar'), [])
+    const openLogout = useCallback(() => setActiveModal('logout'), [])
+    const handleStaysLoaded = useCallback((list) => setHasStayRequests(list.length > 0), [])
 
     const idVerified = profDetails?.id_card_status === 'VERIFIED'
     const collegeName = profDetails?.collage_name || profDetails?.college_name || ''
@@ -597,7 +614,22 @@ function Profile() {
             (order.payment_review_id || Date.parse(order.hold_expires_at || '') > Date.now())
     )
 
-    const reviewingWorkshopOrders = (workshopOrders || []).filter(isUnderReview)
+    const reviewingWorkshopOrders = useMemo(() => (workshopOrders || []).filter(isUnderReview), [workshopOrders])
+    const reviewNotices = useMemo(
+        () =>
+            reviewingWorkshopOrders.length > 0 ? (
+                <div className={styles.stack}>
+                    {reviewingWorkshopOrders.map((order) => (
+                        <ReviewNotice key={order.order_id} paymentId={order.payment_review_id}>
+                            {`We received your payment details for ${
+                                joinTitles(orderWorkshopTitles(order)) || `booking ${order.order_id}`
+                            }. Your registration appears here once the Anwesha team verifies the payment.`}
+                        </ReviewNotice>
+                    ))}
+                </div>
+            ) : null,
+        [reviewingWorkshopOrders]
+    )
 
     const eventCatalogLookup = useMemo(() => {
         const byId = new Map()
@@ -782,6 +814,8 @@ function Profile() {
         }
     }
 
+    const statusItems = useRef([])
+
     if (!userData?.state?.user) {
         return (
             <div className={styles.pageRoot}>
@@ -821,8 +855,6 @@ function Profile() {
     const payable = showcaseItems.filter((item) => item.canPay)
     const daysToGo = fest.festStartsAt ? Math.ceil((new Date(fest.festStartsAt).getTime() - Date.now()) / 86400000) : 0
 
-    const openBooking = () => setActiveModal('pass-booking')
-
     const eventsUnavailable = eventsFailed || Boolean(workshopsError)
     const missing = [
         meSettled && !me && 'your pass and stay',
@@ -835,13 +867,15 @@ function Profile() {
     const getTasks = () => {
         const tasks = []
         if (unpaidOrder && !unpaidOrder.payment_review_id) {
-            const left = timeLeft(unpaidOrder.hold_expires_at, checkout.now)
             tasks.push({
                 id: 'order',
                 title: 'Finish paying for your booking',
-                text: `Order ${unpaidOrder.order_id} is held for you${
-                    left ? ` for ${left} more` : ''
-                }. Pay before the hold expires to keep it.`,
+                text: (
+                    <>
+                        Order {unpaidOrder.order_id} is held for you
+                        <HoldTime until={unpaidOrder.hold_expires_at} />. Pay before the hold expires to keep it.
+                    </>
+                ),
                 actionLabel: 'Complete payment',
                 onAction: openBooking,
             })
@@ -878,7 +912,7 @@ function Profile() {
                 title: 'Complete your profile',
                 text: 'Add your name, mobile number and college so we can issue your pass.',
                 actionLabel: 'Complete profile',
-                onAction: () => setActiveModal('edit-profile'),
+                onAction: openEditProfile,
             })
         }
         if (missing.length > 0) {
@@ -985,7 +1019,7 @@ function Profile() {
             : { value: 'Nothing due', note: 'All clear', tone: 'good', level: 1 }
 
     // level drives each meter and the folding paper: 0 not started, 1 in place.
-    const statuses = [
+    const statuses = keepSame(statusItems.current, [
         {
             id: 'pass',
             label: 'Festival pass',
@@ -1005,7 +1039,8 @@ function Profile() {
         ...(stayActive
             ? [{ id: 'stay', label: 'Accommodation', target: 'accommodation', level: 1, ...stayStatus }]
             : []),
-    ]
+    ])
+    statusItems.current = statuses
 
     // Whether we know what this student already holds. Until then, nothing offers to sell it again.
     const holdings = me ? 'ready' : meSettled ? 'failed' : 'loading'
@@ -1016,7 +1051,7 @@ function Profile() {
         {
             label: 'Complete your profile',
             done: profileComplete,
-            action: idVerified ? null : () => setActiveModal('edit-profile'),
+            action: idVerified ? null : openEditProfile,
         },
         { label: 'Get a fest pass', done: passActive, action: openBooking, needsHoldings: true },
         // {
@@ -1075,10 +1110,10 @@ function Profile() {
                                     locked={idVerified}
                                     festDates={fest.dateRange}
                                     daysToGo={daysToGo}
-                                    onEdit={() => setActiveModal('edit-profile')}
-                                    onChangePassword={() => setActiveModal('change-password')}
-                                    onChangePhoto={() => setActiveModal('avatar')}
-                                    onLogout={() => setActiveModal('logout')}
+                                    onEdit={openEditProfile}
+                                    onChangePassword={openChangePassword}
+                                    onChangePhoto={openChangePhoto}
+                                    onLogout={openLogout}
                                 />
                                 <StatusOverview items={statuses} onNavigate={scrollTo} />
                                 <PendingActions
@@ -1219,7 +1254,7 @@ function Profile() {
                                     <MyAccommodation
                                         getAuthHeaders={userData?.getAuthHeaders}
                                         refreshKey={accRefreshKey}
-                                        onLoaded={(list) => setHasStayRequests(list.length > 0)}
+                                        onLoaded={handleStaysLoaded}
                                     />
                                 </div>
 
@@ -1229,7 +1264,7 @@ function Profile() {
                                         getAuthHeaders={userData?.getAuthHeaders}
                                         onOpen={openSubmission}
                                         opening={openingDocuments}
-                                        onStatusSync={() => syncAllProfileData({ notify: false })}
+                                        onStatusSync={handleStatusSync}
                                     />
 
                                     {memberships.length > 0 && (
@@ -1294,20 +1329,7 @@ function Profile() {
                             loading={!eventsSettled || workshopsLoading}
                             payingId={payingEventId}
                             onPayItem={handlePayShowcaseItem}
-                            reviewNotices={
-                                reviewingWorkshopOrders.length > 0 ? (
-                                    <div className={styles.stack}>
-                                        {reviewingWorkshopOrders.map((order) => (
-                                            <ReviewNotice key={order.order_id} paymentId={order.payment_review_id}>
-                                                {`We received your payment details for ${
-                                                    joinTitles(orderWorkshopTitles(order)) ||
-                                                    `booking ${order.order_id}`
-                                                }. Your registration appears here once the Anwesha team verifies the payment.`}
-                                            </ReviewNotice>
-                                        ))}
-                                    </div>
-                                ) : null
-                            }
+                            reviewNotices={reviewNotices}
                         />
 
                         {/* The accommodation offer is on the home and accommodation pages, so it is not repeated here.
