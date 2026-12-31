@@ -63,16 +63,6 @@ export const previousArtists = [
         art: 'keys',
         scale: 1.2,
     },
-    {
-        // Named in components/GalleryWalk/galleryData.json, and /gallery is the Anwesha ’26 album
-        id: 'laqshay-kapoor',
-        name: ['Laqshay', 'Kapoor'],
-        year: 2026,
-        text: 'A neon sun behind the band, and songs half sung by the crowd.',
-        photo: { src: '/lineup/laqshay-kapoor.webp', width: 384, height: 478 },
-        art: 'sunset',
-        scale: 1,
-    },
 ]
 
 /** Names on the strip under the collage. Sources: the 2024 Pronite page text, and press coverage of Anwesha 2025. */
