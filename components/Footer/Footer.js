@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useRef } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -14,12 +15,14 @@ const SOCIALS = [
     { label: 'YouTube', href: 'https://www.youtube.com/@AnweshaIITP', Icon: FaYoutube },
 ]
 
-// Exact Figma Frame 239505 horizontal link order wired to real project routes.
+// Developers is the gold pill next to the social links.
 const FOOTER_LINKS = [
     { label: 'Events', href: '/events' },
+    { label: 'Workshops', href: '/workshops' },
     { label: 'Map', href: '/map' },
     { label: 'Gallery', href: '/gallery' },
     { label: 'Teams', href: '/ourteam' },
+    { label: 'Schedule', href: '/schedule' },
     { label: 'Sponsors', href: '/oursponsors' },
     { label: 'Contact Us', href: '/contact' },
     { label: 'Profile', href: '/profile' },
@@ -35,6 +38,24 @@ const FOOTER_LINKS = [
  */
 const Footer = () => {
     const pathname = usePathname()
+    const devRef = useRef(null)
+
+    // One shine across the developers pill, the first time it is fully on screen
+    useEffect(() => {
+        const pill = devRef.current
+        if (!pill || !('IntersectionObserver' in window)) return undefined
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (!entry.isIntersecting) return
+                pill.setAttribute('data-shine', '')
+                observer.disconnect()
+            },
+            { threshold: 1 }
+        )
+        observer.observe(pill)
+        return () => observer.disconnect()
+    }, [])
+
     const isCA_page = pathname === '/campusambassador' || pathname === '/social-icon'
 
   return (
@@ -57,7 +78,7 @@ const Footer = () => {
                             />
                         </Link>
 
-                        <ul className={styles.socials} aria-label="Anwesha social links">
+                        <ul className={styles.socials} aria-label="Social links and developers">
                             {SOCIALS.map(({ label, href, Icon }) => (
                                 <li key={label}>
                                     <a
@@ -70,6 +91,21 @@ const Footer = () => {
                                     </a>
                                 </li>
                             ))}
+                            <li className={styles.devItem}>
+                                <Link
+                                    ref={devRef}
+                                    href="/developers"
+                                    className={styles.devPill}
+                                    aria-current={pathname === '/developers' ? 'page' : undefined}
+                                >
+                                    <span className={styles.code} aria-hidden="true">
+                                        <i>&lt;</i>
+                                        <i>/</i>
+                                        <i>&gt;</i>
+                                    </span>
+                                    Meet the developers
+                                </Link>
+                            </li>
                         </ul>
                     </div>
 

@@ -86,8 +86,8 @@ function MyApp({ Component, pageProps }) {
                             <Analytics />
                         </PrivateRoute>
                     </div>
-                    {/* The map, gallery, and document upload fill the screen, so they have no footer */}
-                    {!['/map', '/gallery', '/submit-id'].includes(router.pathname) && <Footer />}
+                    {/* The map and gallery fill the screen, so they have no footer */}
+                    {!['/map', '/gallery'].includes(router.pathname) && <Footer />}
 
                     <ToastContainer
                         position="top-right"

@@ -77,7 +77,7 @@ function StayCard({ variant, data, index }) {
 export default function StayCards({ variants, loading, className }) {
     if (loading) {
         return (
-            <ul className={cx('grid gap-4 sm:grid-cols-2', className)} aria-busy="true" aria-label="Loading stays">
+            <ul className={cx('grid gap-4', className)} aria-busy="true" aria-label="Loading stays">
                 {STAY_VARIANTS.map((variant) => (
                     <li key={variant}>
                         <Skeleton className="h-56 w-full rounded-2xl" />
@@ -88,7 +88,7 @@ export default function StayCards({ variants, loading, className }) {
     }
     const byVariant = new Map((variants || []).map((entry) => [entry.variant, entry]))
     return (
-        <ul className={cx('grid gap-4 sm:grid-cols-2', className)} aria-label="Stay options">
+        <ul className={cx('grid gap-4', className)} aria-label="Stay options">
             {STAY_VARIANTS.map((variant, index) => (
                 <StayCard key={variant} variant={variant} data={byVariant.get(variant) || null} index={index} />
             ))}

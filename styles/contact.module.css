@@ -1,186 +1,164 @@
-/* Contact page, from the 1920 x 1080 "Contact Us" Figma frame. vw sizes are frame px / 19.2. */
+/* /contact. The page colours, ribbon and stitched card come from legal-document.module.css, shared with Terms. */
 
-.page {
-    --field: #e1eeff;
-    --nav: 70px;
+/* Two classes, so it wins over the page colours of the shared stylesheet */
+.page.page {
+    --soft: #e9e2cc;
 
-    display: grid;
-    grid-template-columns: 48.4% minmax(0, 1fr);
-    min-height: 100vh;
-    min-height: 100svh;
-    padding-top: var(--nav);
-    /* The gradient shows until the photo loads. */
-    background: linear-gradient(100deg, #020812 0%, #06284f 48%, #020812 100%);
-    background-image: url('/assets/contact-rain-2k.webp'),
-        linear-gradient(100deg, #020812 0%, #06284f 48%, #020812 100%);
-    background-position: center;
-    background-size: cover;
-    background-repeat: no-repeat;
-    color: #fff;
+    background: radial-gradient(60rem 34rem at 92% 0, #e8752a8c, #0000 70%),
+        radial-gradient(50rem 40rem at 0 100%, #0fa3978c, #0000 70%), linear-gradient(160deg, #0a6b64, #053b3a 75%);
 }
 
-/* 4K photo for large and high-density screens */
-@media (min-width: 1921px), (min-width: 1200px) and (min-resolution: 1.5dppx) {
-    .page {
-        background-image: url('/assets/contact-rain-4k.webp'),
-            linear-gradient(100deg, #020812 0%, #06284f 48%, #020812 100%);
-    }
+.top {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 48px 0 44px;
 }
 
-/* ---------- left: intro ---------- */
-
-.intro {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-    padding: 6vw 2rem 2rem 6.25vw;
-}
-
-.title {
-    font-family: 'Italiana', serif;
-    -webkit-text-stroke: 0.5px currentColor;
-    font-size: clamp(2.5rem, 3.54vw, 4.25rem);
+.top h1 {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: clamp(2.6rem, 5vw, 4.2rem);
     font-weight: 400;
-    text-transform: uppercase;
+    line-height: 1 !important;
 }
 
-.description {
-    max-width: 22.85em;
-    font-family: 'Quando', serif;
-    font-size: clamp(1rem, 1.46vw, 1.75rem);
+.top h1 span {
+    color: #ffc48f;
+    font-style: italic;
+}
+
+.top p {
+    max-width: 38rem;
+    margin-top: 14px;
+    color: var(--soft);
+    font-size: 1.15rem;
     line-height: 1.5;
 }
 
-.email {
-    display: inline-flex;
+.body {
+    padding-bottom: 20px;
+}
+
+/* Wide enough for the email address on one line */
+@media (min-width: 961px) {
+    .body.body {
+        grid-template-columns: 290px minmax(0, 1fr);
+        gap: 36px;
+    }
+}
+
+.reach h2 {
+    margin-bottom: 14px;
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: 1.7rem;
+    font-weight: 400;
+    line-height: 1.1 !important;
+}
+
+.reach dl {
+    display: grid;
+    gap: 18px;
+}
+
+.reach dt {
+    display: flex;
     align-items: center;
-    gap: 0.75em;
-    margin-top: 1.1em;
-    color: inherit;
-    font-family: 'Merienda', cursive;
-    font-size: clamp(1rem, 1.62vw, 1.95rem);
-    text-decoration: none;
+    gap: 9px;
+    color: #ffbe5c;
+    font-weight: 700;
+}
+
+.reach dd {
+    margin: 2px 0 0 27px;
+    font-size: 1rem;
+    line-height: 1.5;
     overflow-wrap: anywhere;
 }
 
-.email:hover {
+.reach a {
     text-decoration: underline;
-    text-underline-offset: 0.25em;
+    text-underline-offset: 4px;
 }
 
-.email img {
-    flex: none;
-    width: 1.6em;
-    height: 1.6em;
+.reach a:hover {
+    color: #ffbe5c;
 }
 
-/* ---------- right: form over the blurred photo ---------- */
-
-.panel {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: 3rem 1.5rem;
-    background: rgba(0, 0, 0, 0.45);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-}
-
-.formTitle {
-    margin-bottom: 0.45em;
-    font-family: 'Italiana', serif;
-    -webkit-text-stroke: 0.5px currentColor;
-    font-size: clamp(1.9rem, 3.75vw, 4.5rem);
-    font-weight: 400;
-    text-align: center;
+.mark {
+    display: grid;
+    flex: 0 0 58px;
+    height: 58px;
+    place-items: center;
+    border-radius: 50%;
+    background: #ffa31a;
+    color: #24110b;
 }
 
 .form {
     display: flex;
     flex-direction: column;
-    gap: clamp(0.75rem, 0.95vw, 1.15rem);
-    width: 100%;
-    max-width: max(26rem, 36.8vw);
-    font-family: 'Merienda', cursive;
-    font-size: clamp(0.95rem, 1.18vw, 1.42rem);
+    gap: 20px;
+    margin-top: 26px;
 }
 
 .row {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 1.2vw;
+    gap: 20px;
 }
 
 .field {
     display: flex;
     flex-direction: column;
-    gap: 0.3em;
+    gap: 6px;
     min-width: 0;
 }
 
 .field input,
 .field textarea {
     width: 100%;
-    border: 0;
-    border-radius: clamp(10px, 0.95vw, 18px);
-    background: var(--field);
-    color: #000;
+    padding: 12px 16px;
+    border: 2px solid #8c6f5f;
+    border-radius: 8px;
+    background: #0d0807;
+    color: #fff3df;
     font: inherit;
-}
-
-.field input {
-    height: clamp(3rem, 4.7vw, 5.6rem);
-    padding: 0 1.3em;
-}
-
-.row .field input {
-    padding: 0 1em;
+    transition: border-color 0.2s ease;
 }
 
 .field textarea {
-    height: clamp(8rem, 10.8vw, 13rem);
-    padding: 1em 1.3em;
+    height: 180px;
     resize: vertical;
 }
 
 .field input::placeholder,
 .field textarea::placeholder {
-    color: #000;
+    color: #a89a8c;
     opacity: 1;
 }
 
-.field input:focus-visible,
-.field textarea:focus-visible,
-.submit:focus-visible,
-.email:focus-visible {
-    outline: 3px solid #6db3ff;
-    outline-offset: 2px;
+.field input:focus,
+.field textarea:focus {
+    border-color: #ffa31a;
+    outline: 1px solid #ffa31a;
 }
 
 .submit {
-    align-self: center;
-    min-width: clamp(10rem, 13.75vw, 16.5rem);
-    min-height: clamp(2.75rem, 3vw, 3.6rem);
-    margin-top: clamp(1rem, 2vw, 2.4rem);
-    padding: 0 1.5em;
-    border: 0;
-    border-radius: clamp(10px, 0.95vw, 18px);
-    background: var(--field);
-    box-shadow: 0 0 12px 2px rgba(255, 255, 255, 0.75);
-    color: #000;
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(1.25rem, 1.98vw, 2.375rem);
-    font-weight: 600;
-    line-height: 1;
-    text-transform: uppercase;
+    align-self: flex-start;
+    padding: 12px 28px;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    background: #ffa31a;
+    box-shadow: 4px 4px 0 #e8481f;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
     cursor: pointer;
-    transition: box-shadow 0.2s ease;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.submit:hover {
-    box-shadow: 0 0 20px 5px rgba(255, 255, 255, 0.85);
+.submit:hover:not(:disabled) {
+    box-shadow: 6px 6px 0 #e8481f;
+    transform: translate(-2px, -2px);
 }
 
 .submit:disabled {
@@ -188,36 +166,43 @@
     cursor: progress;
 }
 
-/* ---------- small screens ---------- */
-
-@media (max-width: 900px) {
-    .page {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto 1fr;
-        background-position: 22% center;
-    }
-
-    /* Keeps the text readable over the bright part of the photo. */
-    .intro {
-        padding: 4rem 1.5rem 3rem;
-        background: rgba(0, 6, 16, 0.4);
-    }
-
-    .panel {
-        justify-content: flex-start;
-    }
-
-    .form {
-        max-width: 36rem;
-    }
-
-    .row {
-        gap: 0.75rem;
+@media (max-width: 1200px) {
+    .top {
+        margin: 0 28px;
     }
 }
 
-@media (max-width: 520px) {
+/* The form comes first where there is only one column */
+@media (max-width: 960px) {
+    .reach {
+        order: 1;
+        margin-bottom: 56px;
+    }
+
+    .reach dl {
+        grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .top {
+        margin: 0 16px;
+        padding: 28px 0 26px;
+    }
+
+    .top p {
+        font-size: 1rem;
+    }
+
+    .reach {
+        margin-inline: 20px;
+    }
+
     .row {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    .submit {
+        width: 100%;
     }
 }

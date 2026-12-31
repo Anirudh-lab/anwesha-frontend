@@ -34,9 +34,9 @@ function FormatGuide({ catalog, targetCollege }) {
         ['dob', 'YYYY-MM-DD (DD-MM-YYYY also works)'],
         ['college_name', targetCollege ? `Optional, defaults to ${targetCollege}` : 'College or institute name'],
         ['college_id_number', 'College ID or roll number'],
-        ['aadhar_number', 'Optional, 12 digits'],
-        ['pass_tier', tiers || 'ONE_DAY, TWO_DAY or THREE_DAY'],
-        ['accommodation_variant', stayOnSale(catalog) ? 'Leave blank, or BASIC or PRO' : 'Leave blank (stays are not on sale)'],
+        ['aadhar_number', '12 digits, needed before checkout'],
+        ['pass_tier', tiers || 'THREE_DAY'],
+        ['accommodation_variant', stayOnSale(catalog) ? 'ACCOMMODATION (needed for every contingent member)' : 'Leave blank (stays are not on sale)'],
     ]
     return (
         <details className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm">

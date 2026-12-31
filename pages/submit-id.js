@@ -1,13 +1,18 @@
 import React, { useContext, useEffect, useRef, useState } from 'react'
-import { FiAlertCircle, FiArrowRight, FiCheck, FiFileText, FiUploadCloud } from 'react-icons/fi'
+import { FiFileText, FiUploadCloud } from 'react-icons/fi'
 import { useRouter } from 'next/router'
 import Head from 'next/head'
-import Link from 'next/link'
 import { toast } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import { AuthContext } from '../components/authContext'
-import styles from '../styles/submit-id.module.css'
-import { ButtonLoader } from '../components/Loader'
+import {
+    AuthAlert,
+    AuthButton,
+    AuthField,
+    AuthLayout,
+    authShellStyles as shell,
+} from '../components/UserRegister-Login/AuthShell'
+import styles from '../styles/account-forms.module.css'
 import useDocumentCheck from '../components/Fest/useDocumentCheck'
 import {
     requestUploadUrl,
@@ -48,7 +53,6 @@ export default function SubmitId() {
     const [submitted, setSubmitted] = useState(false) // UPLOADED / pending-review
     const [verifiedStatus, setVerifiedStatus] = useState(null)
     const [formError, setFormError] = useState('')
-    const [step, setStep] = useState(0) // Phones show one document at a time
     const uploadedRef = useRef({}) // Files already in storage, so a retry does not send them again
 
     // Ensure user is logged in before allowing access to this page
@@ -100,7 +104,8 @@ export default function SubmitId() {
 
     const handleFileChangeCollege = async (e) => {
         const input = e.target
-        if ((await pickDocument(input.files?.[0], 'college_id')) === false) input.value = ''
+        if ((await pickDocument(input.files?.[0], 'college_id')) === false)
+            input.value = ''
     }
 
     const handleDragCollege = (e) => {
@@ -124,7 +129,8 @@ export default function SubmitId() {
 
     const handleFileChangeAadhar = async (e) => {
         const input = e.target
-        if ((await pickDocument(input.files?.[0], 'aadhar_id')) === false) input.value = ''
+        if ((await pickDocument(input.files?.[0], 'aadhar_id')) === false)
+            input.value = ''
     }
 
     const handleDragAadhar = (e) => {
@@ -154,7 +160,13 @@ export default function SubmitId() {
 
     const handleSubmit = async (e) => {
         e.preventDefault()
-        if (submitting || submitted || collegeCheck.checking || aadharCheck.checking) return // prevent duplicates
+        if (
+            submitting ||
+            submitted ||
+            collegeCheck.checking ||
+            aadharCheck.checking
+        )
+            return // prevent duplicates
         setFormError('')
 
         if (!emailToken) {
@@ -167,7 +179,9 @@ export default function SubmitId() {
             const msg = 'Please login to submit your ID.'
             setFormError(msg)
             notify('error', msg)
-            router.push(`/userLogin?callbackUrl=${encodeURIComponent(router.asPath)}`)
+            router.push(
+                `/userLogin?callbackUrl=${encodeURIComponent(router.asPath)}`
+            )
             return
         }
 
@@ -219,7 +233,8 @@ export default function SubmitId() {
         try {
             const upload = async (file, docType) => {
                 const done = uploadedRef.current[docType]
-                if (done?.file === file && done.emailToken === emailToken) return done.fileKey
+                if (done?.file === file && done.emailToken === emailToken)
+                    return done.fileKey
                 const { uploadUrl, fileKey } = await requestUploadUrl({
                     file,
                     jwt: auth.token,
@@ -252,14 +267,21 @@ export default function SubmitId() {
 
             setSubmitted(true)
             setVerifiedStatus('UPLOADED')
-            notify('success', 'Document submitted successfully. Verification is under process.')
+            notify(
+                'success',
+                'Document submitted successfully. Verification is under process.'
+            )
             if (auth?.getUser) auth.getUser()
         } catch (err) {
             const msg = err?.message || 'Submission failed. Please try again.'
             setFormError(msg)
             notify('error', msg)
             if (err?.code === 401) {
-                router.push(`/userLogin?callbackUrl=${encodeURIComponent(router.asPath)}`)
+                router.push(
+                    `/userLogin?callbackUrl=${encodeURIComponent(
+                        router.asPath
+                    )}`
+                )
             }
         } finally {
             setSubmitting(false)
@@ -267,32 +289,35 @@ export default function SubmitId() {
         }
     }
 
-    const isTokenMissingOrInvalid = (!emailToken && router.isReady) || formError === 'Invalid token.'
+    const isTokenMissingOrInvalid =
+        (!emailToken && router.isReady) || formError === 'Invalid token.'
 
     const verified = verifiedStatus === 'VERIFIED'
     const underReview = submitted || verifiedStatus === 'UPLOADED'
     const rejected = verifiedStatus === 'REJECTED'
     const view = isTokenMissingOrInvalid
         ? {
-              tone: 'failed',
-              title: 'Verification link required',
+              alert: 'warning',
+              title: 'Use your email link',
               text: 'Please use the secure link sent to your registered email address to access this page.',
           }
         : verified
         ? {
+              alert: 'success',
               status: 'Verified',
               title: 'Identity verified',
               text: 'Your documents have been verified. You now have full access.',
           }
         : underReview
         ? {
+              alert: 'info',
               status: 'Under verification',
               title: 'Documents submitted',
               text: 'Our team is checking your documents. We will email you the result, and your profile shows the status.',
           }
         : rejected
         ? {
-              tone: 'failed',
+              alert: 'error',
               status: 'Not accepted',
               title: 'Upload them again',
               text: 'We could not verify your documents. The reason is in our email.',
@@ -302,6 +327,17 @@ export default function SubmitId() {
               text: 'Please provide both your College ID and Aadhar ID for identity verification.',
           }
     const showForm = !isTokenMissingOrInvalid && !verified && !underReview
+
+    const progress = showForm
+        ? [
+              collegeIdNumber.trim(),
+              collegeIdFile,
+              aadharIdNumber.trim(),
+              aadharIdFile,
+          ].filter(Boolean).length / 4
+        : verified || underReview
+        ? 1
+        : 0
 
     const documents = [
         {
@@ -334,7 +370,7 @@ export default function SubmitId() {
             number: aadharIdNumber,
             setNumber: setAadharIdNumber,
             fileLabel: 'Aadhar document',
-            rule: 'PDF only, up to 5 MB',
+            rule: 'PDF without a password, up to 5 MB',
             accept: 'application/pdf',
             file: aadharIdFile,
             check: aadharCheck,
@@ -350,159 +386,153 @@ export default function SubmitId() {
         <>
             <Head>
                 <title>Submit Verification Documents - Anwesha 2k27</title>
-                <meta name="description" content="Student ID & Aadhar Verification - Anwesha 2k27" />
+                <meta
+                    name="description"
+                    content="Student ID & Aadhar Verification - Anwesha 2k27"
+                />
             </Head>
             {/* Toasts render via the global ToastContainer in _app.js */}
-            <main className={styles.page}>
-                <section
-                    className={`${styles.card} ${view.tone ? styles[view.tone] : ''}`}
-                    aria-labelledby="verification-title"
-                >
-                    <div className={styles.head}>
-                        <img src="/home27/hero/layer-bird.webp" alt="" className={styles.bird} />
-                        {view.status && <span className={styles.status}>{view.status}</span>}
-                        <h1 id="verification-title">{view.title}</h1>
-                        <p>{view.text}</p>
-                    </div>
-
-                    {!showForm ? (
-                        <div className={styles.body}>
-                            <Link href="/profile" className={styles.button}>
-                                Go to my profile
-                                <FiArrowRight size={18} aria-hidden="true" />
-                            </Link>
-                        </div>
-                    ) : (
-                        <form onSubmit={handleSubmit} className={styles.body} noValidate>
-                            {formError && (
-                                <p className={styles.alert} role="alert">
-                                    <FiAlertCircle size={18} aria-hidden="true" />
-                                    {formError}
-                                </p>
-                            )}
-
-                            <div className={styles.steps}>
-                                {documents.map((doc, index) => (
-                                    <button
-                                        key={doc.id}
-                                        type="button"
-                                        aria-pressed={step === index}
-                                        onClick={() => setStep(index)}
+            <AuthLayout
+                title={view.title}
+                subtitle={view.text}
+                cardTitle={
+                    showForm
+                        ? 'Your two documents'
+                        : view.status || 'Open the link in your email'
+                }
+                cardSubtitle={
+                    showForm
+                        ? 'They are uploaded securely and seen only by authorised Anwesha administrators.'
+                        : ''
+                }
+                progress={progress}
+                wide={showForm}
+            >
+                {view.alert && (
+                    <AuthAlert variant={view.alert}>{view.text}</AuthAlert>
+                )}
+                {!showForm ? (
+                    <AuthButton href="/profile">Go to my profile</AuthButton>
+                ) : (
+                    <form
+                        onSubmit={handleSubmit}
+                        className={shell.form}
+                        noValidate
+                    >
+                        {documents.map((doc) => (
+                            <fieldset key={doc.id} className={styles.document}>
+                                <legend>{doc.title}</legend>
+                                <p className={shell.note}>{doc.intro}</p>
+                                <AuthField
+                                    id={`${doc.id}-number`}
+                                    type="text"
+                                    label={doc.numberLabel}
+                                    value={doc.number}
+                                    onChange={(event) =>
+                                        doc.setNumber(event.target.value)
+                                    }
+                                    placeholder={doc.placeholder}
+                                    maxLength={doc.maxLength}
+                                    inputMode={doc.inputMode}
+                                    autoComplete="off"
+                                    disabled={submitting}
+                                    required
+                                />
+                                <div className={shell.field}>
+                                    <label
+                                        className={shell.label}
+                                        htmlFor={`${doc.id}-file`}
                                     >
-                                        {doc.file && <FiCheck size={18} aria-label="Added" />}
-                                        {doc.title}
-                                    </button>
-                                ))}
-                            </div>
-
-                            <div className={styles.documents}>
-                                {documents.map((doc, index) => (
+                                        {doc.fileLabel}
+                                    </label>
                                     <div
-                                        key={doc.id}
-                                        className={`${styles.document} ${step === index ? '' : styles.later}`}
+                                        className={styles.drop}
+                                        data-dragging={
+                                            doc.dragging || undefined
+                                        }
+                                        data-ready={
+                                            Boolean(doc.file) || undefined
+                                        }
+                                        onDragEnter={doc.onDrag}
+                                        onDragLeave={doc.onDrag}
+                                        onDragOver={doc.onDrag}
+                                        onDrop={doc.onDrop}
                                     >
-                                        <div>
-                                            <h2>{doc.title}</h2>
-                                            <p className={styles.intro}>{doc.intro}</p>
-                                        </div>
-
-                                        <div>
-                                            <label className={styles.label} htmlFor={`${doc.id}-number`}>
-                                                {doc.numberLabel} *
-                                            </label>
-                                            <input
-                                                id={`${doc.id}-number`}
-                                                type="text"
-                                                className={styles.input}
-                                                value={doc.number}
-                                                onChange={(event) => doc.setNumber(event.target.value)}
-                                                placeholder={doc.placeholder}
-                                                maxLength={doc.maxLength}
-                                                inputMode={doc.inputMode}
-                                                autoComplete="off"
-                                                disabled={submitting}
+                                        <input
+                                            id={`${doc.id}-file`}
+                                            type="file"
+                                            accept={doc.accept}
+                                            onChange={doc.onChange}
+                                            disabled={submitting}
+                                            aria-describedby={`${doc.id}-note`}
+                                        />
+                                        {doc.file ? (
+                                            <FiFileText
+                                                size={28}
+                                                aria-hidden="true"
                                             />
-                                        </div>
-
+                                        ) : (
+                                            <FiUploadCloud
+                                                size={28}
+                                                aria-hidden="true"
+                                            />
+                                        )}
                                         <div>
-                                            <label className={styles.label} htmlFor={`${doc.id}-file`}>
-                                                {doc.fileLabel} *
-                                            </label>
-                                            <div
-                                                className={`${styles.drop} ${doc.dragging ? styles.dragging : ''} ${
-                                                    doc.file ? styles.ready : ''
-                                                }`}
-                                                onDragEnter={doc.onDrag}
-                                                onDragLeave={doc.onDrag}
-                                                onDragOver={doc.onDrag}
-                                                onDrop={doc.onDrop}
-                                            >
-                                                <input
-                                                    id={`${doc.id}-file`}
-                                                    type="file"
-                                                    accept={doc.accept}
-                                                    onChange={doc.onChange}
-                                                    disabled={submitting}
-                                                    aria-describedby={`${doc.id}-note`}
-                                                />
-                                                {doc.file ? (
-                                                    <FiFileText size={28} aria-hidden="true" />
-                                                ) : (
-                                                    <FiUploadCloud size={28} aria-hidden="true" />
-                                                )}
-                                                <div>
-                                                    <b>{doc.file ? doc.file.name : 'Choose a file'}</b>
-                                                    <small>
-                                                        {doc.file
-                                                            ? `${Math.max(
-                                                                  1,
-                                                                  Math.round(doc.file.size / 1024)
-                                                              )} KB, ready to upload`
-                                                            : doc.rule}
-                                                    </small>
-                                                </div>
-                                            </div>
-                                            <p
-                                                id={`${doc.id}-note`}
-                                                role={doc.error ? 'alert' : 'status'}
-                                                className={`${styles.note} ${doc.check.checking ? styles.checking : ''}`}
-                                            >
-                                                {doc.check.checking ? 'Checking document…' : doc.error}
-                                            </p>
+                                            <b>
+                                                {doc.file
+                                                    ? doc.file.name
+                                                    : 'Choose a file or drop it here'}
+                                            </b>
+                                            <small>
+                                                {doc.file
+                                                    ? `${Math.max(
+                                                          1,
+                                                          Math.round(
+                                                              doc.file.size /
+                                                                  1024
+                                                          )
+                                                      )} KB, ready to upload`
+                                                    : doc.rule}
+                                            </small>
                                         </div>
                                     </div>
-                                ))}
-                            </div>
-
-                            <div className={`${styles.foot} ${step === 0 ? styles.firstStep : ''}`}>
-                                <p>
-                                    Both documents are securely uploaded and verified by authorized Anwesha
-                                    administrators.
-                                </p>
-                                {step === 0 && (
-                                    <button
-                                        type="button"
-                                        className={`${styles.button} ${styles.next}`}
-                                        onClick={() => setStep(1)}
+                                    <span
+                                        id={`${doc.id}-note`}
+                                        role={doc.error ? 'alert' : 'status'}
+                                        className={`${shell.hint} ${
+                                            doc.check.checking
+                                                ? ''
+                                                : shell.hintError
+                                        }`}
                                     >
-                                        Next: Aadhar card
-                                        <FiArrowRight size={18} aria-hidden="true" />
-                                    </button>
-                                )}
-                                <button
-                                    type="submit"
-                                    className={`${styles.button} ${styles.submit}`}
-                                    disabled={submitting || !documentsReady || !emailToken || !auth?.token}
-                                >
-                                    <ButtonLoader loading={submitting} label={submittingStep || 'Submitting'}>
-                                        {documentsReady ? 'Submit documents' : 'Add both documents to submit'}
-                                    </ButtonLoader>
-                                </button>
-                            </div>
-                        </form>
-                    )}
-                </section>
-            </main>
+                                        {doc.check.checking
+                                            ? 'Checking document…'
+                                            : doc.error}
+                                    </span>
+                                </div>
+                            </fieldset>
+                        ))}
+
+                        {formError && (
+                            <AuthAlert variant="error">{formError}</AuthAlert>
+                        )}
+                        <AuthButton
+                            loading={submitting}
+                            loadingLabel={submittingStep || 'Submitting'}
+                            disabled={
+                                submitting ||
+                                !documentsReady ||
+                                !emailToken ||
+                                !auth?.token
+                            }
+                        >
+                            {documentsReady
+                                ? 'Submit documents'
+                                : 'Add both documents'}
+                        </AuthButton>
+                    </form>
+                )}
+            </AuthLayout>
         </>
     )
 }

@@ -6,6 +6,7 @@ import useFestMe, { leaderMemberships } from '../lib/useFestMe'
 import CheckoutStatus from '../components/Passes/CheckoutStatus'
 import DotField from '../components/Passes/DotField'
 import GroupBooking from '../components/Passes/GroupBooking'
+import Lineup from '../components/Passes/Lineup'
 import NightsHero from '../components/Passes/NightsHero'
 import PassPurchase from '../components/Passes/PassPurchase'
 import PassesFaq from '../components/Passes/PassesFaq'
@@ -68,6 +69,7 @@ export default function AnweshaPassPage() {
                 <PassPurchase checkout={checkout} fest={fest}>
                     <CheckoutStatus checkout={checkout} />
                 </PassPurchase>
+                <Lineup />
                 <GroupBooking checkout={checkout} fest={fest} profile={auth?.state?.user} />
                 <TeamsSection memberships={leaderMemberships(me)} />
                 <PassesFaq fest={fest} />

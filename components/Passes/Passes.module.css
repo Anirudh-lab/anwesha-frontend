@@ -1,13 +1,13 @@
 /* The passes page: the same night, paper ticket and stage colours as the home page banner. */
 .page {
-    --night: #04040a;
-    --ink: #14102b;
+    --night: #0a1016;
+    --ink: #0b1a22;
     --paper: #ffe9cf;
     --sun: #ffa31a;
     --pink: #ef0f7e;
-    --violet: #6a1fb0;
+    --violet: #075575;
     --cream: #f4ecf9;
-    --soft: #cfc6dc;
+    --soft: #b9c7cf;
     --gold: #ffc24d;
     --display: 'Jaro', 'Impact', sans-serif;
     padding-top: 70px;
@@ -218,7 +218,7 @@
         radial-gradient(1px 1px at 88% 12%, #cdd6ff, transparent),
         radial-gradient(1.5px 1.5px at 95% 70%, #fff, transparent),
         radial-gradient(ellipse 34% 40% at 82% 52%, rgba(255, 163, 26, 0.2), transparent 100%),
-        radial-gradient(ellipse 70% 62% at 50% 46%, rgba(92, 28, 150, 0.72), rgba(44, 16, 86, 0.3) 56%, transparent 100%);
+        radial-gradient(ellipse 70% 62% at 50% 46%, rgba(10, 84, 112, 0.72), rgba(8, 44, 64, 0.3) 56%, transparent 100%);
     -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent 100%);
     mask-image: linear-gradient(180deg, #000 78%, transparent 100%);
 }
@@ -245,7 +245,7 @@
 }
 
 .night i:nth-child(3) {
-    --tint: 150, 84, 255;
+    --tint: 53, 201, 196;
     --lean: 18deg;
 }
 
@@ -342,7 +342,7 @@
 }
 
 .packList li:nth-child(3) svg {
-    color: #b99bff;
+    color: #8bd3f0;
 }
 
 .packList li:nth-child(4) svg {
@@ -473,7 +473,7 @@
     margin-top: 0;
     padding: 4px;
     border-radius: 16px;
-    background: #1c1023;
+    background: #10202a;
     color: var(--cream);
 }
 
@@ -486,7 +486,7 @@
 .prices th,
 .prices td {
     padding: 11px 14px;
-    border-top: 2px dashed rgba(20, 16, 43, 0.22);
+    border-top: 2px dashed rgba(11, 26, 34, 0.22);
     font-weight: 500;
     text-align: left;
 }
@@ -504,7 +504,7 @@
 }
 
 .priceNow {
-    background: #4a168a;
+    background: #075575;
     color: #fff;
 }
 
@@ -558,7 +558,7 @@
 .desk input:focus-visible,
 .desk button:focus-visible,
 .desk a:focus-visible {
-    outline: 3px solid #4a168a;
+    outline: 3px solid #075575;
     outline-offset: 2px;
 }
 
@@ -574,7 +574,7 @@
     display: grid;
     gap: 14px;
     padding: 16px 18px;
-    border: 2px solid #4a168a;
+    border: 2px solid #075575;
     border-radius: 14px;
     background: #fff;
 }
@@ -587,7 +587,7 @@
 }
 
 .add {
-    background: #4a168a;
+    background: #075575;
 }
 
 .groupNote {
@@ -609,7 +609,7 @@
     align-items: center;
     gap: 14px;
     padding: 12px 0;
-    border-top: 2px dashed rgba(20, 16, 43, 0.22);
+    border-top: 2px dashed rgba(11, 26, 34, 0.22);
 }
 
 .who {
@@ -643,7 +643,7 @@
 }
 
 .people button:hover {
-    background: rgba(20, 16, 43, 0.1);
+    background: rgba(11, 26, 34, 0.1);
 }
 
 .desk > .total {
@@ -662,6 +662,13 @@
     margin: 0;
     font-size: 16px;
     font-weight: 500;
+}
+
+.total s {
+    font: 400 clamp(24px, 2.2vw, 30px) / 1 var(--display);
+    opacity: 0.75;
+    text-decoration-color: #b3154f;
+    text-decoration-thickness: 3px;
 }
 
 .total strong {
@@ -688,7 +695,7 @@
     flex-direction: column;
     padding: clamp(34px, 3.4vw, 46px) clamp(20px, 2.8vw, 40px) clamp(26px, 2.8vw, 38px);
     border-radius: 0 0 20px 20px;
-    background: #4a168a;
+    background: #075575;
     color: #fff;
     -webkit-mask: var(--bite) 0 0 / 27px 100% round;
     mask: var(--bite) 0 0 / 27px 100% round;
@@ -839,7 +846,7 @@
 .portals {
     border: 1px solid rgba(255, 233, 207, 0.22);
     border-radius: 20px;
-    background: #130b26;
+    background: #10202a;
 }
 
 .portals h3 {
@@ -884,7 +891,7 @@
 
 /* ---------- request a contingent link ---------- */
 .request {
-    --field: #0b0716;
+    --field: #070c11;
     --field-line: rgba(255, 246, 232, 0.3);
 }
 
@@ -1020,7 +1027,7 @@
     padding: 0 4px 20px;
     font-size: 16px;
     line-height: 1.65;
-    color: #dcd4e6;
+    color: #d3dde2;
 }
 
 @media (max-width: 1020px) {
@@ -1178,7 +1185,8 @@
         font-size: 26px;
     }
 
-    .fee s {
+    .fee s,
+    .total s {
         font-weight: 500;
         text-decoration-color: currentColor;
         text-decoration-thickness: 2px;

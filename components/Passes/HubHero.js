@@ -46,7 +46,7 @@ export default function HubHero({ fest }) {
                 Fest <GoldText>Passes</GoldText>
             </h1>
             <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[#d8cbe2] sm:text-base">
-                Pick your days, add a stay right on campus, or bring your whole college along.
+                Get your 3-day pass, add a stay right on campus, or bring your whole college along.
             </p>
             <div className="mt-6 flex flex-col items-center gap-3">
                 <SaleStatus fest={fest} />

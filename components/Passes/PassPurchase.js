@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useReducedMotion } from 'framer-motion'
 import { BedDouble, Music, UtensilsCrossed } from 'lucide-react'
-import { FALLBACK_FEST_DATES, bedGenderNoun, formatDateRange, formatINR } from '../../lib/fest'
-import { bedScarcity, bedsLeft } from '../../lib/useFestCatalog'
+import { FALLBACK_FEST_DATES, formatDateRange, formatINR } from '../../lib/fest'
+import { bedMessage } from '../../lib/useFestCatalog'
 import { Alert, Button, ButtonLink, ErrorBlock, Spinner } from '../Fest/ui'
 import { ReviewLink } from '../ExternalPayment/ReviewNotice'
 import useStageIn from './useStageIn'
@@ -85,15 +85,6 @@ export function PackagePrice({ price, actualPrice, className }) {
     )
 }
 
-function Beds({ stay, gender }) {
-    const line = (key) => bedScarcity(bedsLeft(stay, key)).label
-    return (
-        <span className={styles.beds}>
-            {gender ? `Beds for ${bedGenderNoun(gender)}: ${line(gender)}` : `Men: ${line('MALE')}. Women: ${line('FEMALE')}.`}
-        </span>
-    )
-}
-
 /** What the visitor can do now: pay, or add the bed that is missing. */
 function Action({ checkout }) {
     const { heldPass, heldStay, confirmed, selectedStay, packagePrice, pack } = checkout
@@ -162,7 +153,7 @@ function PackageSection({ checkout, fest, children }) {
             icon: BedDouble,
             title: 'Three nights’ stay',
             text: 'A bed on the IIT Patna campus for all three nights. Beds are separate for men and women.',
-            extra: stay && <Beds stay={stay} gender={bedGender} />,
+            extra: stay && <span className={styles.beds}>{bedMessage(stay, bedGender)}</span>,
         },
         { icon: UtensilsCrossed, title: 'Food', text: 'Your food during the fest is part of the fee.' },
     ]

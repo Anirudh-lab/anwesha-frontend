@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { cropStyle, hasWebGL, prefersCalm, ratioOf, urlOf } from './photo'
-import Footer from '../Footer/Footer'
 import styles from './GalleryWalk.module.css'
 
 const STAGGER_MS = 90
@@ -98,9 +97,6 @@ export default function ListView({
                             <h2 id={`list-${collection.slug}`} data-gl="text">
                                 {collection.title}
                             </h2>
-                            <span className={styles.note}>
-                                {collection.photos.length} photos
-                            </span>
                             <p>{collection.description}</p>
                         </header>
                         <ul className={styles.rows}>
@@ -162,7 +158,6 @@ export default function ListView({
                     </section>
                 ))}
             </div>
-            <Footer />
         </div>
     )
 }

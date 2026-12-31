@@ -7,15 +7,15 @@ const CONTENT = {
     REQUESTED: {
         Icon: Contact,
         tone: 'action',
-        title: 'Submit your ID documents',
-        message: 'Your registration is confirmed. Upload your college ID and Aadhaar card to complete verification and get entry at the fest.',
-        button: 'Submit documents',
+        title: 'Upload your documents',
+        message: 'Your registration is confirmed. Upload your Aadhaar card (PDF without a password) and college ID (PNG, JPG or JPEG) to complete verification and get entry at the fest.',
+        button: 'Upload documents',
     },
     REJECTED: {
         Icon: FileWarning,
         tone: 'warning',
         title: 'Documents not accepted',
-        message: 'We could not verify the documents you uploaded. The reason is in the email we sent you. Please upload clear copies of your college ID and Aadhaar card again.',
+        message: 'We could not verify the documents you uploaded. The reason is in the email we sent you. Please upload your Aadhaar card (PDF without a password) and college ID (PNG, JPG or JPEG) again.',
         button: 'Re-upload documents',
     },
     UPLOADED: {
