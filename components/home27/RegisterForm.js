@@ -4,6 +4,7 @@ import { Eye, EyeOff } from 'lucide-react'
 import styles from './RegisterForm.module.css'
 import { createPhoenixScene } from './phoenixScene'
 import { isGmail, PERSONAL_EMAIL_MESSAGE } from '../../lib/personalEmail'
+import GoogleSignInButton from '../UserRegister-Login/GoogleSignInButton'
 
 const USER_TYPES = [
     { value: 'student', label: 'Student' },
@@ -42,7 +43,6 @@ const GoogleIcon = () => (
 
 export default function RegisterForm({
     onSubmit,
-    onGoogle,
     loading = false,
     initialReferralCode = '',
 }) {
@@ -194,15 +194,14 @@ export default function RegisterForm({
                 <form className={styles.sheet} onSubmit={handleFormSubmit} noValidate>
                     {/* 1. Continue with Google + divider */}
                     <div className={styles.quick}>
-                        <button
-                            type="button"
-                            className={styles.google}
-                            onClick={() => onGoogle && onGoogle()}
+                        <GoogleSignInButton
+                            text="signup_with"
                             disabled={loading}
+                            faceClassName={styles.google}
                         >
                             <GoogleIcon />
-                            <span>Continue with Google</span>
-                        </button>
+                            <span aria-hidden="true">Continue with Google</span>
+                        </GoogleSignInButton>
                         <p className={styles.or}>or fill in your details</p>
                     </div>
 

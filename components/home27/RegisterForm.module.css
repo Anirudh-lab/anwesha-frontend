@@ -125,24 +125,24 @@
     transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
 
-.google:hover:not(:disabled) {
+.google:hover:not([data-disabled]) {
     box-shadow: 5px 5px 0 var(--teal);
     transform: translate(-2px, -2px);
 }
 
-.google:active:not(:disabled) {
+.google:active:not([data-disabled]) {
     box-shadow: 1px 1px 0 var(--teal);
     transform: translate(2px, 2px);
 }
 
-.google:focus-visible {
+.google:focus-within {
     outline: 3px solid var(--pink);
     outline-offset: 2px;
 }
 
-.google:disabled {
+.google[data-disabled] {
     opacity: 0.65;
-    cursor: not-allowed;
+    pointer-events: none;
 }
 
 .or {

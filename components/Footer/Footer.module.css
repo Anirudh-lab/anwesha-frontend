@@ -96,6 +96,83 @@
     transform: translateY(-2px);
 }
 
+/* Developers: a gold pill, set a little apart because it is not a social link */
+.devItem {
+    margin-left: 10px;
+}
+
+.socials .devPill {
+    position: relative;
+    gap: 9px;
+    width: auto;
+    padding: 0 18px 0 15px;
+    overflow: hidden;
+    border-color: #deb25b;
+    border-radius: 999px;
+    background: rgba(222, 178, 91, 0.08);
+    color: #deb25b;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.socials .devPill:hover,
+.socials .devPill[aria-current='page'] {
+    border-color: #deb25b;
+    background: #deb25b;
+    color: #151415;
+}
+
+.code {
+    display: inline-flex;
+    gap: 1px;
+    font: 700 14px/1 ui-monospace, Menlo, Consolas, monospace;
+}
+
+.code i {
+    font-style: normal;
+    transition: transform 0.22s ease;
+}
+
+.devPill:hover .code i:first-child {
+    transform: translateX(-3px);
+}
+
+.devPill:hover .code i:last-child {
+    transform: translateX(3px);
+}
+
+.devPill::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 240, 205, 0.6) 50%, transparent 65%);
+    transform: translateX(-100%);
+    content: '';
+    pointer-events: none;
+}
+
+.devPill[data-shine]::after {
+    animation: shine 1.1s ease-out 0.4s;
+}
+
+@keyframes shine {
+    to {
+        transform: translateX(100%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .devPill[data-shine]::after {
+        animation: none;
+    }
+
+    .code i {
+        transition: none;
+        transform: none !important;
+    }
+}
+
 .addressCol {
     flex-shrink: 0;
     font-style: normal;
@@ -245,9 +322,22 @@
         gap: 12px;
     }
 
+    .socials {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
     .socials a {
         width: 44px;
         height: 44px;
+    }
+
+    /* The pill gets its own line under the four icons */
+    .devItem {
+        display: flex;
+        flex-basis: 100%;
+        justify-content: center;
+        margin-left: 0;
     }
 
     .addressCol a {
@@ -259,13 +349,8 @@
         margin-top: 0 !important;
     }
 
-    /* Two even rows of four instead of a ragged wrap */
     .navRow {
-        display: grid;
-        grid-template-columns: repeat(4, auto);
-        justify-content: space-between;
-        gap: 0 10px;
-        text-align: center;
+        gap: 0 22px;
     }
 
     .navLink {
